@@ -458,3 +458,178 @@
 #snooker dialog.flow-confirm form>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #snooker dialog.flow-confirm button{min-height:50px;background:var(--panel);color:var(--text);border:none;border-radius:16px;font-weight:650}
 #snooker dialog.flow-confirm button.danger{background:#a82232;color:#fff}
+
+
+/* Experience surfaces */
+#snooker #stats.xp-simple>:not(#xpStats){display:none!important}
+#snooker #stats:not(.xp-simple)>#xpStats{padding-bottom:6px;margin-bottom:8px}
+#snooker .xp{color:var(--text);min-width:0;line-height:1.45}
+#snooker .xp h2{margin:0;font:680 23px/1.18 system-ui;letter-spacing:-.7px;overflow-wrap:anywhere}
+#snooker .xp h3{margin:20px 0 12px;font-size:17px}
+#snooker .xp small,#snooker .xp-muted{font-size:12px;color:var(--muted)}
+#snooker .xp :is(button,select){min-width:0;font:600 14px/1.2 system-ui;min-height:44px;border-radius:13px;border:0;background:var(--panel);color:var(--text);padding:10px 12px;width:auto}
+#snooker .xp .xp-start{background:var(--primary);color:white;white-space:nowrap;min-width:82px}
+#snooker .xp-row,#snooker .xp-tools,#snooker .xp-bulk{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#snooker .xp-bulk{position:sticky;top:6px;z-index:5;flex-wrap:wrap;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+#snooker .xp-chips,#snooker .xp-fields{display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding:6px 0}
+#snooker .xp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+#snooker .xp-fields :is(select,label){width:100%;min-width:0}
+#snooker .xp .xp-chips button{border-radius:24px;min-height:40px;padding:8px 14px;flex:none;white-space:nowrap}
+#snooker .xp .xp-chips button[aria-pressed=true]{background:var(--primary);color:white}
+#snooker .xp .xp-skills button{border:1px solid var(--line);background:var(--card);font-size:13px}
+#snooker #routineList .folder-group{padding:0;margin:0;background:none;border:0;box-shadow:none;min-width:0}
+#snooker #routineList{display:block;max-height:none;overflow:visible}
+#snooker .xp .xp-tools{flex-wrap:wrap;margin:8px 0;font-size:13px;gap:4px}
+#snooker .xp .xp-tools :is(select,button){padding:6px 9px;font-size:12px}
+#snooker .xp .xp-tools select{max-width:37%;background:var(--bg)}
+.xp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(264px,100%),1fr));gap:13px}
+.xp-cards.list{display:block}
+#snooker .xp-exercise,#snooker .xp-record{background:var(--bg);border-radius:20px;padding:16px;min-width:0;display:grid;gap:10px;align-content:space-between}
+#snooker .xp-record,.xp-cards.list .xp-exercise{margin:10px 0}
+#snooker .xp .xp-name,#snooker .xp .xp-star,#snooker .xp .xp-link{display:grid;gap:5px;text-align:left;background:none;padding:0;overflow-wrap:anywhere;flex:1}
+#snooker .xp .xp-star{display:flex;flex:0 0 44px;align-items:center;justify-content:center;background:var(--card);border-radius:50%;font-size:24px;color:var(--accent)}
+#snooker .xp .xp-name strong,#snooker .xp .xp-link{font-size:18px;letter-spacing:-.45px;text-wrap:balance}
+#snooker .xp-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0;gap:6px}
+#snooker .xp-trio>div{display:grid;align-content:start;gap:4px;overflow-wrap:anywhere}
+#snooker .xp-trio b{font-size:20px;letter-spacing:-.6px;font-weight:650;font-variant-numeric:tabular-nums}
+#snooker .xp-spark{display:block;width:100%;height:34px;color:var(--accent)}
+#snooker .xp-hero,#snooker .xp-resume{background:linear-gradient(120deg,#04372d,#0b6951);padding:18px;border-radius:21px;margin:12px 0;color:white}
+#snooker .xp-resume{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#snooker .xp-resume b{display:block;font-size:17px;overflow-wrap:anywhere}
+#snooker .xp .xp-resume button{background:#d9ff94;color:#0c362a}
+#snooker .xp-resume small,#snooker .xp-hero small{font-weight:680;letter-spacing:1px;font-size:10px;color:#e3f7ed}
+#snooker .xp-hero strong{display:block;font:600 48px/1.3 system-ui;letter-spacing:-2px}
+#snooker .xp-hero span{font-size:13px;color:#e0ffe8}
+#snooker .xp-hero svg{color:#d9ff94;margin-top:12px}
+#snooker #xpStats .xp-chips{margin:10px 0}
+#snooker .xp-heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;margin:10px 0}
+#snooker #xpStats .xp-heat button{padding:0;min-height:0;aspect-ratio:1;min-width:0;width:100%;max-height:37px;border-radius:5px;background:color-mix(in srgb,var(--accent) var(--pct),var(--panel))}
+#snooker .xp-radar{display:block;width:min(290px,100%);margin:auto}
+#snooker .xp-bar{display:grid;gap:4px;grid-template-columns:1fr auto;font-size:13px;margin:14px 0}
+#snooker .xp-bar progress{grid-column:1/-1;width:100%;height:10px;accent-color:var(--accent)}
+#snooker #xpSheet{color:var(--text);background:var(--card);border:none;box-sizing:border-box;margin:auto auto 0;padding:0;width:min(100%,650px);max-width:100%;height:94dvh;max-height:94dvh;border-radius:26px 26px 0 0;overscroll-behavior:contain}
+#xpSheet::backdrop{background:#031c17a8}
+#snooker .xp-top{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:12px 20px;z-index:4;border-bottom:1px solid var(--line)}
+#snooker .xp-sheet-content{padding:20px 18px max(50px,env(safe-area-inset-bottom));display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#snooker .xp-sheet-content details{border-bottom:1px solid var(--line);padding:10px 0}
+#snooker .xp-sheet-content summary{padding:10px 0;font-weight:650}
+#snooker #xpSheet select{display:block;width:100%;margin-top:5px}
+#snooker .xp-compare{width:100%;border-collapse:collapse;table-layout:fixed}
+#snooker .xp-compare :is(td,th){font:520 12px system-ui;padding:9px 3px;text-align:right;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;color:var(--text)}
+#snooker .xp-compare th:first-child{text-align:left}
+#snooker .xp-chart{padding:14px;border-radius:18px;background:var(--bg);font-size:13px}
+#snooker .xp-chart svg{width:100%;touch-action:none;cursor:crosshair}
+#snooker .xp-chart input{width:100%;accent-color:var(--accent)}
+#snooker .xp-chart .xp-row{margin-block:6px}
+#snooker .xp-chart.big{position:fixed;inset:0;z-index:10;overflow:auto;border-radius:0;padding:24px 12px}
+#snooker .xp-chart.big svg{height:50dvh}
+#snooker .xp-record p{margin:0}
+#snooker .xp-exercise input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
+
+
+/* At-table controls */
+#snooker #focusV2Modal #focusV2Body .readout.gestures{touch-action:none;user-select:none;-webkit-user-select:none}
+#snooker #focusV2Modal #focusV2Body .table-view .clock-row button.xp-info{font-size:23px!important;color:var(--accent)!important}
+#snooker #focusV2Modal #focusV2Body .table-view .focus-v2-break-actions-priority{grid-template-columns:repeat(5,1fr)!important;gap:5px!important}
+#snooker #focusV2Modal #focusV2Body .table-view .focus-v2-break-actions-priority button{font-size:14px!important;padding:4px!important}
+#snooker #focusV2Modal #focusV2Body .table-view .xp-break{font-size:14px;color:var(--muted)}
+#snooker #focusV2Modal #focusV2Body .xp-bins{display:flex;gap:4px;margin-top:8px}
+#snooker #focusV2Modal #focusV2Body .xp-bins span{border-radius:8px;padding:5px;flex:1;background:linear-gradient(to top,#22ab7430 var(--height),transparent var(--height)),var(--card);font-size:12px}
+#snooker #focusV2Modal #focusV2Body .xp-bins b{display:block;color:var(--text);font-size:16px}
+#snooker #focusV2Modal #focusV2Body .xp-sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#snooker #focusV2Modal #focusV2Body .xp-side{background:var(--panel);border-radius:16px;display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center}
+#snooker #focusV2Modal #focusV2Body .table-view .xp-side button{background:transparent!important;display:grid!important;gap:0!important;padding:2px!important;font-size:16px!important;min-height:48px!important}
+#snooker #focusV2Modal #focusV2Body .xp-side span{font-size:11px}
+#snooker #focusV2Modal #focusV2Body .xp-side.chosen{background:var(--primary)}
+#snooker #focusV2Modal #focusV2Body .table-view .xp-side.chosen button{color:white!important}
+#snooker #focusV2Modal #focusV2Body .table-view .xp-pot b{font-size:16px;font-weight:600}
+#snooker #focusV2Modal #focusV2Body .xp-pot>div{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:9px auto 0;max-width:330px}
+#snooker #focusV2Modal #focusV2Body .xp-pot span{display:grid;place-items:center;height:clamp(21px,6.6vw,27px);aspect-ratio:1;border-radius:50%;background:var(--panel);font-weight:700}
+#snooker #focusV2Modal #focusV2Body .xp-pot .made{color:white;background:#067050}
+#snooker #focusV2Modal #focusV2Body .xp-pot .missed{background:#ffdfdb;color:#812b21}
+#snooker #focusV2Modal #focusV2Body .table-view .focus-v2-outcome{min-height:clamp(88px,16dvh,180px)!important}
+#snooker #focusV2Modal #focusV2Body .table-view .focus-v2-outcome span{font:650 17px/1 system-ui!important;letter-spacing:0!important;text-transform:none!important}
+#snooker .xp-gestures label{display:flex;gap:10px;align-items:center;min-height:44px;text-align:left}
+#snooker .xp-gestures input{height:20px!important;width:20px!important;min-height:0!important;accent-color:var(--accent)}
+#snooker #xpStats>.xp-chips{display:grid;grid-template-columns:repeat(5,auto);gap:2px;border-radius:16px;background:var(--panel);padding:4px}
+#snooker #xpStats>.xp-chips button{font-size:clamp(10px,2.95vw,14px);padding:4px 2px;background:none;border-radius:12px;letter-spacing:-.3px}
+#snooker #xpStats>.xp-chips button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 2px 6px #0001}
+#snooker #xpStats .xp-row>label{margin:0}
+#snooker .xp .xp-name{justify-items:start;justify-content:start}
+#snooker .xp .xp-name strong{text-align:left}
+#snooker #routineList .xp-tools select{font-size:13px;padding:6px;max-width:32%}
+#snooker .xp .xp-tools button{min-height:42px}
+#snooker .xp .xp-chips{margin:0}
+#snooker #templates .card:has(#routineList){background:none;border:none;padding:0;box-shadow:none}
+#snooker #templates .card:has(#routineList)>h2{display:none}
+#snooker #templates .card:has(#routineList) #exerciseSearch{background:var(--card)}
+#snooker #templates .xp-exercise{background:var(--card);box-shadow:var(--shadow)}
+#snooker #templates .xp-star{background:var(--bg)}
+#snooker #templates .xp-skills button{background:var(--card)}
+#snooker #templates .xp-skills button[aria-pressed=true]{background:var(--primary)}
+#snooker .xp-record button.xp-link{justify-items:start;justify-content:start}
+#snooker .xp-row .xp-compare{white-space:normal}
+#snooker #xpSheet .xp-sheet-content .xp-row>div{min-width:0}
+#snooker #xpSheet:has(.big){width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+#snooker .xp-chart.big{display:flex;flex-direction:column;justify-content:center}
+#snooker .xp-sheet-content .xp-row button{overflow-wrap:anywhere}
+@media(max-height:700px){
+ #snooker #focusV2Modal #focusV2Body .table-view[data-mode=break-building] .focus-v2-break-ball{width:clamp(44px,7dvh,60px)!important}
+ #snooker #focusV2Modal #focusV2Body .table-view .clock-row{gap:4px}
+ #snooker #focusV2Modal #focusV2Body .table-view:has(.xp-sides) .readout strong{font-size:7.5dvh}
+}
+
+
+#snooker .xp .routine-setup-card,#snooker #focusV2Modal .xp .routine-setup-card{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;background:var(--bg)!important;padding:14px!important;border-radius:16px!important;margin:10px 0!important}
+#snooker .xp .routine-setup-card .routine-setup-row,#snooker #focusV2Modal .xp .routine-setup-card .routine-setup-row{display:block!important;position:static!important;height:auto!important;padding:0!important}
+#snooker .xp .routine-setup-card .routine-setup-row>*{display:block!important;position:static!important;max-width:none!important;width:auto!important;line-height:1.55!important;overflow-wrap:anywhere;white-space:normal!important;text-align:left!important}
+#snooker .xp .routine-setup-row strong{font:500 15px system-ui!important;color:var(--text)!important}
+#snooker .xp .routine-setup-row span{color:var(--muted)!important}
+#snooker .flow-confirm p{white-space:pre-line}
+#snooker #routinePackImportPreviewOverlay .routine-pack-preview-card{border-radius:24px;padding:20px;max-height:92dvh;background:var(--card);color:var(--text)}
+#snooker .xp .xp-row .xp-btn{font-weight:550}
+#snooker[data-experience=Essential] :is(.xp-spark,.xp-resume,.xp .xp-trio,.xp-skills,.hero-copy>div,.xp-muted){display:none}
+#snooker[data-experience=Detailed] .xp-exercise{gap:6px;padding:13px}
+#snooker[data-experience=Detailed] .xp-cards{gap:8px}
+#snooker[data-experience=Detailed] main .card{--pad:13px;--gap:10px}
+#snooker[data-experience=Essential] main .card{--pad:20px;--gap:18px}
+
+
+#snooker #templates .templates-hub-card h2{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:23px}
+#snooker #templates .xp-create{color:var(--accent);background:var(--panel);padding:8px 14px;min-height:42px;border-radius:22px;border:none;font-size:14px;width:auto}
+#snooker #uiExerciseEditor:not([open]){display:none!important}
+#snooker #templates .xp-find{display:grid;grid-template-columns:minmax(0,1fr) 98px;gap:7px;align-items:start}
+#snooker #templates .xp-find>*{margin:0!important;min-width:0}
+#snooker #templates .xp-find:has(details[open]){grid-template-columns:1fr}
+#snooker #templates .xp-find select{width:100%;min-width:0}
+#snooker #templates .xp-find input#exerciseSearch{margin:0;font-size:14px;min-height:48px}
+#snooker #templates .xp-find details>summary{min-height:46px;padding:0 12px}
+#snooker #backupReminderBanner:not(.hidden){display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:980px;margin:6px auto 0;padding:4px 16px;font-size:13px;border:none;border-radius:0}
+#snooker #backupReminderBanner button{margin:0;padding:7px 12px;min-height:40px}
+#snooker #xpStats>.xp-btn{margin:3px}
+#snooker .xp .xp-compare td{font-variant-numeric:tabular-nums}
+#snooker #templates .xp-library .xp-tools{flex-wrap:nowrap}
+#snooker #templates .xp-tools strong{white-space:nowrap}
+
+
+@media(max-width:390px){
+ #snooker #templates .templates-main-nav{display:grid!important;grid-template-columns:1.28fr .87fr 1.08fr .92fr .83fr;gap:1px!important;padding:4px!important}
+ #snooker #templates .templates-main-nav>button{padding:5px 1px!important;min-width:0!important;font-size:clamp(11px,3.2vw,13px)!important;width:100%!important}
+ #snooker #templates .xp-tools select{max-width:38%;padding-left:5px;font-size:12px}
+ #snooker #templates .xp-tools button{padding-inline:7px}
+ #snooker #templates .xp-find{grid-template-columns:minmax(0,1fr) 87px}
+ #snooker #templates .xp-find details>summary{padding:0 10px}
+ #snooker .xp .xp-row .xp-compare td{font-size:11px}
+}
+#snooker .xp .xp-row>select{min-width:0}
+#snooker .xp .xp-tools select{flex:1}
+#snooker .xp .xp-cards.list .xp-exercise{padding:10px 14px;gap:3px}
+#snooker .xp .xp-cards.list .xp-exercise .xp-name strong{font-size:16px}
+#snooker .xp .xp-tick{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+#snooker .xp .xp-muted{line-height:1.5}
+#snooker .xp .xp-hero small:last-child{display:block;font-size:11px;letter-spacing:0;font-weight:450;margin-top:8px}
+#snooker .xp .xp-compare .positive{color:var(--accent)}
+#snooker .xp .xp-record{overflow-wrap:anywhere}
+#snooker #xpStats .xp-chips {min-width:0}
+#snooker #xpStats .xp-chips button{min-width:0}
+#snooker #xpStats .xp-heat button:focus-visible{outline-offset:0}

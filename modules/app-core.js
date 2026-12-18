@@ -1,10 +1,11 @@
-import {mountInterface, icon, todayHero, weekChart} from "./interface.js?v=6.2.0";
-import { cycleStep, chooseMode, evidenceFor, compose, alternatives, fits, totalMinutes, renderRoute, liveAdvice, outcomeText, modes as programmeNames } from "./smart-plan.js?v=6.2.0";
-import { renderDrillForecasts } from "./forecast.js?v=6.2.0";
-import { latestDecision, completeRecommendation } from "./recommendations.js?v=6.2.0";
-import { createAnalysisPass, createRenderQueue } from "./performance.js?v=6.2.0";
-import { createRoutineIndex, dailyLoad, localDateKey, mergeHistory, mergeById } from "./history.js?v=6.2.0";
-import { validateBackupShape } from "./backup.js?v=6.2.0";
+import {experience} from "./experience.js?v=6.3.0";
+import {mountInterface, icon, todayHero, weekChart} from "./interface.js?v=6.3.0";
+import { cycleStep, chooseMode, evidenceFor, compose, alternatives, fits, totalMinutes, renderRoute, liveAdvice, outcomeText, modes as programmeNames } from "./smart-plan.js?v=6.3.0";
+import { renderDrillForecasts } from "./forecast.js?v=6.3.0";
+import { latestDecision, completeRecommendation } from "./recommendations.js?v=6.3.0";
+import { createAnalysisPass, createRenderQueue } from "./performance.js?v=6.3.0";
+import { createRoutineIndex, dailyLoad, localDateKey, mergeHistory, mergeById } from "./history.js?v=6.3.0";
+import { validateBackupShape } from "./backup.js?v=6.3.0";
 
 const analysisPass = createAnalysisPass();
 const routineIndex = createRoutineIndex();
@@ -15,8 +16,8 @@ const STORAGE_KEY = "snookerPracticePWA.v3";
 const OLD_KEYS = ["snookerPracticePWA.v1", "snookerPracticePWA.v2"];
 const QUICK_RESUME_COLLAPSED_KEY = "snookerQuickResumeCollapsed";
 const SMART_RECOMMENDATION_MODE_KEY = "snookerSmartRecommendationMode";
-import { APP_VERSION, APP_BUILD_TIMESTAMP } from "./version.js?v=6.2.0";
-import { smoothEvidence, shrinkageWeight, shrinkTowardPrior, thompsonRecommendationSample, kalmanCurrentFormEstimate, bayesianChangePointEstimate } from "./inference.js?v=6.2.0";
+import { APP_VERSION, APP_BUILD_TIMESTAMP } from "./version.js?v=6.3.0";
+import { smoothEvidence, shrinkageWeight, shrinkTowardPrior, thompsonRecommendationSample, kalmanCurrentFormEstimate, bayesianChangePointEstimate } from "./inference.js?v=6.3.0";
 import {
   uuid,
   structuredCloneSafe,
@@ -33,7 +34,7 @@ import {
   sortedBy,
   safeMax,
   safeMin
-} from "./utils.js?v=6.2.0";
+} from "./utils.js?v=6.3.0";
 import {
   THEME_MODE_KEY,
   SESSION_FOCUS_MODE_KEY,
@@ -52,7 +53,7 @@ import {
   getRawStoredThemeMode,
   resolveThemeMode,
   applyThemeToDocument
-} from "./settings.js?v=6.2.0";
+} from "./settings.js?v=6.3.0";
 import {
   avg,
   stdDev,
@@ -75,7 +76,7 @@ import {
   recommendedAllocationFocus,
   computePredictorContributions,
   predictorRecommendationLabel
-} from "./analytics.js?v=6.2.0";
+} from "./analytics.js?v=6.3.0";
 import {
   betaPosterior, supportsPrior, RETURN_GAP_DAYS,
   BAYESIAN_DECAY_HALF_LIFE_DAYS,
@@ -86,7 +87,7 @@ import {
   bayesianAdvice,
   bayesianRecommendationSignal,
   bayesianActionPolicy
-} from "./bayesian.js?v=6.2.0";
+} from "./bayesian.js?v=6.3.0";
 import {
   makeTimerState,
   elapsedMsFromState,
@@ -95,7 +96,7 @@ import {
   readActiveSessionDraft,
   writeActiveSessionDraft,
   clearActiveSessionDraft
-} from "./session.js?v=6.2.0";
+} from "./session.js?v=6.3.0";
 import {
   createPressureSession,
   recordPressureEvent,
@@ -103,7 +104,7 @@ import {
   calculatePressureScore,
   pressureSummary,
   pressureLevelLabel
-} from "./pressure.js?v=6.2.0";
+} from "./pressure.js?v=6.3.0";
 import {
   recommendationMode,
   isRecommendationEligible,
@@ -115,7 +116,7 @@ import {
   adaptiveActionForState,
   scoreAdaptivePriority,
   scoreMixedStrategyRoutine
-} from "./recommendations.js?v=6.2.0";
+} from "./recommendations.js?v=6.3.0";
 import {
   INDEXEDDB_LOG_STORE,
   INDEXEDDB_SESSION_STORE,
@@ -129,7 +130,7 @@ import {
   idbPut,
   idbPutBundle,
   idbDelete
-} from "./store.js?v=6.2.0";
+} from "./store.js?v=6.3.0";
 
 
 
@@ -4087,6 +4088,7 @@ function loadData() {
 }
 
 function saveData(options = {}) {
+  if($("xpStats"))xp.clear();
   const opts = typeof options === "string" ? {render: options} : (options || {});
   if (historyLocked || (storageReadOnlyMode && !opts.allowReadOnlyCleanup)) {
     notifyUser("Storage is in read-only/export mode. Export a backup and free device storage before saving new changes.", "warn");
@@ -4158,6 +4160,7 @@ function renderStatsCoachingPanels(reason="renderStatsCoachingPanels") {
   safeCall(`${reason} renderMatchSimulationLayer`, renderMatchSimulationLayer);
 }
 function renderStatsBundleIfVisible(reason="renderStatsBundleIfVisible") {
+  if(shouldRenderStatsPanel()){xp.dashboard();if(!xp.advanced())return;}
   renderStatsIfVisible(reason);
   renderStatsCoachingPanels(reason);
   renderStatsHeavyPanelsIfVisible(reason);
@@ -5061,61 +5064,7 @@ function renderRoutineSelects() {
   safeOn(id, "change", debouncedRenderAll);
 });
 
-function renderRoutineList() {
-  const routines = visibleRoutines($("exerciseTypeFilter")?.value || "all", $("exerciseFolderFilter")?.value || "all", $("exerciseSearch")?.value || "", $("exerciseImportSourceFilter")?.value || "all");
-  if (!routines.length) { $("routineList").innerHTML = "<p>No exercises match the current filters.</p>"; return; }
-
-  const grouped = Object.create(null);
-  routines.forEach(r => {
-    const f = r.folder || "Unfiled", s = r.subfolder || "General";
-    if (!grouped[f]) grouped[f] = {};
-    if (!grouped[f][s]) grouped[f][s] = [];
-    grouped[f][s].push(r);
-  });
-
-  $("routineList").innerHTML = Object.entries(grouped).map(([folder, subMap]) =>
-    `<div class="folder-group"><div class="folder-header">${escapeHtml(folder)}</div>${
-      Object.entries(subMap).map(([sub, rs]) => `<div class="subfolder-header">${escapeHtml(sub)}</div>${rs.map(renderRoutineItem).join("")}`).join("")
-    }</div>`
-  ).join("");
-}
-function renderRoutineItem(r) {
-  const skillMap = getRoutineSkillMap(r);
-  const primarySkill = skillMap?.primarySkill ? skillLabel(skillMap.primarySkill) : "";
-  const meta = [
-    r.category ? htmlText(r.category) : "Uncategorized",
-    htmlText(fmtScoring(r.scoring)),
-    primarySkill ? `Skill: ${htmlText(primarySkill)}` : "",
-    r.duration ? `${numText(r.duration)}m` : "",
-    r.target ? formatRoutineTargetLabel(r, r.target) : "",
-    r.attempts ? `${numText(r.attempts)} reps` : "",
-    r.scoring === "progressive_completion" && r.totalUnits ? `Progressive ${numText(r.totalUnits)} ${htmlText(progressiveUnitLabel(r))}` : ""
-  ].filter(Boolean).join(" · ");
-  const importSource = String(r.routinePackSource || "").trim();
-  const statusBadges = [
-    r.isAnchor ? `<span class="badge anchor-badge">Anchor</span>` : "",
-    importSource ? `<span class="routine-import-source-label" aria-label="Import source">Imported from: ${htmlText(routineImportSourceLabel(r))}</span>` : "",
-    recommendationMode(r) !== "active" ? `<span class="badge routine-status-badge">${htmlText(recommendationModeLabel(recommendationMode(r)))}</span>` : ""
-  ].filter(Boolean).join("");
-  return `<div class="item routine-item-clean"><details><summary>
-    <div class="item-title"><strong>${htmlText(r.name)}</strong>${statusBadges ? `<span class="routine-status-row">${statusBadges}</span>` : ""}</div>
-    <div class="routine-meta-line routine-meta-compact">${meta}</div>
-    </summary><button type="button" class="secondary" data-action="flow-star" data-id="${attrText(r.id)}">${flowRead("stars",[]).includes(r.id)?"★ Favourite":"☆ Add favourite"}</button><button type="button" class="library-start" data-action="practise-one" data-id="${attrText(r.id)}">${icon("play")} Practise now</button>
-    ${routineSkillPillsHtml(r)}
-    ${r.description ? `<p class="routine-description-compact">${htmlText(r.description)}</p>` : ""}
-    ${renderRoutineSetupCard(r, {compact:true})}
-    ${r.stretchTarget ? `<div class="routine-meta-line">${htmlText(formatRoutineTargetLabel(r, r.stretchTarget, "Stretch target"))}</div>` : ""}
-    ${hasBenchmarkTargets(r) ? `<div class="routine-meta-line routine-benchmark-line">${htmlText(routineBenchmarkLine(r))}${latestRoutineBenchmarkContext(r) ? ` · <strong>${htmlText(latestRoutineBenchmarkContext(r))}</strong>` : ""}</div>` : ""}
-    ${r.scoring === "progressive_completion" && r.targetColour ? `<div class="routine-meta-line">Colour ${htmlText(fmtTargetColour(r.targetColour || inferTargetColour(r.targetMode)))}</div>` : ""}
-    ${renderTargetUpgradeButton(r.id)}
-    <div class="small-actions routine-actions-compact">
-      <button type="button" class="secondary" data-action="edit-routine" data-id="${attrText(r.id)}">Edit</button>
-      <button type="button" class="secondary" data-action="toggle-favorite-routine" data-id="${attrText(r.id)}">${isFavoriteRoutine(r.id) ? "Unfavorite" : "Favorite"}</button>
-      <button type="button" class="secondary" data-action="duplicate-routine" data-id="${attrText(r.id)}">Duplicate</button>
-      <button type="button" class="danger" data-action="delete-routine" data-id="${attrText(r.id)}">Delete</button>
-    </div>
-  </details></div>`;
-}
+function renderRoutineList() { if($("xpStats"))xp.library(); }
 function getExerciseFormMode() {
   const raw = localStorage.getItem(EXERCISE_FORM_MODE_KEY) || $("exerciseFormMode")?.value || "basic";
   return raw === "advanced" ? "advanced" : "basic";
@@ -5786,6 +5735,16 @@ function flowTone(){
  }catch{}
 }
 function flowSetup(){
+ const density=document.createElement("div");
+ density.innerHTML='<label for="xpDensity">Interface detail</label><select id="xpDensity"><option>Essential</option><option>Balanced</option><option>Detailed</option></select>';
+ $("displayDensitySelect").parentElement.before(density);
+ $("xpDensity").value=flowRead("density","Balanced");
+ document.body.dataset.experience=$("xpDensity").value;
+ $("xpDensity").onchange=()=>{
+   document.body.dataset.experience=$("xpDensity").value;
+   flowWrite("density",$("xpDensity").value);
+   renderRoutineList();if(shouldRenderStatsPanel())xp.dashboard();
+ };
  $("weekChart").addEventListener("click",event=>{
    const bar=event.target.closest("[data-day]");
    if(!bar)return;
@@ -5799,7 +5758,7 @@ function flowSetup(){
    }else $("weekChart").innerHTML=weekChart(data.logs||[]);
  });
  const panel=document.querySelector('[data-data-panel="settings"]');
- panel.insertAdjacentHTML("afterbegin",`<label class="flow-search">Search settings<input type="search" placeholder="Theme, scoring, vibration…" id="flowSearch"></label><details class="card flow-options" open><summary>At the table</summary>${flowForm()}<p class="muted">Guided opens a review. Continuous resets for another attempt. Session moves to the next planned drill. Shot buttons save immediately.</p></details>`);
+ panel.insertAdjacentHTML("afterbegin",`<label class="flow-search">Search settings<input type="search" placeholder="Theme, scoring, vibration…" id="flowSearch"></label><details class="card flow-options" open><summary>At the table</summary>${flowForm()}${xpGestureSettings()}<p class="muted">Guided opens a review. Continuous resets for another attempt. Session moves to the next planned drill. Shot buttons save immediately.</p></details>`);
  $("flowSearch").oninput=e=>{
   const q=e.target.value.trim().toLowerCase();
   for(const card of panel.querySelectorAll(":scope > .card")){
@@ -5812,6 +5771,10 @@ function flowSetup(){
   }
  };
  document.addEventListener("change",e=>{
+  if(e.target.dataset.gesture){
+    const k=e.target.dataset.gesture;flowWrite("gesture."+k,e.target.checked);
+    document.querySelectorAll('[data-gesture="'+k+'"]').forEach(c=>c.checked=e.target.checked);return;
+  }
   const k=e.target.dataset.flow;
   if(!Object.hasOwn(flowFields,k))return;
   flowPrefs[k]=e.target.value;flowWrite(k,flowPrefs[k]);
@@ -5874,9 +5837,9 @@ function flowPlan(setup=false){
  }).join("")}${setup?"":'<button type="button" data-action="flow-plan">Back to scoring</button>'}</div>`;
 }
 function flowQuick(){
- const ids=[...new Set([...flowRead("stars",[]),...(data.logs||[]).slice(-30).reverse().map(l=>l.routineId)])];
- const list=ids.map(routineById).filter(Boolean).slice(0,6);
- return list.length?`<div class="flow-quick">${list.map(r=>`<button type="button" data-action="practise-one" data-id="${attrText(r.id)}">${flowRead("stars",[]).includes(r.id)?"★ ":"↻ "}${htmlText(r.name)}</button>`).join("")}</div>`:"";
+ const ids=[...new Set([...(data.favoriteRoutineIds||[]),...flowRead("stars",[]),...(data.logs||[]).slice(-30).reverse().map(l=>l.routineId)])];
+ const list=ids.map(routineById).filter(r=>r&&!r.isDeleted).slice(0,6);
+ return list.length?`<div class="flow-quick">${list.map(r=>`<button type="button" data-action="practise-one" data-id="${attrText(r.id)}">${isFavoriteRoutine(r.id)||flowRead("stars",[]).includes(r.id)?"★ ":"↻ "}${htmlText(r.name)}</button>`).join("")}</div>`:"";
 }
 function flowSummary(logs){
  if(!logs.length)return "";
@@ -5890,7 +5853,8 @@ function flowSummary(logs){
  const chart=ratios.length?`<div class="flow-chart" aria-label="Score as a percentage of target">
   ${ratios.slice(-30).map((v,i)=>`<i class="${v>=1?"reached":""}" title="${Math.round(v*100)}% of target" style="height:${Math.max(5,100*v/scale)}%"></i>`).join("")}</div>
   <p>Best against target · ${htmlText(getRoutineName(scored[peak]))} · ${Math.round(ratios[peak]*100)}%</p>`:"";
- return `<div class="flow-summary"><small>SESSION COMPLETE</small><h2>${minutes<1?Math.round(minutes*60)+" sec":Math.round(minutes)+" min"}</h2><p>${logs.length} result${logs.length===1?"":"s"} · ${count} drill${count===1?"":"s"}${hit==null?"":" · "+Math.round(hit)+"% target hit"}</p>${chart}</div>`;
+ const comparisons=[...new Set(logs.map(l=>l.routineId))].map(id=>{const rows=focusV2RoutineLogsSafe(routineById(id));return rows.length>=20?`<details class="xp"><summary>${htmlText(routineById(id)?.name||"Exercise")} · last 20</summary>${xp.comparison(rows)}</details>`:""}).join("");
+ return `<div class="flow-summary"><small>SESSION COMPLETE</small><h2>${minutes<1?Math.round(minutes*60)+" sec":Math.round(minutes)+" min"}</h2><p>${logs.length} result${logs.length===1?"":"s"} · ${count} drill${count===1?"":"s"}${hit==null?"":" · "+Math.round(hit)+"% target hit"}</p>${chart}</div>${comparisons}`;
 }
 
 let focusV2Draft = {
@@ -5996,7 +5960,7 @@ function toggleFocusV2SettingsSafe() {
 }
 function renderFocusV2SettingsPanelSafe() {
   if (!focusV2Draft.settingsOpen) return "";
-  return `<div class="focus-v2-settings-panel"><div class="focus-v2-settings-head"><strong>Focus settings</strong><small>Choose how to record this exercise.</small></div>${renderFocusV2IntensityRailSafe()}<div class="focus-v2-mode-card compact focus-v2-mode-card-settings"><strong>Logging mode</strong><small>Use Numeric for highest break / best score out of the routine attempt count.</small>${renderFocusV2ModeRailSafe()}</div><details class="flow-options"><summary>Table & saving</summary>${flowForm()}</details></div>`;
+  return `<div class="focus-v2-settings-panel"><div class="focus-v2-settings-head"><strong>Focus settings</strong><small>Choose how to record this exercise.</small></div>${renderFocusV2IntensityRailSafe()}<div class="focus-v2-mode-card compact focus-v2-mode-card-settings"><strong>Logging mode</strong><small>Use Numeric for highest break / best score out of the routine attempt count.</small>${renderFocusV2ModeRailSafe()}</div><details class="flow-options"><summary>Table & saving</summary>${flowForm()}</details>${xpGestureSettings()}</div>`;
 }
 function focusV2SetActiveEntryFieldSafe(field) {
   const allowed = ["score", "break", "attempt", "time", "left", "right", "averageBreak"];
@@ -6137,6 +6101,7 @@ function renderFocusV2ContinuousFlowSafe(compact = false) {
   return `<div class="focus-v2-flow-strip ${compact ? "compact" : ""} ${enabled ? "active" : "manual"}"><span><b>${enabled ? "Continuous flow" : "Manual review"}</b><small>${htmlText(action)}</small></span><span><b>${htmlText(last)}</b><small>last</small></span><span><b>${numText(attempts)}</b><small>next attempt</small></span><span><b>${numText(saved)}</b><small>saved</small></span><span><b>${numText(elapsed)}</b><small>min</small></span></div>`;
 }
 function focusV2PrepareNextAttemptSafe(options = {}) {
+  focusV2Draft.lastBall=null;
   focusV2Draft.attempt = focusV2DefaultAttemptsSafe(getFocusV2RoutineSafe());
   focusV2Draft.score = "";
   focusV2Draft.leftScore = "";
@@ -6679,7 +6644,7 @@ function renderFocusV2SideBoxesSafe(routine) {
   if (!sideSplit) {
     return `<div class="focus-v2-variation-row"><button type="button" class="focus-v2-variation" data-action="focus-v2-adjust" data-delta="-5">−5</button><button type="button" class="focus-v2-variation" data-action="focus-v2-adjust" data-delta="-1">−1</button><button type="button" class="focus-v2-variation" data-action="focus-v2-adjust" data-delta="1">+1</button><button type="button" class="focus-v2-variation" data-action="focus-v2-adjust" data-delta="5">+5</button></div>`;
   }
-  return `<div class="focus-v2-side-grid focus-v2-side-grid-three">${renderFocusV2EntryBoxSafe("left", "Left score", focusV2Draft.leftScore ?? "", "tap to edit")}${renderFocusV2EntryBoxSafe("right", "Right score", focusV2Draft.rightScore ?? "", "tap to edit")}</div>`;
+  return `<div class="xp-sides">${xpSide("left","Left")}${xpSide("right","Right")}</div>`;
 }
 function renderFocusV2NumericInputSafe(routine) {
   return renderFocusV2SideBoxesSafe(routine) + renderFocusV2NumpadSafe();
@@ -6701,7 +6666,7 @@ function renderFocusV2BreakInputSafe() {
     { points: 6, label: "Pink", key: "pink" },
     { points: 7, label: "Black", key: "black" }
   ];
-  return `<div class="focus-v2-break-compact-zone focus-v2-break-priority-zone"><div class="focus-v2-break-grid score-centric semantic-balls compact-balls">${balls.map(ball => `<button type="button" aria-label="Add ${ball.label} ${ball.points} point${ball.points === 1 ? "" : "s"}" class="focus-v2-break-ball focus-v2-ball-${attrText(ball.key)}" data-action="focus-v2-break-add" data-points="${ball.points}"><span>${htmlText(ball.label[0])}</span><b>+${ball.points}</b></button>`).join("")}</div><div class="focus-v2-break-actions-priority"><button type="button" class="focus-v2-break-action miss" data-action="focus-v2-break-miss">Miss</button><button type="button" class="focus-v2-break-action foul" data-action="focus-v2-break-foul">Foul</button><button type="button" class="focus-v2-break-action clear" data-action="focus-v2-break-clear">Clear</button><button type="button" class="focus-v2-break-action save" data-action="focus-v2-manual" aria-expanded="${!!focusV2Draft.manual}">${focusV2Draft.manual?"Balls":"123"}</button></div>${focusV2Draft.manual ? renderFocusV2NumpadSafe() : ""}</div>`;
+  return `<div class="focus-v2-break-compact-zone focus-v2-break-priority-zone"><div class="focus-v2-break-grid score-centric semantic-balls compact-balls">${balls.map(ball => `<button type="button" aria-label="Add ${ball.label} ${ball.points} point${ball.points === 1 ? "" : "s"}" class="focus-v2-break-ball focus-v2-ball-${attrText(ball.key)}" data-action="focus-v2-break-add" data-points="${ball.points}"><span>${htmlText(ball.label[0])}</span><b>+${ball.points}</b></button>`).join("")}</div><div class="focus-v2-break-actions-priority"><button type="button" data-action="focus-v2-break-stop">Stop</button><button type="button" class="focus-v2-break-action miss" data-action="focus-v2-break-miss">Miss</button><button type="button" class="focus-v2-break-action foul" data-action="focus-v2-break-foul">Foul</button><button type="button" class="focus-v2-break-action clear" data-action="focus-v2-break-clear">Clear</button><button type="button" class="focus-v2-break-action save" data-action="focus-v2-manual" aria-expanded="${!!focusV2Draft.manual}">${focusV2Draft.manual?"Balls":"123"}</button></div>${focusV2Draft.manual ? renderFocusV2NumpadSafe() : ""}</div>`;
 }
 function renderFocusV2TimeInputSafe() {
   return `<div class="focus-v2-outcome-grid"><button type="button" class="focus-v2-outcome success" data-action="focus-v2-log-outcome" data-outcome="success"><strong>✓</strong><span>Made</span></button><button type="button" class="focus-v2-outcome miss" data-action="focus-v2-log-outcome" data-outcome="miss"><strong>×</strong><span>Miss</span></button></div>`;
@@ -6738,7 +6703,9 @@ function renderFocusV2LoggingSafe(routine, stats) {
   if(count)for(let i=total-1;i>=0&&Number(attempts[i].score)>0;i--)streak++;
   const avg=stats.logs.length ? (stats.logs.reduce((n,l)=>n+focusV2NumberFromLogSafe(l),0)/stats.logs.length).toFixed(1) : "—";
   const ratio = goal ? Math.min(1, Math.max(0,Number(score)/goal)) : 0;
-  const label = count ? "Successful shots" : split ? "Combined · "+Math.abs(Number(d.leftScore)-Number(d.rightScore))+" apart" : mode === "break-building" ? "Current break" : "Score";
+  const diff=Math.abs(Number(d.leftScore)-Number(d.rightScore));
+  const splitLabel=routine?.scoring==="success_rate"&&getRoutineAttemptMode(routine)==="per_side"?Math.round(100*diff/Math.max(1,d.attempt))+" pp":numText(diff);
+  const label = count ? "Successful shots" : split ? "Combined · "+splitLabel+" apart" : mode === "break-building" ? "Current break" : "Score";
   const position = activeSession?.type === "plan" ? "Drill "+pos.index+" of "+pos.total : "Free practice";
   const button = (action, text, attrs="") => `<button type="button" data-action="focus-v2-${action}" ${attrs}>${text}</button>`;
   const line = path => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -6749,16 +6716,18 @@ function renderFocusV2LoggingSafe(routine, stats) {
     ${button("toggle-settings",line("M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"),'aria-label="Scoring settings" aria-expanded="'+!!d.settingsOpen+'"')}</header>
     ${renderFocusV2SettingsPanelSafe()}
     ${d.planOpen?`<div class="flow-shade" data-action="flow-plan">${flowPlan()}</div>`:""}
-    <div class="readout ${ratio===1?"achieved":""}">
+    ${d.infoOpen?xpInfo(routine,stats):""}
+    <div class="readout ${Object.keys(xpGestures).some(k=>flowRead("gesture."+k,false))?"gestures":""} ${ratio===1?"achieved":""}">
       <small>${ratio===1?"✓ Target reached":!split&&goal&&Number(score)>0?numText(Math.round((goal-score)*100)/100)+" to target":label}</small>
       <strong aria-live="polite" style="--digits:${Math.max(3,String(score).length)}">${htmlText(score)}</strong>
       <div>${count ? `${total} shots &nbsp; · &nbsp; ${total? Math.round(100*Number(score)/total):0}% · ${streak} streak` : `${goal?"Target <b>"+numText(goal)+"</b> &nbsp; · &nbsp; ":""}Avg <b>${avg}</b> · Best <b>${stats.bestScore==null?"—":numText(stats.bestScore)}</b>`}</div>
       ${extra?`<div class="table-hint">${htmlText(extra)}</div>`:""}
       ${goal?`<div class="goal-track"><i style="background:${ratio>=1?"#ffdb68":ratio>=.75?"#dcff89":"#74e6bd"};width:${ratio*100}%"></i></div>`:""}
     </div>
+    ${density!=="minimal"?(count?xpPotting(attempts,d):mode==="break-building"?xpBreak(routine):""):""}
     ${flowHistory(routine,stats)}
     ${mode==="time-attack"?`<div class="flow-pace" data-points-made="${Number(score)}" data-minutes="${Number(routine.duration||0)}">${flowPace(Number(score),routine.duration)}</div>`:""}
-    <div class="clock-row">${button("timer-reset",line("M4 10a8 8 0 1 1 1 7M4 4v6h6"),'aria-label="Reset timer"')}
+    <div class="clock-row"><button type="button" class="xp-info" data-action="xp-info" aria-label="Exercise information">ⓘ</button>${button("timer-reset",line("M4 10a8 8 0 1 1 1 7M4 4v6h6"),'aria-label="Reset timer"')}
       <time>${htmlText(focusV2TimerClockSafe())}</time>
       ${button("timer-toggle",d.timerStartedAt?"Ⅱ Pause":"▷ Start")}
       ${mode==="numeric"?button("key","Clear",'data-key="Clear"'):""}</div>
@@ -6792,7 +6761,7 @@ function renderFocusV2ModalSafe() {
   const cached=focusV2Draft.flowStats;
   const stats=cached?.rows===rows && cached.length===rows.length && cached.id===routine.id ? cached.value : focusV2StatsSafe(routine);
   focusV2Draft.flowStats={rows,length:rows.length,id:routine.id,value:stats};
-  if(state!==FOCUS_V2_STATES.LOGGING)focusV2Draft.planOpen=false;
+  if(state!==FOCUS_V2_STATES.LOGGING){focusV2Draft.planOpen=false;focusV2Draft.infoOpen=false}
   if (state === FOCUS_V2_STATES.LOGGING) {
     const previous = host.querySelector(".readout strong");
     const oldSettings = host.querySelector(".focus-v2-settings-panel");
@@ -6942,6 +6911,7 @@ async function focusV2PersistRealLogSafe(entry, routine, numericScore) {
       notes: "",
       source: "focus_mode_v2",
       focusV2Mode: entry.mode || focusV2Draft.inputMode || "",
+      breakEnd:entry.breakEnd||"",
       focusV2DraftEntry: true,
       createdAt: new Date().toISOString()
     };
@@ -6987,7 +6957,7 @@ async function flowSave(options) {
   if (score === "") { showTransientNotice("Enter a score first.", "warn"); return; }
   const avgBreakValue = focusV2AverageBreakValueSafe();
   if(!Number.isFinite(Number(score))||Number(score)<0)return showTransientNotice("Enter a valid score.","warn");
-  const entry = { mode: focusV2Draft.inputMode, score, averageBreak: avgBreakValue, averageBreakPerAttempt: avgBreakValue, leftSideScore: focusV2Draft.leftScore || "", rightSideScore: focusV2Draft.rightScore || "", combinedScore: isSideSplit ? focusV2SideCombinedScoreSafe() : "", attempt: Number(focusV2Draft.attempt || 1), attemptsPlanned: Number(focusV2Draft.attempt || focusV2DefaultAttemptsSafe(routine) || 10), timeMinutes: focusV2Draft.timeMinutes || focusV2ElapsedMinutesSafe(), successCount: Number(focusV2Draft.successCount || 0), missCount: Number(focusV2Draft.missCount || 0), currentBreak: Number(focusV2Draft.currentBreak || 0) };
+  const entry = { breakEnd:options.breakEnd||"",mode: focusV2Draft.inputMode, score, averageBreak: avgBreakValue, averageBreakPerAttempt: avgBreakValue, leftSideScore: focusV2Draft.leftScore || "", rightSideScore: focusV2Draft.rightScore || "", combinedScore: isSideSplit ? focusV2SideCombinedScoreSafe() : "", attempt: Number(focusV2Draft.attempt || 1), attemptsPlanned: Number(focusV2Draft.attempt || focusV2DefaultAttemptsSafe(routine) || 10), timeMinutes: focusV2Draft.timeMinutes || focusV2ElapsedMinutesSafe(), successCount: Number(focusV2Draft.successCount || 0), missCount: Number(focusV2Draft.missCount || 0), currentBreak: Number(focusV2Draft.currentBreak || 0) };
   const numericScore = Number(score || 0);
   const previousBest = Number(focusV2Draft.sessionBestScore || 0);
   const stats = focusV2StatsSafe(routine);
@@ -7069,6 +7039,7 @@ function handleFocusV2IncrementSafe(delta) {
   renderFocusV2ModalSafe();
 }
 function focusV2ResetBreakEntrySafe(options = {}) {
+  focusV2Draft.lastBall=null;
   focusV2Draft.currentBreak = 0;
   focusV2Draft.score = "";
   focusV2Draft.incrementalValue = 0;
@@ -7084,7 +7055,7 @@ function handleFocusV2BreakAddSafe(points) {
   renderFocusV2ModalSafe();
 }
 function handleFocusV2BreakMissSafe(kind = "Miss") {
-  saveFocusV2DraftSafe({ score: Number(focusV2Draft.currentBreak || 0), stayLogging: true, message: `${kind} captured. Break ended and next attempt is ready.` });
+  return saveFocusV2DraftSafe({breakEnd:kind,review:false,score: Number(focusV2Draft.currentBreak || 0), stayLogging: true, message: `${kind} captured. Break ended and next attempt is ready.` });
 }
 function undoFocusV2DraftSafe() {
   const hist = Array.isArray(focusV2Draft.history) ? focusV2Draft.history : [];
@@ -7126,41 +7097,63 @@ function focusV2GestureHostSafe(target) {
   const host = target?.closest?.("#focusV2Body");
   return host || null;
 }
-function focusV2PerformGestureSafe(gesture) {
-  if (!$("focusV2Modal") || $("focusV2Modal").classList.contains("hidden")) return;
-  if (focusV2Draft.state !== FOCUS_V2_STATES.LOGGING && gesture !== "double" && gesture !== "long") {
-    if (gesture === "up") setFocusV2StateSafe(FOCUS_V2_STATES.LOGGING);
-    return;
+const xpGestures={right:"Swipe right · save",left:"Swipe left · undo",double:"Double tap · repeat",long:"Hold · correct",up:"Swipe up · drill info",down:"Swipe down · plan"};
+function xpGestureSettings(){
+ return '<details class="flow-options xp-gestures"><summary>Scoring gestures & break guide</summary><p>Use gestures on the score only. Each is optional.</p>'+Object.entries({...xpGestures,guide:"Red / colour reminder"}).map(([k,v])=>`<label><input type="checkbox" data-gesture="${k}" ${flowRead("gesture."+k,false)?"checked":""}>${v}</label>`).join("")+'</details>';
+}
+function xpInfo(r,stats){
+ const notes=stats.logs.filter(l=>l.notes).slice(0,3);
+ return `<div class="flow-shade" data-action="xp-info"><div class="flow-plan xp"><h2>${htmlText(r.name)}</h2>
+ ${renderRoutineSetupCard(r,{compact:true})||`<p>${htmlText(r.description||"No setup notes yet.")}</p>`}
+ <p>Target ${htmlText(formatRoutineTargetLabel(r,stats.target,"").trim()||"—")} · Best ${stats.bestScore??"—"} · Last ${stats.lastScore??"—"}</p>
+ ${xp.comparison(stats.logs)}${notes.length?"<h3>Recent notes</h3>"+notes.map(l=>"<p>"+htmlText(l.notes)+"</p>").join(""):""}
+ <button data-action="xp-info">Back to scoring</button></div></div>`;
+}
+function xpPotting(attempts,d){
+ const planned=Math.max(1,focusV2DefaultAttemptsSafe(getFocusV2RoutineSafe()));
+ const n=attempts.length, length=n?((n-1)%planned)+1:0;
+ const set=attempts.slice(n-length);
+ const made=set.filter(l=>Number(l.score)>0).length;
+ return `<div class="xp-pot"><b>Set ${Math.max(1,Math.ceil(n/planned))} · ${made} / ${planned} made</b>
+ <div aria-label="Shot sequence">${Array.from({length:Math.min(planned,20)},(_,i)=>{
+ const l=set[i+Math.max(0,length-20)];
+ return l?`<span class="${Number(l.score)>0?"made":"missed"}" aria-label="${Number(l.score)>0?"Made":"Miss"}">${Number(l.score)>0?"✓":"×"}</span>`:"<span></span>";
+ }).join("")}</div></div>`;
+}
+function xpSide(field,label){
+ const d=focusV2Draft,s=d[field+"Score"],active=d.activeEntryField===field;
+ const controls=[-1,1].map(n=>`<button type="button" data-action="xp-side" data-side="${field}" data-delta="${n}" aria-label="${label} ${n<0?"minus":"plus"} one">${n<0?"−1":"+1"}</button>`);
+ return `<div class="xp-side ${active?"chosen":""}">${controls[0]}<button data-action="focus-v2-entry-field" data-field="${field}" aria-pressed="${active}"><span>${label}</span><b>${htmlText(s===""||s==null?"—":s)}</b></button>${controls[1]}</div>`;
+}
+function xpBreak(r){
+ const visits=flowSavedRows(r).filter(l=>l.focusV2Mode==="break-building"), best=Math.max(0,...visits.map(l=>+l.score));
+ const avg=visits.length?(visits.reduce((v,l)=>v+Number(l.score),0)/visits.length).toFixed(1):"—";
+ const bins=[0,10,20,30,50].map((v,i,arr)=>visits.filter(l=>l.score>=v&&l.score<(arr[i+1]??Infinity)).length);
+ return `<div class="xp-break"><div>${visits.length} visits · Avg ${avg} · Best ${best||"—"}</div>
+ ${visits.length?`<div class="xp-bins">${bins.map((n,i)=>`<span style="--height:${n/Math.max(1,...bins)*100}%">${["0–9","10–19","20–29","30–49","50+"][i]}<b>${n}</b></span>`).join("")}</div>`:""}
+ ${flowRead("gesture.guide",false)?`<small>${focusV2Draft.lastBall===1?"Colour next":"Red next if reds remain"} · optional guide</small>`:""}</div>`;
+}
+function xpToggleInfo(){
+ focusV2Draft.planOpen=false;focusV2Draft.settingsOpen=false;
+ focusV2Draft.infoOpen=!focusV2Draft.infoOpen;renderFocusV2ModalSafe();
+}
+function focusV2PerformGestureSafe(gesture){
+ if(!flowRead("gesture."+gesture,false)||flowBusy||!flowVisible()||focusV2Draft.state!=="logging")return;
+ const root=$("focusV2Body");
+ if(gesture==="right")return root.querySelector(".commit")?.click();
+ if(gesture==="left")return root.querySelector('[data-action="focus-v2-undo"]')?.click();
+ if(gesture==="double")return root.querySelector('[data-action="focus-v2-repeat-last"]')?.click();
+ if(gesture==="long"){
+    const id=focusV2Draft.history?.at(-1)?.logId;
+    if(id)return openLogEditModal(id);
+    return showTransientNotice("Save a result before correcting it.","info");
   }
-  const mode = focusV2Draft.inputMode || FOCUS_V2_INPUT_MODES.NUMERIC;
-  if (gesture === "right") {
-    if (mode === FOCUS_V2_INPUT_MODES.SUCCESS || mode === FOCUS_V2_INPUT_MODES.TIME) return handleFocusV2OutcomeSafe("success");
-    if (mode === FOCUS_V2_INPUT_MODES.BREAK) return saveFocusV2DraftSafe({ stayLogging: true, message: "Break saved by swipe. Next attempt ready." });
-    const current = focusV2CurrentScoreValueSafe();
-    if (current === "" && focusV2Draft.lastSavedScore !== null && focusV2Draft.lastSavedScore !== undefined) focusV2Draft.score = String(focusV2Draft.lastSavedScore);
-    return saveFocusV2DraftSafe({ stayLogging: true, message: "Score saved by swipe. Next attempt ready." });
-  }
-  if (gesture === "left") {
-    if (mode === FOCUS_V2_INPUT_MODES.BREAK) return handleFocusV2BreakMissSafe("Miss");
-    if (mode === FOCUS_V2_INPUT_MODES.SUCCESS || mode === FOCUS_V2_INPUT_MODES.TIME) return handleFocusV2OutcomeSafe("miss");
-    return saveFocusV2DraftSafe({ score: 0, stayLogging: true, message: "Miss logged by swipe. Next attempt ready." });
-  }
-  if (gesture === "up") return repeatFocusV2AttemptSafe({ keepState: true });
-  if (gesture === "double") {
-    if (focusV2Draft.lastSavedScore !== null && focusV2Draft.lastSavedScore !== undefined) {
-      focusV2Draft.score = String(focusV2Draft.lastSavedScore);
-      focusV2Draft.incrementalValue = Number(focusV2Draft.score || 0);
-      focusV2Draft.currentBreak = Number(focusV2Draft.score || 0);
-      focusV2Draft.message = "Previous score repeated by double tap.";
-      renderFocusV2ModalSafe();
-    }
-    return;
-  }
-  if (gesture === "long") return undoFocusV2DraftSafe();
+ if(gesture==="up")return xpToggleInfo();
+ if(gesture==="down")return root.querySelector(".flow-title")?.click();
 }
 function focusV2GesturePointerDownSafe(event) {
   if (focusV2InteractiveTargetSafe(event.target)) return;
-  if (!focusV2GestureHostSafe(event.target)) return;
+  if (!focusV2GestureHostSafe(event.target)||!event.target.closest(".readout")||!event.isPrimary)return;
   focusV2LongPressFired = false;
   focusV2GestureStart = { x: event.clientX || 0, y: event.clientY || 0, t: Date.now(), pointerId: event.pointerId };
   clearTimeout(focusV2LongPressTimer);
@@ -7192,13 +7185,16 @@ function focusV2GesturePointerUpSafe(event) {
   }
   if (elapsed > 850) return;
   if (absX >= 58 && absX > absY * 1.25) return focusV2PerformGestureSafe(dx > 0 ? "right" : "left");
-  if (dy < -72 && absY > absX * 1.25) return focusV2PerformGestureSafe("up");
+  if (absY > 72 && absY > absX * 1.25) return focusV2PerformGestureSafe(dy<0?"up":"down");
 }
 function focusV2GesturePointerCancelSafe() {
   clearTimeout(focusV2LongPressTimer);
   focusV2GestureStart = null;
   focusV2LongPressFired = false;
 }
+document.addEventListener("pointermove",e=>{
+  if(focusV2GestureStart&&Math.hypot(e.clientX-focusV2GestureStart.x,e.clientY-focusV2GestureStart.y)>15)clearTimeout(focusV2LongPressTimer);
+},{passive:true});
 document.addEventListener("pointerdown", focusV2GesturePointerDownSafe, { passive: true });
 document.addEventListener("pointerup", focusV2GesturePointerUpSafe, { passive: true });
 document.addEventListener("pointercancel", focusV2GesturePointerCancelSafe, { passive: true });
@@ -10166,7 +10162,7 @@ function applySmartBuilderTemplateConstraintsSafe(ranked, template, etuContext, 
       if (benchmarkDiscount) constraintsApplied.push("Benchmark influence discounted outside benchmark-prep mode");
       const recommendationAudit = {
         ...currentAudit,
-        version:"6.2.0",
+        version:"6.3.0",
         templateModifier:roundSmartAuditNumber(c.modifier),
         benchmarkDiscountModifier:roundSmartAuditNumber(benchmarkDiscount),
         benchmarkModifier:roundSmartAuditNumber(Number(currentAudit.benchmarkModifier || 0) + benchmarkDiscount),
@@ -11220,8 +11216,8 @@ function smartBuilderRecommendationSanityLayerSafe(plan = {}) {
     const selectedKeys = rows.map(r => smartBuilderCanonicalStateKeySafe(r.state)).filter(Boolean);
     if (new Set(selectedKeys).size < selectedKeys.length) findings.push({severity:"risk", code:"duplicate_canonical_routine", label:"Duplicate routine lineage", detail:"The same canonical routine appears more than once."});
     const label = findings.some(f=>f.severity==="risk") ? "Risk flags" : findings.length ? "Watch flags" : "Passed";
-    return {version:"6.2.0", label, status:findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed", findings};
-  } catch (_) { return {version:"6.2.0", label:"Sanity unavailable", status:"watch", findings:[]}; }
+    return {version:"6.3.0", label, status:findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed", findings};
+  } catch (_) { return {version:"6.3.0", label:"Sanity unavailable", status:"watch", findings:[]}; }
 }
 function renderSmartBuilderRecommendationSanitySafe(plan) {
   try {
@@ -11249,8 +11245,8 @@ function smartBuilderContradictionEngineSafe(plan = {}) {
     }
     const status = findings.some(f=>f.severity==="critical") ? "critical" : findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed";
     const label = status === "passed" ? "No contradictions" : status === "watch" ? "Watch contradictions" : status === "risk" ? "Risk contradictions" : "Critical contradiction";
-    return {version:"6.2.0", status, label, findings, metrics:{benchmarkDensity:benchmarkRows.length/Math.max(1, rows.length), pressureDensity:pressureRows.length/Math.max(1, rows.length), highRiskDensity:highRiskRows.length/Math.max(1, rows.length)}};
-  } catch (_) { return {version:"6.2.0", status:"watch", label:"Contradiction engine unavailable", findings:[], metrics:{}}; }
+    return {version:"6.3.0", status, label, findings, metrics:{benchmarkDensity:benchmarkRows.length/Math.max(1, rows.length), pressureDensity:pressureRows.length/Math.max(1, rows.length), highRiskDensity:highRiskRows.length/Math.max(1, rows.length)}};
+  } catch (_) { return {version:"6.3.0", status:"watch", label:"Contradiction engine unavailable", findings:[], metrics:{}}; }
 }
 function renderSmartBuilderContradictionEngineSafe(plan) {
   try {
@@ -12864,7 +12860,7 @@ function smartBuilderPlanCacheKeySafe(goal, duration, strictness, phaseInfo, ses
     const routines = activeRoutines?.() || [];
     const lastLog = logs.length ? logs[logs.length - 1] : null;
     return JSON.stringify({
-      v:"6.2.0",
+      v:"6.3.0",
       day:localDateKey(),
       revision:data.updatedAt || "",
       goal,
@@ -13247,7 +13243,7 @@ function saveSmartSessionPlanSafe({start=false} = {}) {
     source: "smart_session_builder",
     smartSessionMeta: {
       programme:smartRoute.mode, cycle:smartRoute.cycle, sequence:captureRoute(),
-      version: "6.2.0",
+      version: "6.3.0",
       generatedAt: now,
       effectiveGoal: plan?.effectiveGoal || $("adaptiveGoal")?.value || "auto",
       targetMinutes: Number(plan?.targetMinutes || $("adaptiveDuration")?.value || 0) || "",
@@ -15835,6 +15831,7 @@ function toggleStatsStandalonePanels() {
 }
 
 function renderStats() {
+  if(!xp.advanced()&&shouldRenderStatsPanel()){xp.dashboard();return;}
   const output = $("statsOutput");
   if (!output) return;
   if ($("weekChart")) $("weekChart").innerHTML=weekChart(data.logs || []);
@@ -17677,7 +17674,7 @@ async function importRoutineLibraryCsvFile(event) {
     const diff = routineCsvDiffSummary(validation.records);
     const warningText = validation.warnings.length ? `\n\nWarnings:\n${validation.warnings.slice(0,5).join("\n")}` : "";
     const msg = `Routine CSV preview:\n${validation.records.length} valid row(s)\n${diff.added} to add\n${diff.updated} to update\n${diff.unchanged} unchanged${warningText}\n\nApply these changes?`;
-    if (!confirm(msg)) return;
+    if (!await flowConfirm("Review exercise import",msg+"\n\n"+validation.records.slice(0,8).map(x=>x.name||x.routineName||x.routine?.name||"").filter(Boolean).join("\n"),"Import")) return;
     const result = applyRoutineCsvImport(validation.records);
     saveData({render:"all", immediateIDB:true});
     showTransientNotice(`Routine CSV imported: ${result.added} added, ${result.updated} updated.`, "ok");
@@ -20401,7 +20398,7 @@ function renderBackupReminder() {
   const days = daysSinceIso(last);
   if (days >= 30 && (data.logs || []).length) {
     el.classList.remove("hidden");
-    el.innerHTML = `Backup reminder: you have not exported a JSON backup ${Number.isFinite(days) ? "in "+days+" days" : "yet"}. <button class="secondary" data-action="open-data-tab">Open backup</button>`;
+    el.innerHTML = `${Number.isFinite(days) ? "Last backup "+days+" days ago" : "No backup exported yet"} <button class="secondary" data-action="open-data-tab">Open backup</button>`;
   } else {
     el.classList.add("hidden");
     el.innerHTML = "";
@@ -21087,7 +21084,52 @@ function openShortcut() {
   if (["practice", "templates", "stats"].includes(tab)) activateTab(tab);
 }
 window.addEventListener("hashchange", openShortcut);
+async function xpBulk(action,ids){
+ const rows=ids.map(routineById).filter(Boolean);
+ if(!rows.length)return false;
+ if(action==="plan"){
+   if(activeSession||getPersistedActiveSession()||pressureSession?.active)return showTransientNotice("Finish your current session first.","warn");
+   if(rows.some(r=>r.isDeleted))return showTransientNotice("Restore archived exercises first.","warn");
+   activeSession={id:uuid(),type:"plan",planName:"Library session",routineIds:ids,index:0,startedAt:new Date().toISOString(),completedLogs:[]};
+   activateTab("practice");startFocusV2ForActiveSessionSafe();return true;
+ }
+ if(action==="archive"&&rows.some(r=>(activeSession||getPersistedActiveSession())?.routineIds?.includes(r.id)||pressureSession?.routineId===r.id))return showTransientNotice("Finish this session before archiving its exercises.","warn");
+ if(["move","skill"].includes(action)){
+  const modal=document.createElement("dialog");
+  modal.className="flow-confirm";
+  modal.innerHTML='<form method="dialog"><h2>'+(action==="move"?"Move to folder":"Primary skill")+'</h2>'+(action==="move"?'<input required maxlength="100" placeholder="Folder name">':'<select>'+$("routinePrimarySkill").innerHTML+'</select>')+'<div><button formnovalidate value="cancel">Cancel</button><button value="ok">Apply</button></div></form>';
+  document.body.append(modal);modal.showModal();
+  await new Promise(resolve=>modal.onclose=resolve);
+  const v=modal.querySelector("input,select").value.trim();modal.remove();
+  if(!v||modal.returnValue!=="ok")return false;
+  for(const r of rows){
+   if(action==="move")r.folder=v;
+   else {r.skillMap=normalizeRoutineSkillMap(r,{...getRoutineSkillMap(r),primarySkill:v});data.routineSkillMap[r.id]=r.skillMap}
+  }
+ }else{
+  if(action==="archive"&&!await flowConfirm("Archive "+rows.length+" exercise(s)?","Your results will stay in history. Restore exercises in Archived.","Archive"))return false;
+  for(const r of rows){r.isDeleted=action==="archive";r.deletedAt=r.isDeleted?new Date().toISOString():""}
+ }
+ saveData({render:"all",immediateIDB:true});return true;
+}
+const xp=experience({
+ exercises:()=>setTemplatesMainTab("exercises"),el:$,esc:htmlText,attr:attrText,logs:()=>data.logs||[],routines:()=>data.routines||[],byId:routineById,
+ skill:r=>skillLabel(getRoutineSkillMap(r)?.primarySkill)||"Other",hit:targetHitRate,day:localDateKey,
+ group:getLogsByRoutineMap,signature:()=>logsSignature(data.logs||[]),read:flowRead,write:flowWrite,
+ goal:r=>Number(getActiveTargetProfile(r)?.target||r.target)||null,target:r=>htmlText(formatRoutineTargetLabel(r,r.target,"").trim()||"—"),
+ scoring:fmtScoring,source:routineImportSourceLabel,setup:r=>renderRoutineSetupCard(r,{compact:true}),
+ manage:r=>'<details><summary>Manage exercise</summary>'+renderTargetUpgradeButton(r.id)+'<div class="xp-row">'+["edit-routine","duplicate-routine","delete-routine"].map((k,i)=>'<button data-action="'+k+'" data-id="'+attrText(r.id)+'">'+["Edit","Duplicate","Delete"][i]+'</button>').join("")+'</div></details>',
+ visible:()=>visibleRoutines($("exerciseTypeFilter")?.value||"all",$("exerciseFolderFilter")?.value||"all","",$("exerciseImportSourceFilter")?.value||"all"),
+ starred:id=>isFavoriteRoutine(id)||flowRead("stars",[]).includes(id),
+ star:id=>{
+  const stars=flowRead("stars",[]);
+  if(stars.includes(id)){flowWrite("stars",stars.filter(k=>k!==id));if(!isFavoriteRoutine(id)){renderPracticeTodayCommand();return}}
+  toggleFavoriteRoutine(id);
+ },
+ streak:streaks,bulk:xpBulk,warn:m=>showTransientNotice(m,"warn"),advanced:()=>renderStatsBundleIfVisible("Advanced")
+});
 mountInterface();
+xp.mount();
 flowSetup();
 bootstrapIndexedDBStorage().then(openShortcut);
 
@@ -24387,7 +24429,9 @@ function handleDelegatedUIAction(event) {
     case "open-focus-v2-test": return openFocusV2TestSafe();
     case "close-focus-v2-test": return closeFocusV2TestSafe();
     case "focus-v2-state": return setFocusV2StateSafe(actionEl.dataset.state || "pre-shot");
-    case "flow-plan": focusV2Draft.planOpen=!focusV2Draft.planOpen;focusV2Draft.settingsOpen=false;return renderFocusV2ModalSafe();
+    case "xp-info": return xpToggleInfo();
+    case "xp-side": focusV2Draft.activeEntryField=actionEl.dataset.side;flowLastSave=0;return handleFocusV2AdjustSafe(Number(actionEl.dataset.delta));
+    case "flow-plan": focusV2Draft.infoOpen=false;focusV2Draft.planOpen=!focusV2Draft.planOpen;focusV2Draft.settingsOpen=false;return renderFocusV2ModalSafe();
     case "flow-edit": return openLogEditModal(id);
     case "flow-star": {
       const stars=new Set(flowRead("stars",[]));
@@ -24404,7 +24448,8 @@ function handleDelegatedUIAction(event) {
     case "focus-v2-manual": focusV2Draft.manual = !focusV2Draft.manual; return renderFocusV2ModalSafe();
     case "focus-v2-key": hapticFeedback("tap"); return handleFocusV2KeySafe(actionEl.dataset.key || "");
     case "focus-v2-increment": hapticFeedback("tap"); return handleFocusV2IncrementSafe(Number(actionEl.dataset.delta || 0));
-    case "focus-v2-break-add": hapticFeedback("tap"); focusV2Draft.activeEntryField = "break"; return handleFocusV2BreakAddSafe(Number(actionEl.dataset.points || 0));
+    case "focus-v2-break-stop": return handleFocusV2BreakMissSafe("Stop");
+    case "focus-v2-break-add": focusV2Draft.lastBall=Number(actionEl.dataset.points);hapticFeedback("tap"); focusV2Draft.activeEntryField = "break"; return handleFocusV2BreakAddSafe(Number(actionEl.dataset.points || 0));
     case "focus-v2-break-miss": return handleFocusV2BreakMissSafe("Miss");
     case "focus-v2-break-foul": return handleFocusV2BreakMissSafe("Foul");
     case "focus-v2-break-clear": { hapticFeedback("tap"); focusV2ResetBreakEntrySafe({ message: "Break reset to 0" }); renderFocusV2ModalSafe(); return; }
@@ -24438,7 +24483,7 @@ function handleDelegatedUIAction(event) {
       if(select.value===id) $("startFreeSessionBtn").click();
       return;
     }
-    case "edit-routine": return editRoutine(id);
+    case "edit-routine": if($("uiExerciseEditor"))$("uiExerciseEditor").open=true;return editRoutine(id);
     case "duplicate-routine": return duplicateRoutine(id);
     case "delete-routine": return deleteRoutine(id);
     case "toggle-favorite-routine": return toggleFavoriteRoutine(id);

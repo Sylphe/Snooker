@@ -1,6 +1,6 @@
-import {successSessions, RETURN_GAP_DAYS} from "./bayesian.js?v=6.2.0";
-import {estimateNext} from "./forecast.js?v=6.2.0";
-import {escapeHtml as html} from "./utils.js?v=6.2.0";
+import {successSessions, RETURN_GAP_DAYS} from "./bayesian.js?v=6.3.0";
+import {estimateNext} from "./forecast.js?v=6.3.0";
+import {escapeHtml as html} from "./utils.js?v=6.3.0";
 
 const DAY=86400000;
 export const modes={

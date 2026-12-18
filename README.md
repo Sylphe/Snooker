@@ -1,4 +1,12 @@
-# Snooker Practice Log v6.2.0
+# Snooker Practice Log v6.3.0
+
+## Experience
+
+Library opens on exercise cards. Tap the exercise name to view its history, instructions, comparison and management actions. Use Select to move exercises, set their primary skill, archive or restore them, or practise a selection in the order selected. Archived exercises keep their history. Favourites include device-local stars from v6.2 and saved favourites.
+
+Stats opens on the last 30 local calendar days. Switch to 7, 90 or 365 days to compare with the preceding period. The calendar always covers the last 12 weeks. Tap a cell for the day's results. Skills uses current primary skill mappings and needs three rated results per skill for the radar. Advanced opens the original analysis tools with their own filters. The exercise detail chart shows the latest 120 entries in the selected range. A second exercise must use the same scoring method. The chart aligns the two series by relative visit order. Raw scores and normalised results can have different units. Table comparisons use raw scores, population standard deviation and saved target classifications. They require two sets of ten results. A change in hit rate is in percentage points.
+
+Choose Essential, Balanced or Detailed under Settings → Interface → Interface detail. Scoring gestures are off by default. Enable them individually in the scorer settings and start gestures on the number display. Swipe right to use the main scoring action, left for undo, up for instructions, down for the plan. Double tap to repeat or hold to edit the latest saved result. Outcome buttons already save each shot, so the main action there opens review. The optional red/colour hint is a reminder, not a rules engine. Tap Stop, Miss or Foul to record the visit. Left/right adjustments edit each side separately. Only sets with known per-side attempt counts show differences in percentage points.
 
 ## Flow
 

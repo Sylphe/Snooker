@@ -96,6 +96,11 @@ async function run(){
           await outcome('miss');
           await page.waitForFunction(()=>document.querySelector('.readout').innerText.includes('50%'),null,{timeout:2500});
         }
+        if(mode==="split"){
+          for(const side of ["left","right","right"])await page.locator('.xp-side [data-side="'+side+'"][data-delta="1"]').click();
+          assert.equal(await page.locator(".readout strong").innerText(),"3");
+        }
+        if(mode==="success-failure")await page.waitForTimeout(1400);
         if(mode!=="numeric")await snap(mode);
         if(mode==="success-failure"){
           for(const remaining of [1,0]){
@@ -152,6 +157,13 @@ async function run(){
       }
       await press('[data-key="4"]');await press('[data-key="2"]');
       await page.waitForTimeout(1400);await snap("flow");
+      await press('[data-action="focus-v2-toggle-settings"]');
+      await press(".xp-gestures summary");await page.locator("#focusV2Body [data-gesture=up]").check();
+      await press('[data-action="focus-v2-toggle-settings"]');
+      const area=await page.locator(".readout").boundingBox();
+      await page.mouse.move(area.x+80,area.y+100);await page.mouse.down();await page.mouse.move(area.x+80,area.y+8,{steps:5});await page.mouse.up();
+      await page.waitForSelector(".flow-shade",{timeout:3000});await snap("info");await press(".flow-plan button");
+      assert.equal(await page.locator('.readout strong').innerText(),"42");
       await press(".flow-title");await snap("drawer");await press(".flow-plan button");
       await press('.flow-strip button');await snap("correct");
       await page.locator('#logEditModal .edit-score').first().fill("48");
@@ -188,12 +200,66 @@ async function run(){
       await press('.flow-options summary');
       for(const [k,v] of Object.entries({theme:"Daylight",size:"Large",hand:"Left"})){
         await page.locator('#focusV2Body [data-flow='+k+']').selectOption(v);
-        if(!await page.locator('#focusV2Body .flow-options').evaluate(el=>el.open))await press('.flow-options summary');
+        if(!await page.locator('#focusV2Body .flow-options:not(.xp-gestures)').evaluate(el=>el.open))await press('.flow-options summary');
       }
       await press('[data-action="focus-v2-toggle-settings"]');
       await page.setViewportSize({width:320,height:640});await snap("daylight");
       await press(".commit");
       await page.waitForSelector(".focus-v2-review",{timeout:3000});
+      await press('[data-action=focus-v2-open-reflection]');
+      await press('[data-action=focus-v2-save-reflection]');
+      await page.waitForSelector('#focusV2Modal',{state:'hidden',timeout:3000});
+      await page.setViewportSize({width:390,height:844});
+      await page.evaluate(()=>{
+        const d=fixture.data;d.logs=[];
+        d.routines.slice(0,5).forEach((r,j)=>{
+          for(let i=0;i<24;i++){
+            const score=10+(i*7+j*3)%25+i;
+            d.logs.push({id:"preview"+j+"-"+i,routineId:r.id,score,normalizedScore:score,timeMinutes:12,createdAt:new Date(Date.now()-(23-i)*86400000).toISOString(),targetAtLog:35,performance:score>=28+j*4?"On Target":"Fail",scoring:r.scoring});
+          }
+        })
+      });
+      const xp=async(k,v)=>page.locator('[data-xp="'+k+'"]'+(v?'[data-value="'+v+'"]':'')).first().click({timeout:3000});
+      await page.locator('.mobile-nav-btn[data-tab=templates]').click();
+      await snap("library");
+      await page.locator(".xp-create").click();await page.waitForSelector("#uiExerciseEditor[open]");await page.locator(".xp-create").click();
+      await page.locator(".xp-find summary").click();
+      await page.locator("#xpFilters [data-xp-field=length]").selectOption("10–30 min");
+      await page.locator("#xpFilters [data-xp-field=length]").selectOption("Any");
+      await page.locator(".xp-find summary").click();
+      await xp("detail");await snap("detail");
+      assert.ok(await page.locator("#xpSheet .xp-compare").count());
+      await xp("zoom");await xp("zoom");await xp("close");
+      await xp("view");await snap("list");await xp("view");
+      await xp("star");await xp("collection","Favourites");
+      assert.ok(await page.locator(".xp-exercise").count());
+      await xp("star");await xp("collection","All");
+      await xp("select");await page.locator("[data-pick]").first().check();
+      await xp("bulk","archive");await page.locator(".flow-confirm [value=ok]").click();
+      await xp("collection","Archived");await xp("detail");await xp("restore");await xp("collection","All");
+      assert.equal(await page.evaluate(()=>fixture.data.logs.length),96);
+      await page.setViewportSize({width:320,height:680});await snap("narrowlibrary");
+      assert.equal(await page.evaluate(()=>new Set(Array.from(document.querySelectorAll(".templates-main-nav button")).filter(b=>b.offsetHeight).map(b=>b.offsetTop)).size),1);
+      await page.setViewportSize({width:390,height:844});
+      await page.locator('.mobile-nav-btn[data-tab=stats]').click();
+      await snap("overview");
+      for(const name of ["Skills","Progress","Insights","Overview"]){
+        await xp("tab",name);await snap("xp"+name);
+      }
+      await page.locator(".xp-heat button").last().click();await page.waitForSelector("#xpSheet[open]");await xp("close");
+      
+      await page.locator('.mobile-nav-btn[data-tab=templates]').click();
+      await xp("select");
+      await page.locator("[data-pick]").first().check();
+      await page.locator("[data-pick]").nth(1).check();
+      await xp("bulk","move");
+      await page.locator(".flow-confirm input").fill("Test folder");
+      await page.locator('.flow-confirm button[value=ok]').click();
+      await page.waitForFunction(()=>fixture.data.routines.filter(r=>r.folder==="Test folder").length===2,null,{timeout:3500});
+      await xp("select");await page.locator("[data-pick]").first().check();await page.locator("[data-pick]").nth(1).check();
+      await xp("bulk","plan");await page.waitForSelector(".focus-v2-pre",{timeout:3500});
+      await press('[data-state=logging]');await press(".flow-title");
+      assert.equal(await page.locator(".flow-plan>div").count(),2);
       assert.deepEqual(errors,[]);
       return;
     }
@@ -331,6 +397,7 @@ async function run(){
     await restore(practiceHistory([214,213,212,211,210]));
     await reload();
     await page.evaluate(()=>fixture.activateTab("stats"));
+    await page.locator('[data-xp="tab"][data-value="Advanced"]').click();
     await page.locator("#statsPredictionsBtn").click();
     await page.waitForSelector(".drill-forecasts");
     const panel=page.locator(".drill-forecasts");
@@ -343,6 +410,7 @@ async function run(){
     await restore(practiceHistory([4,3,2,1,0]));
     await reload();
     await page.evaluate(()=>fixture.activateTab("stats"));
+    await page.locator('[data-xp="tab"][data-value="Advanced"]').click();
     await page.locator("#statsPredictionsBtn").click();
     await page.waitForSelector(".forecast-metrics");
     assert.match(await panel.innerText(),/weighted attempts/);
@@ -456,6 +524,7 @@ async function run(){
     assert.equal(await page.evaluate(()=>fixture.data.logs.at(-1).score),8);
     assert.deepEqual(errors,[]);
     await page.evaluate(()=>fixture.activateTab("stats"));
+    await page.locator('[data-xp="tab"][data-value="Advanced"]').click();
     await page.locator("#statsPredictionsBtn").click();
     await page.waitForSelector(".drill-forecasts");
     assert.match(await panel.innerText(),/20 attempts/);
