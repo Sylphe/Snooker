@@ -3,24 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Snooker Practice Log 5.12.0</title>
+  <title>Snooker Practice Log 6.0.0</title>
   <meta name="theme-color" content="#102b22" id="themeColorMeta" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 
-  <script src="early-theme.js?v=5.12.0"></script>
-  <link rel="manifest" href="manifest.json?v=5.12.0" />
-  <link rel="stylesheet" href="styles.css?v=5.12.0" />
-  <link rel="icon" href="icon.svg?v=5.12.0" type="image/svg+xml" />
+  <script src="early-theme.js?v=6.0.0"></script>
+  <link rel="manifest" href="manifest.json?v=6.0.0" />
+  <link rel="stylesheet" href="styles.css?v=6.0.0" />
+  <link rel="stylesheet" href="interface.css?v=6.0.0" />
+  <link rel="icon" href="icon.svg?v=6.0.0" type="image/svg+xml" />
 </head>
-<body>
+<body id="snooker">
   <header class="app-header">
-    <div>
-      <h1>Snooker Practice Log</h1>
-      <p>5.12.0 · Build 2026-12-18 15:34 UTC — Smart Builder 2.0</p>
-    </div>
-    <button id="installBtn" class="secondary hidden">Install App</button>
+    <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#075344"/><g fill="#e1fc92"><circle cx="18" cy="11.5" r="4.7"/><circle cx="12.5" cy="21.4" r="4.7"/><circle cx="23.5" cy="21.4" r="4.7"/></g></svg><h1>Snooker Log</h1></div>
+    <button id="installBtn" class="secondary hidden">Install</button>
+    <button id="themeShortcut" type="button" aria-label="Switch light or dark theme"></button>
   </header>
 
   <nav class="tabs">
@@ -29,11 +28,12 @@
     <button class="tab" data-tab="templates">Library</button>
     <button class="tab" data-tab="plans">Plans</button>
     <button class="tab" data-tab="stats">Stats</button>
-    <button class="tab" data-tab="data">Settings/Data</button>
+    <button class="tab" data-tab="data">Settings</button>
   </nav>
 
   <nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">
     <button type="button" class="mobile-nav-btn active" data-tab="practice"><span class="mobile-nav-icon">●</span><span>Practice</span></button>
+    <button type="button" class="mobile-nav-btn" data-tab="today"><span class="mobile-nav-icon"></span><span>Today</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="templates"><span class="mobile-nav-icon">◇</span><span>Library</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="stats"><span class="mobile-nav-icon">▥</span><span>Stats</span></button>
     <button type="button" class="mobile-nav-btn" data-tab="data"><span class="mobile-nav-icon">☰</span><span>Settings</span></button>
@@ -43,11 +43,12 @@
 
   <main>
     <section id="practice" class="panel active">
+      <div id="practiceTodayCommand"></div>
       <div class="card practice-hub-card">
         <h2>Practice</h2>
         <p class="muted">Choose between regular plan/free training, smart session generation, and pressure drills.</p>
         <div class="practice-main-nav" role="tablist" aria-label="Practice sections">
-          <button type="button" class="practice-nav-btn active-subtab" data-action="practice-main-tab" data-practice-tab="regular" role="tab" aria-selected="true">Regular training</button>
+          <button type="button" class="practice-nav-btn active-subtab" data-action="practice-main-tab" data-practice-tab="regular" role="tab" aria-selected="true">Regular</button>
           <button type="button" class="practice-nav-btn" data-action="practice-main-tab" data-practice-tab="smart" role="tab" aria-selected="false">Smart training</button>
           <button type="button" class="practice-nav-btn" data-action="practice-main-tab" data-practice-tab="pressure" role="tab" aria-selected="false">Pressure</button>
         </div>
@@ -55,7 +56,7 @@
 
       <div id="quickResumeBanner" class="card quick-resume-banner hidden"></div>
 
-      <div id="practiceTodayCommand" class="card practice-command-card"></div>
+
 
       <div class="practice-tab-panel active" data-practice-panel="regular">
         <div class="card practice-start-card">
@@ -101,7 +102,7 @@
 
       <div class="practice-tab-panel hidden" data-practice-panel="smart">
         <div class="card smart-session-builder-card" id="smartSessionBuilderPanel">
-          <h2>Smart Session Builder <button type="button" class="stat-help" data-action="field-help" data-help-key="smartSessionBuilder">?</button></h2>
+          <h2>Build a session <button type="button" class="stat-help" data-action="field-help" data-help-key="smartSessionBuilder">?</button></h2>
           <p class="muted">One smart builder for the session: the ranking layer chooses the most relevant drills, while the adaptive layer structures time, intensity, and blocks.</p>
 
           <div id="smartRecommendationBox" class="analytics-note">Recommendation will appear after you log enough sessions.</div>
@@ -238,7 +239,7 @@
                 <input id="smartBuilderEtuConstraints" type="checkbox" />
                 Legacy ETU caps disabled
               </label>
-              <p class="muted small" style="margin-top:4px;">v5.12.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
+              <p class="muted small" style="margin-top:4px;">v6.0.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
               <label style="margin-top:10px;display:block;">Same-day exposure guard</label>
               <select id="smartBuilderSameDayGuard">
                 <option value="allow">Allow repeats today</option>
@@ -263,7 +264,7 @@
 
       <div class="practice-tab-panel hidden" data-practice-panel="pressure">
         <div id="pressureOverlayCard" class="card">
-          <h2>Pressure simulation</h2>
+          <h2>Pressure drills</h2>
           <p class="muted">One-tap pressure logging. Select an exercise, choose a pressure mode, then tap Made / Miss while you practice.</p>
 
           <div class="grid three">
@@ -779,7 +780,7 @@
       </div>
 
       <div class="card">
-        <h2>Exercise database</h2>
+        <h2>Exercises</h2>
         <div class="grid three">
           <div>
             <label>Filter by type</label>
@@ -1313,7 +1314,7 @@
 
     <section id="stats" class="panel">
       <div class="card">
-        <h2>Stats</h2>
+        <h2>Stats</h2><div id="weekChart"></div>
         <p class="muted">Stats are organized as a progressive workflow: Core first, Coaching for decisions, Advanced for analysis, and Research isolated for experimental diagnostics.</p>
         <div class="stats-subtabs stats-internal-nav stats-hub-nav" role="tablist" aria-label="Stats sections">
           <div class="stats-nav-group" aria-label="Core stats">
@@ -1341,8 +1342,8 @@
         <details id="statsScopePanel" class="stats-scope-panel">
           <summary class="stats-scope-summary">
             <span>
-              <strong>Analytics scope</strong>
-              <small>Shared filters. Tap to edit.</small>
+              <strong>Date &amp; exercise</strong>
+              <small>Filter your results</small>
             </span>
             <span class="stats-scope-chevron">›</span>
           </summary>
@@ -1485,7 +1486,7 @@
           <button type="button" class="data-subnav-btn active-subtab" disabled>Interface</button>
         </div>
         <div class="card">
-          <h2>Interface settings</h2>
+          <h2>Appearance &amp; scoring</h2>
           <p class="muted">Use these settings to reduce friction during practice and adapt the app to low-light club conditions.</p>
           <div class="grid three">
             <div>
@@ -1737,6 +1738,7 @@
         </div>
       </div>
     </section>
+    <footer>Snooker Practice Log · 6.0.0 · Build 2026-12-18 15:51 UTC</footer>
   </main>
 
 
@@ -1878,7 +1880,7 @@
     <span>Local-first PWA. No account. No backend. Export JSON backups regularly.</span>
   </footer>
 
-  <script type="module" src="app.js?v=5.12.0"></script>
+  <script type="module" src="app.js?v=6.0.0"></script>
 </body>
 
 

@@ -1,0 +1,181 @@
+/* v6 · shared shell and mobile controls */
+#snooker {
+ --bg:#f3f6f3; --card:#fff; --text:#142f29; --muted:#526963; --line:#dce6e0;
+ --accent:#09644f; --primary:#075744; --primary-2:#094939; --panel:#e5eee9; --positive:#09644f;
+ --shadow:0 2px 6px #14372a06; --pad:18px; --gap:14px;
+ font: 15px/1.45 system-ui, sans-serif; background:var(--bg);color:var(--text);margin:0;
+}
+#snooker[data-theme=dark]{
+ --bg:#091815;--card:#112823;--text:#f0f8f3;--line:#29443d;--muted:#b0c7bf;--panel:#1b3831;
+ --accent:#c8f49a;--positive:#b1e698;--primary:#126950;--primary-2:#155943;color-scheme:dark;
+}
+#snooker[data-theme=contrast]{--bg:#000;--panel:#000;--card:#000;--text:#fff;--line:#fff;--muted:#fff;--primary:#000;--accent:#fdff76;--positive:#fdff76;color-scheme:dark}
+#snooker[data-density=compact]{--pad:14px;--gap:12px}
+#snooker[data-density=very-compact]{--pad:11px;--gap:9px}
+#snooker main {max-width:1040px;padding:12px clamp(14px,4vw,32px) 110px;margin:auto}
+#snooker .app-header{max-width:1040px;margin:auto;display:flex;align-items:center;background:transparent;color:var(--text);padding:14px clamp(16px,4vw,32px) 3px;gap:8px;box-shadow:none;border:0}
+.brand {display:flex;align-items:center;gap:10px;margin-right:auto}
+#snooker .brand h1{font-size:21px;font-weight:780;letter-spacing:-.9px;color:var(--text);line-height:1.2}
+.ui-icon{height:21px;width:21px;flex-shrink:0;vertical-align:middle}
+#snooker #themeShortcut{width:44px;height:44px;color:var(--text);background:var(--card);border-radius:50%;border:1px solid var(--line);padding:0}
+#snooker[data-theme=light] #themeShortcut svg:last-child,#snooker:not([data-theme=light]) #themeShortcut svg:first-child{display:none}
+#snooker :is(button,input,textarea,select){font-family:inherit;touch-action:manipulation}
+#snooker :is(button,summary,select){cursor:pointer;-webkit-tap-highlight-color:transparent}
+#snooker :is(button,summary,input,select,textarea):focus-visible{outline:3px solid #e29b29;outline-offset:3px}
+#snooker .card {padding:var(--pad);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin-bottom:var(--gap);min-width:0}
+#snooker .card h2{color:var(--text);font-size:19px;letter-spacing:-.5px;line-height:1.3;margin:0 0 12px}
+#snooker :is(.practice-start-card,.practice-free-card) h2{display:flex;align-items:center;gap:9px}
+#snooker .card h2 .ui-icon{color:var(--accent)}
+#snooker main :is(select,input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea){
+ background-color:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px;min-height:46px;font-size:16px;max-width:100%;min-width:0
+}
+#snooker .card label{color:var(--muted);font-size:13px;font-weight:600}
+#snooker main button:not(.stat-help,.tiny,.modal-close){min-height:44px;line-height:1.25;font-size:14px;font-weight:660;border-radius:12px;gap:8px;white-space:normal}
+#snooker main button.secondary:not(.active-subtab,.active-library-link){background:var(--panel);color:var(--text);border-color:var(--line)}
+#snooker main :is(.primary-start-btn,#startPressureSessionBtn,.library-start,#saveRoutineBtn){background:var(--primary)!important;color:white!important;border:1px solid var(--primary-2);min-height:50px!important;font-size:16px!important;width:100%;box-shadow:none}
+#snooker main button:active{transform:scale(.985)}
+#snooker .card :is(.muted,.helper-text){color:var(--muted)}
+#snooker .ui-more{background:var(--card);border-radius:14px;border:1px solid var(--line);margin:10px 0;padding:0 14px;min-width:0}
+#snooker .ui-more>summary{padding:13px 0;font-size:14px;font-weight:650;color:var(--accent);list-style:none;display:flex;align-items:center;justify-content:space-between}
+.ui-more>summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border-right:2px solid;border-bottom:2px solid;margin:0 4px 4px 10px}
+.ui-more[open]>summary:after{transform:rotate(225deg);margin:4px 4px 0 10px}
+#snooker .ui-more[open]{padding-bottom:12px}
+#snooker .ui-more>button{margin:4px 0;width:100%}
+#snooker main .grid>*{min-width:0}
+#snooker footer{color:var(--muted);font-size:11px;text-align:center;padding:16px 0}
+#snooker>footer{display:none}
+#snooker .backup-banner{margin:10px auto 0;max-width:980px;padding:8px 14px;font-size:13px}
+/* Practice */
+#snooker #practiceTodayCommand{margin:0 0 16px}
+#snooker #practice:not([data-mode=regular]) #practiceTodayCommand{display:none}
+.daily-hero{position:relative;overflow:hidden;border-radius:23px;background:radial-gradient(ellipse at 86% 20%,#14785b,transparent 58%),linear-gradient(115deg,#07392f,#09503d);color:white;isolation:isolate}
+.cue-art{position:absolute;height:153px;right:-12px;top:-3px;z-index:-1}
+.hero-copy{position:relative;padding:20px 19px 15px}
+.hero-copy>div{color:#cbecbf;font-size:12px;letter-spacing:.075em;font-weight:650;text-transform:uppercase}
+#snooker .hero-copy h2{font-size:clamp(22px,6.1vw,30px);letter-spacing:-1px;line-height:1.2;margin:5px 0 3px;color:#fff}
+#snooker .hero-copy button{background:transparent!important;color:#dcfa95!important;border:none;padding:0 8px 0 0;font-size:14px}
+.hero-copy .ui-icon{width:17px}
+.hero-numbers{display:grid;grid-template-columns:repeat(3,1fr);background:#042c26b8;border-top:1px solid #ffffff30;padding:13px 0 15px;backdrop-filter:blur(10px)}
+.hero-numbers>div{padding-left:clamp(18px,5vw,36px);display:grid;line-height:1.2;gap:3px}
+.hero-numbers>div+div{border-left:1px solid #ffffff33}
+.hero-numbers b{font-size:24px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.hero-numbers span{font-size:12px;color:#d0e7dc}
+#snooker button.resume-line{width:100%;margin-top:10px;background:#d6fb90;color:#103d29}
+#snooker :is(.practice-hub-card,.templates-hub-card,.plans-hub-card,.data-hub-card){padding:0;background:transparent;border:0;box-shadow:none}
+#snooker :is(.practice-hub-card,.templates-hub-card,.data-hub-card,.practice-start-card,.practice-free-card,#smartSessionBuilderPanel,#stats>.card:first-child)>p.muted,
+#snooker .practice-hub-card>h2,#snooker #templates .library-quick-nav,#snooker .library-plans-hub-card h2,#snooker .data-subnav:has(>button:only-child),
+#snooker :is(.practice-start-card,.practice-free-card) label{display:none}
+#snooker :is(.practice-main-nav,.templates-main-nav,.plans-main-nav,.data-main-nav,.library-quick-nav){
+ display:flex!important;background:var(--panel);padding:4px;gap:3px;margin:0;border-radius:15px;overflow-x:auto;border:none;position:static
+}
+#snooker main :is(.practice-main-nav,.templates-main-nav,.plans-main-nav,.data-main-nav,.library-quick-nav)>button{
+ flex:1 0 auto!important;min-width:0;width:auto;padding:8px 10px;min-height:42px;border:0;background:transparent!important;color:var(--muted)!important;box-shadow:none;white-space:nowrap;font-size:14px
+}
+#snooker main :is(.practice-main-nav,.templates-main-nav,.plans-main-nav,.data-main-nav,.library-quick-nav)>button:is(.active-subtab,.active-library-link){
+ background:var(--card)!important;color:var(--accent)!important;box-shadow:0 1px 5px #112c2515
+}
+#snooker main :is(.practice-start-card,.practice-free-card) .row {display:flex;gap:0;margin-top:12px}
+#snooker .practice-free-card>div:has(#freeRoutineSelect){display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px}
+#snooker main #freeRoutineSelect+.routine-picker-trigger{padding:0;margin:0;width:48px;display:flex;min-width:0;color:var(--accent)}
+#snooker #smartSessionBuilderPanel .ui-basics{grid-template-columns:1fr 1fr;gap:8px}
+#snooker #smartSessionBuilderPanel .ui-basics>*:first-child,#snooker #smartSessionBuilderPanel .ui-basics>*:last-child{grid-column:span 2}
+#snooker #smartSessionBuilderPanel .ui-basics .helper-text{display:none}
+#snooker #smartSessionBuilderPanel:not(:has(#smartItinerary article)) .route-launch{display:none}
+#snooker #smartSessionBuilderPanel .route-launch{display:flex;flex-wrap:nowrap}
+#snooker #smartSessionBuilderPanel .route-launch>*{flex:1;padding:9px}
+#snooker #adaptiveEngineOutput:has(.smart-route){background:none;border:0;padding:0}
+#snooker .smart-route article{padding:16px;background:var(--bg);border-radius:15px;border:1px solid var(--line);margin-top:10px}
+#snooker #templates .templates-main-nav>button{padding-inline:7px;font-size:13px}
+#snooker #uiExerciseEditor>.card{padding:0;box-shadow:none;border:0}
+#snooker .ui-search label{display:none}
+#snooker .item.routine-item-clean{background:var(--card);color:var(--text);border-radius:14px;border:1px solid var(--line);padding:12px;margin:8px 0}
+#snooker #routineList details>summary{display:block;position:relative;padding-right:24px;color:var(--text)}
+#routineList details>summary:after{content:"+";position:absolute;right:0;top:0;font-size:21px}
+#routineList details[open]>summary:after{content:"−"}
+#snooker .routine-meta-line{color:var(--muted);font-size:13px}
+#snooker .folder-header{background:var(--panel);color:var(--accent);padding:8px 12px;border-radius:10px}
+#snooker .library-start{margin-top:10px}
+#snooker .stats-internal-nav{display:grid!important;grid-template-columns:3fr 1fr;background:none;border:0;padding:0;gap:4px;position:static}
+#snooker .stats-internal-nav .stats-nav-group{display:flex!important;gap:3px;flex-wrap:wrap;padding:0;margin:0;background:none;border:none}
+#snooker .stats-internal-nav>.stats-nav-group{flex-wrap:nowrap}
+#snooker main .stats-internal-nav .stats-nav-btn{padding:6px;flex:1;min-width:0;min-height:40px;font-size:12px}
+#snooker .stats-internal-nav .stats-nav-label{display:none}
+#snooker .stats-internal-nav>.ui-more{grid-column:1/-1;margin:4px 0}
+#snooker .stats-internal-nav .ui-more[open] .stats-nav-group{margin:5px 0}
+#weekChart{display:flex;align-items:center;justify-content:space-between;background:var(--panel);padding:14px;border-radius:16px;gap:10px;margin:10px 0 16px}
+.week-copy{display:grid;font-size:13px}
+.week-copy strong{font-size:23px;letter-spacing:-.6px}
+.week-days{display:flex;gap:6px;text-align:center;font-size:12px}
+.week-days>div{display:grid;gap:4px}
+.week-days span{background:var(--card);border-radius:5px;display:flex;height:44px;align-items:end;overflow:hidden}
+.week-days i{width:100%;background:var(--accent);border-radius:4px}
+#snooker .tabs{background:var(--card)}
+#snooker .tabs button{background:transparent;color:var(--muted);border-radius:0}
+#snooker .tabs button.active{border-bottom-color:var(--accent);color:var(--accent)}
+@media(max-width:800px){
+ #snooker .tabs{display:none!important}
+ #snooker:not(.session-focus-active):not(.focus-v2-active) .mobile-bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;width:100%;max-width:none;transform:none;margin:0;padding:7px 7px calc(env(safe-area-inset-bottom) + 7px);border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);box-shadow:0 -4px 20px #0f423709;gap:4px;z-index:90}
+ #snooker .mobile-nav-btn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:none;border:none;padding:4px 0;min-width:0;border-radius:12px;min-height:54px;color:var(--muted);font-size:11px}
+ #snooker .mobile-nav-btn.active{background:var(--panel);color:var(--accent)}
+ #snooker .mobile-nav-icon{display:flex;align-items:center;justify-content:center}
+ #snooker .mobile-nav-icon svg{width:22px;height:22px}
+ #snooker main .grid:not(.ui-basics){grid-template-columns:minmax(0,1fr)}
+ #snooker .card h2:not(.practice-start-card h2,.practice-free-card h2){font-size:20px}
+}
+@media(min-width:801px){
+ #snooker .tabs{display:grid!important;margin:14px auto 0;max-width:978px;border-radius:16px;overflow:hidden}
+ #snooker .mobile-bottom-nav{display:none!important}
+ #snooker [data-practice-panel=regular].active{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ #snooker [data-practice-panel=regular]>.ui-more,#snooker #resumeSessionCard{grid-column:1/-1}
+ #snooker .hero-numbers{max-width:60%;border-radius:0 18px 0 0}
+ #snooker .cue-art{height:255px;right:1%}
+ #snooker .hero-copy{padding-left:34px}
+}
+@media(max-width:365px){
+ #snooker .cue-art{height:123px;top:3px;right:-15px}
+ #snooker .hero-copy h2{font-size:20px}
+ #snooker .hero-copy>div{font-size:10px}
+ #snooker main .practice-main-nav>button{font-size:13px;padding:6px}
+ #snooker .stats-internal-nav{display:flex!important;flex-wrap:wrap}
+ #snooker .stats-internal-nav>.ui-more{width:100%}
+ #weekChart{flex-direction:column}
+}
+#snooker[data-theme=contrast] :is(button,.daily-hero){border:1px solid currentColor!important}
+#snooker[data-theme=contrast] .daily-hero{background:black}
+@media (prefers-reduced-motion:reduce){#snooker *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+#snooker .app-header{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:space-between!important}
+#snooker .app-header .brand{flex:1;min-width:0;width:auto!important}
+#snooker #templates .library-quick-nav{display:none!important}
+#snooker main button.stat-help{min-height:22px!important;height:22px!important;min-width:22px!important;width:22px!important;padding:0!important;display:inline-flex!important;vertical-align:middle;border-radius:50%!important}
+#snooker #focusV2Modal #focusV2Body :is(.focus-v2-shell,.focus-v2-pane){display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:8px!important;height:auto!important;min-height:0!important}
+#snooker #focusV2Modal #focusV2Body :is(.focus-v2-shell,.focus-v2-pane)>*{flex:none!important;margin-block:0!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-header p,#snooker #focusV2Modal #focusV2Body[data-screen=logging] :is(.focus-v2-state-rail,.focus-v2-micro-feedback,.focus-v2-timer-strip small,.focus-v2-logging-context-card>span){display:none!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-score-hero{background:#084c3c!important;border-radius:18px!important;min-height:0!important;height:auto!important;padding:10px!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-score-hero>*{color:white!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-score-hero strong{font-size:44px!important;line-height:1!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-timer-strip{padding:4px 10px!important;min-height:0!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-numpad{gap:6px!important;grid-auto-rows:auto!important;grid-template-rows:none!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-numpad .focus-v2-key{height:clamp(42px,6.6dvh,64px)!important;min-height:0!important;padding:0!important;color:var(--text)!important;background:var(--card)!important;border:1px solid var(--line)!important}
+#snooker #focusV2Modal #focusV2Body button:is([data-action=focus-v2-session-feel],[data-action=focus-v2-reflection-rating]){color:var(--text)!important;background:var(--panel)!important}
+#snooker #focusV2Modal #focusV2Body button:is([data-action=focus-v2-session-feel],[data-action=focus-v2-reflection-rating]):is(.active,.selected,[aria-pressed=true]){background:#09644f!important;color:white!important}
+
+
+#snooker #focusV2Modal #focusV2Body .focus-v2-logging .focus-v2-score-display{display:none!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-variation{color:var(--text)!important;background:var(--panel)!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-logging .focus-v2-timer-strip{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;grid-template-rows:auto!important;align-items:center!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-timer-strip>*{grid-area:auto!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-timer-strip span{display:none!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-state-rail{display:flex!important;flex-flow:row wrap!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-state-rail button{flex:1!important;min-width:0!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-review .focus-v2-thumb-dock{grid-template-columns:1fr 1fr!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-review .focus-v2-thumb-dock [data-state]{display:none!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-pane{padding-bottom:135px!important}
+@media(max-height:740px){
+ #snooker #focusV2Modal #focusV2Body .focus-v2-logging{gap:4px!important}
+ #snooker #focusV2Modal #focusV2Body .focus-v2-logging-context-card span,#snooker #focusV2Modal #focusV2Body .focus-v2-numpad-target{display:none!important}
+ #snooker #focusV2Modal #focusV2Body .focus-v2-score-hero{display:flex!important;justify-content:space-around;align-items:center;padding:5px!important}
+}
+#snooker #focusV2Modal #focusV2Body .focus-v2-numpad button[data-key=Clear]{grid-column:1/-1!important;font-size:16px!important}
+#snooker #focusV2Modal #focusV2Body .focus-v2-state-rail button{width:auto!important;min-width:80px!important}

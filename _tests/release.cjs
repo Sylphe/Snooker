@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{
     return res.writeHead(404).end();
   if(brokenUpgrade && path==="modules/app-core.js") return res.writeHead(503).end();
   let body=fs.readFileSync(path,"utf8");
-  if(brokenUpgrade && path==="service-worker.js") body=body.replace("smart-builder-2","test-upgrade");
+  if(brokenUpgrade && path==="service-worker.js") body=body.replace("mobile-design","test-upgrade");
   if(path==="modules/app-core.js") body+="\nwindow.fixture={get data(){return data},get ready(){return indexedDBReady && !indexedDBHydrating},smartSessionFallbackPlan,hasTargetEvidence,saveData,setPracticeMainTab,activateTab,renderAdaptiveSession,idbReplaceStores,invalidateLogsByRoutineCache};";
   res.writeHead(200,{"content-type":type,"cache-control":"no-store"}).end(body);
 });
@@ -40,6 +40,50 @@ async function run(){
     });
     const ready=()=>page.waitForFunction(()=>window.fixture?.ready);
     const reload=async()=>{await page.reload();await ready()};
+    if(process.argv.includes("--screens")){
+      const snap=async name=>{
+        await page.waitForTimeout(250);
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.screenshot({path:"../../"+name+".png"});
+        console.log(name,await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]));
+      };
+      await page.goto("http://127.0.0.1:"+server.address().port+"/index.html");
+      await ready();
+      await snap("practice");
+      await page.locator("#themeShortcut").click();
+      await snap("dark");
+      await page.locator("#themeShortcut").click();
+      for(const tab of ["today","templates","stats","data","practice"]){
+        await page.locator(".mobile-nav-btn[data-tab="+tab+"]").click();
+        if(tab!=="practice")await snap(tab);
+      }
+      for(const kind of ["smart","pressure","regular"]){
+        await page.locator("[data-practice-tab="+kind+"]").click();
+        if(kind!=="regular")await snap(kind);
+      }
+      await page.setViewportSize({width:320,height:680});await snap("small");
+      await page.setViewportSize({width:1024,height:820});await snap("wide");
+      await page.setViewportSize({width:390,height:844});
+      await page.locator("#startFreeSessionBtn").click();await snap("pre");
+      await page.getByText("Start logging",{exact:true}).first().click();await snap("log");
+      await page.locator('#focusV2Modal [data-key="7"]:visible').first().click();
+      await page.locator('#focusV2Modal [data-action="focus-v2-save-draft"]:visible').first().click();
+      await snap("review");
+      await page.locator('#focusV2Modal [data-action="close-focus-v2-test"]').click();
+      await page.locator("#resumePractice").click({timeout:3000});
+      await page.waitForSelector("#focusV2Modal:visible",{timeout:3000});
+      const press=async selector=>page.locator("#focusV2Modal "+selector+":visible").first().click({timeout:3000});
+      await press('[data-state="logging"]');
+      await press('[data-key="4"]');
+      await press('[data-action="focus-v2-save-draft"]');
+      await press('[data-action="focus-v2-open-reflection"]');
+      await snap("reflect");
+      await press('[data-action="focus-v2-save-reflection"]');
+      await page.waitForFunction(()=>fixture.data.sessions.at(-1)?.reflection,null,{timeout:3500});
+      assert.equal(await page.evaluate(()=>fixture.data.sessions.at(-1).logIds.length),2);
+      assert.deepEqual(errors,[]);
+      return;
+    }
     if(process.argv.includes("--benchmark")) {
       page.setDefaultTimeout(120000);
       const url="http://127.0.0.1:"+server.address().port+"/index.html";
@@ -204,6 +248,7 @@ async function run(){
     await page.evaluate(()=>fixture.setPracticeMainTab("regular"));
     console.log("OK lazy Library, Plans and Smart training after reload");
     await page.evaluate(()=>fixture.setPracticeMainTab("smart"));
+    await page.getByText("Suggested focus",{exact:true}).click();
     await page.locator('#smartRecommendationBox [data-feedback="accepted"]').click();
     await page.waitForFunction(()=>fixture.data.recommendationFeedback.at(-1)?.action==="accepted");
     await page.evaluate(()=>fixture.setPracticeMainTab("pressure"));
@@ -253,10 +298,12 @@ async function run(){
       return fixture.smartSessionFallbackPlan().routineIds;
     }),[]);
     await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("smart")});
+    await page.getByText("Focus, intensity & advanced options",{exact:true}).click();
     await page.selectOption("#smartBuilderSameDayGuard","block");
     await page.locator("#generateAdaptiveSessionBtn").click();
     assert.match(await itinerary.innerText(),/No eligible exercise/);
-    await page.locator("#saveStartAdaptiveSessionBtn").click();
+    assert.ok(await page.locator("#saveStartAdaptiveSessionBtn").isHidden());
+    await page.locator("#saveStartAdaptiveSessionBtn").evaluate(button=>button.click());
     assert.equal(await page.evaluate(()=>fixture.data.plans.length),0);
     console.log("OK restore, rollback, repeat block");
     await page.evaluate(()=>sessionStorage.failures=1);

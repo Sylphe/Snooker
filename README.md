@@ -1,4 +1,8 @@
-# Snooker Practice Log v5.12.0 — Smart Builder 2.0
+# Snooker Practice Log v6.0.0
+
+Practice opens with today’s activity, single exercises and saved plans. Use Smart training for recommendations and Pressure for timed challenges. Today opens the daily log. Library lists exercises first and offers direct practice, plans, tables and skills. Stats includes a weekly activity chart.
+
+Use the keypad to save an attempt, then repeat or finish and reflect. Resume an unfinished session from Practice. The previous scorer remains under More practice options.
 
 Back up your practice history before updating. Keep the existing deployment URL. Close all app windows for the new offline version to activate. No database schema change.
 

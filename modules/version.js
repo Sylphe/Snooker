@@ -1,3 +1,3 @@
-export const APP_VERSION = "5.12.0-smart-builder-2";
-export const APP_BUILD_TIMESTAMP = "2026-12-18 15:34 UTC";
-export const APP_BUILD_LABEL = "v5.12.0 — Smart Builder 2.0";
+export const APP_VERSION = "6.0.0-mobile-design";
+export const APP_BUILD_TIMESTAMP = "2026-12-18 15:51 UTC";
+export const APP_BUILD_LABEL = "v6.0.0 — Mobile Design";
