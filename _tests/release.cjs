@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{
   if(brokenUpgrade && path==="modules/app-core.js") return res.writeHead(503).end();
   let body=fs.readFileSync(path,"utf8");
   if(brokenUpgrade && path==="service-worker.js") body=body.replace("mobile-design","test-upgrade");
-  if(path==="modules/app-core.js") body+="\nwindow.fixture={get data(){return data},get ready(){return indexedDBReady && !indexedDBHydrating},smartSessionFallbackPlan,hasTargetEvidence,saveData,setPracticeMainTab,activateTab,renderAdaptiveSession,idbReplaceStores,invalidateLogsByRoutineCache};";
+  if(path==="modules/app-core.js") body+="\nwindow.fixture={setMode(mode){const routine=getFocusV2RoutineSafe();routine.sideMode=mode==='split'?'left_right':'none';setFocusV2InputModeSafe(mode==='split'?'numeric':mode);renderFocusV2ModalSafe()},get data(){return data},get ready(){return indexedDBReady && !indexedDBHydrating},smartSessionFallbackPlan,hasTargetEvidence,saveData,setPracticeMainTab,activateTab,renderAdaptiveSession,idbReplaceStores,invalidateLogsByRoutineCache};";
   res.writeHead(200,{"content-type":type,"cache-control":"no-store"}).end(body);
 });
 async function run(){
@@ -60,12 +60,55 @@ async function run(){
       for(const kind of ["smart","pressure","regular"]){
         await page.locator("[data-practice-tab="+kind+"]").click();
         if(kind!=="regular")await snap(kind);
+        if(kind==="pressure"){
+          await page.locator("#startPressureSessionBtn").click();
+          await snap("live");
+          await page.locator("#pressureCancelBtn").click();
+        }
       }
       await page.setViewportSize({width:320,height:680});await snap("small");
       await page.setViewportSize({width:1024,height:820});await snap("wide");
       await page.setViewportSize({width:390,height:844});
       await page.locator("#startFreeSessionBtn").click();await snap("pre");
       await page.getByText("Start logging",{exact:true}).first().click();await snap("log");
+      await page.locator('.table-view [data-action="focus-v2-toggle-settings"]').click();
+      await snap("modes");
+      await page.locator('.table-view [data-action="focus-v2-toggle-settings"]').click();
+      await page.locator('.table-view [data-key="4"]').click();
+      await page.locator('.table-view [data-key="2"]').click();
+      await snap("score");
+      assert.equal(await page.locator(".readout strong").innerText(),"42");
+      await page.locator(".clock-row [data-action=focus-v2-timer-toggle]").click();
+      await page.waitForFunction(()=>document.querySelector(".clock-row time").innerText!=="00:00",null,{timeout:3000});
+      await page.locator(".clock-row [data-action=focus-v2-timer-toggle]").click();
+      await page.evaluate(()=>document.querySelector("#themeShortcut").click());
+      await snap("night");
+      await page.evaluate(()=>document.querySelector("#themeShortcut").click());
+      await page.locator('.table-view [data-key="Clear"]').click();
+      await page.setViewportSize({width:320,height:640});await snap("compact");
+      await page.setViewportSize({width:390,height:844});
+      for (const mode of ["success-failure","time-attack","incremental","break-building","split","numeric"]){
+        await page.evaluate(m=>fixture.setMode(m),mode);
+        if(mode==="success-failure"){
+          const outcome=async value=>page.locator('.table-view [data-outcome="'+value+'"]').click();
+          await outcome('success');
+          await page.waitForFunction(()=>document.querySelector('.readout strong').textContent==="1",null,{timeout:2500});
+          await outcome('miss');
+          await page.waitForFunction(()=>document.querySelector('.readout').innerText.includes('50%'),null,{timeout:2500});
+        }
+        if(mode!=="numeric")await snap(mode);
+        if(mode==="success-failure"){
+          for(const remaining of [1,0]){
+            await page.locator('.table-view [data-action="focus-v2-undo"]').click();
+            await page.waitForFunction(n=>fixture.data.logs.length===n && document.querySelector(".readout").innerText.includes(n+" shots"),remaining,{timeout:3000});
+          }
+        }
+        if(mode==="break-building"){
+          await page.locator('.table-view [data-points="7"]').click();
+          assert.equal(await page.locator('.readout strong').innerText(),"7");
+          await page.locator('.table-view [data-action="focus-v2-break-clear"]').click();
+        }
+      }
       await page.locator('#focusV2Modal [data-key="7"]:visible').first().click();
       await page.locator('#focusV2Modal [data-action="focus-v2-save-draft"]:visible').first().click();
       await snap("review");
@@ -81,6 +124,11 @@ async function run(){
       await press('[data-action="focus-v2-save-reflection"]');
       await page.waitForFunction(()=>fixture.data.sessions.at(-1)?.reflection,null,{timeout:3500});
       assert.equal(await page.evaluate(()=>fixture.data.sessions.at(-1).logIds.length),2);
+      await reload();
+      assert.equal(await page.evaluate(()=>fixture.data.logs.length),2);
+      await page.locator(".mobile-nav-btn[data-tab=today]").click();
+      await snap("timeline");
+      assert.doesNotMatch(await page.locator("#todaySummary").innerText(),/L 0 \+ R 0/);
       assert.deepEqual(errors,[]);
       return;
     }

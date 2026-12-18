@@ -1,4 +1,8 @@
-# Snooker Practice Log v6.0.0
+# Snooker Practice Log v6.1.0
+
+## Table Edition
+
+Use the sliders in the scorer to choose the input mode and level of detail. Numeric mode shows progress toward the exercise target. Break mode adds ball values and offers manual entry with 123. Success/Miss and Time attack record each shot immediately. Review shots shows the total without adding a result. Undo asks before removing the latest saved entry. Use the moon in the app header for dark mode.
 
 Practice opens with today’s activity, single exercises and saved plans. Use Smart training for recommendations and Pressure for timed challenges. Today opens the daily log. Library lists exercises first and offers direct practice, plans, tables and skills. Stats includes a weekly activity chart.
 
