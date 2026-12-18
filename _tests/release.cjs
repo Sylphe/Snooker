@@ -100,6 +100,7 @@ async function run(){
         if(mode==="success-failure"){
           for(const remaining of [1,0]){
             await page.locator('.table-view [data-action="focus-v2-undo"]').click();
+            await page.locator('.flow-confirm button[value=ok]').click();
             await page.waitForFunction(n=>fixture.data.logs.length===n && document.querySelector(".readout").innerText.includes(n+" shots"),remaining,{timeout:3000});
           }
         }
@@ -124,11 +125,75 @@ async function run(){
       await press('[data-action="focus-v2-save-reflection"]');
       await page.waitForFunction(()=>fixture.data.sessions.at(-1)?.reflection,null,{timeout:3500});
       assert.equal(await page.evaluate(()=>fixture.data.sessions.at(-1).logIds.length),2);
+      await page.waitForSelector("#sessionSummary .flow-summary");
+      await page.locator("#sessionSummary").evaluate(el=>el.scrollIntoView({block:"start"}));
+      await page.waitForTimeout(2800);
+      await page.screenshot({path:"../../summary.png"});
       await reload();
       assert.equal(await page.evaluate(()=>fixture.data.logs.length),2);
       await page.locator(".mobile-nav-btn[data-tab=today]").click();
       await snap("timeline");
       assert.doesNotMatch(await page.locator("#todaySummary").innerText(),/L 0 \+ R 0/);
+      await page.locator('.mobile-nav-btn[data-tab=data]').click();
+      await page.selectOption('#data [data-flow=behavior]','Continuous');
+      await page.selectOption('#data [data-flow=theme]','Club');
+      await page.locator('.mobile-nav-btn[data-tab=practice]').click();
+      await page.locator('#startFreeSessionBtn').click();
+      await press('[data-state= logging]');
+      for(const k of ['2','5'])await press('[data-key="'+k+'"]');
+      await reload();
+      await page.locator("#resumePractice").click();
+      await press('[data-state=logging]');
+      assert.equal(await page.locator('.readout strong').innerText(),'25');
+      for(const n of [25,32,28,47]){
+        if(n!==25) for(const k of String(n))await press('[data-key="'+k+'"]');
+        await press('.commit');
+        await page.waitForFunction(n=>fixture.data.logs.at(-1)?.score===n && document.querySelector('.readout strong')?.innerText==='0',n,{timeout:3000});
+      }
+      await press('[data-key="4"]');await press('[data-key="2"]');
+      await page.waitForTimeout(1400);await snap("flow");
+      await press(".flow-title");await snap("drawer");await press(".flow-plan button");
+      await press('.flow-strip button');await snap("correct");
+      await page.locator('#logEditModal .edit-score').first().fill("48");
+      await page.locator('#logEditModal [data-action=save-log-edit]').first().click();
+      await page.waitForFunction(()=>fixture.data.logs.at(-1)?.score===48,null,{timeout:3000});
+      assert.equal(await page.locator('.readout strong').innerText(),'42');
+      await page.setViewportSize({width:320,height:640});await snap("short");
+      assert.ok(await page.evaluate(()=>document.querySelector(".commit").getBoundingClientRect().bottom<=innerHeight));
+      await page.setViewportSize({width:390,height:844});
+      await press('.commit');
+      await page.waitForFunction(()=>fixture.data.logs.length===7);
+      assert.ok(await page.evaluate(()=>fixture.data.logs.slice(2).every(l=>l.timeMinutes<1)));
+      await press('[data-state=review]');
+      await press('[data-action=focus-v2-open-reflection]');
+      await press('[data-action=focus-v2-save-reflection]');
+      await page.waitForSelector('#focusV2Modal',{state:'hidden',timeout:3000});
+      await page.locator(".mobile-nav-btn[data-tab=data]").click();
+      await page.selectOption('#data [data-flow=behavior]','Session');
+      await page.selectOption('#data [data-flow=theme]','Blackout');
+      await page.selectOption('#data [data-flow=inputs]','Numeric');
+      await page.locator(".mobile-nav-btn[data-tab=practice]").click();
+      await page.evaluate(()=>{const plan=fixture.data.plans.find(p=>p.id===document.querySelector("#planSelect").value);plan.routineIds=fixture.data.routines.slice(0,2).map(r=>r.id)});
+      await page.locator('#startSessionBtn').click();
+      await press('[data-state=logging]');
+      await press('.flow-title');await snap("plan");await press(".flow-plan button");
+      await press('[data-key="6"]');
+      await page.locator('.commit').evaluate(el=>{el.click();el.click()});
+      await page.waitForSelector('.focus-v2-pre',{timeout:3000});
+      assert.equal(await page.evaluate(()=>fixture.data.logs.length),8);
+      await press('[data-state=logging]');
+      assert.match(await page.locator(".flow-title").innerText(),/drill 2/i);
+      await press('[data-key="3"]');await snap("blackout");
+      await press('[data-action="focus-v2-toggle-settings"]');
+      await press('.flow-options summary');
+      for(const [k,v] of Object.entries({theme:"Daylight",size:"Large",hand:"Left"})){
+        await page.locator('#focusV2Body [data-flow='+k+']').selectOption(v);
+        if(!await page.locator('#focusV2Body .flow-options').evaluate(el=>el.open))await press('.flow-options summary');
+      }
+      await press('[data-action="focus-v2-toggle-settings"]');
+      await page.setViewportSize({width:320,height:640});await snap("daylight");
+      await press(".commit");
+      await page.waitForSelector(".focus-v2-review",{timeout:3000});
       assert.deepEqual(errors,[]);
       return;
     }

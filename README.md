@@ -1,6 +1,14 @@
-# Snooker Practice Log v6.1.0
+# Snooker Practice Log v6.2.0
 
-## Table Edition
+## Flow
+
+Open Settings → Interface → At the table. Guided opens a review after each saved score. Continuous clears the entry for another attempt. Session opens the next drill in a plan and shows a review at the end. Single-shot buttons always record immediately. For sets scored as a single number, select Numeric. Automatic uses numeric input for Smart plans and split exercises by default. Change the mode in scoring settings for an individual exercise.
+
+Tap the drill title to see the itinerary. Tap a recent result to correct it without losing the number currently on the pad. A star marks a best score. Recent results are limited to the last 12 entries for this exercise in the session. Resume on the same device and browser to recover an unfinished numeric entry. Recovery depends on available local storage. Preferences and favourites are device-local.
+
+Continuous mode and shot buttons measure elapsed time per entry, using the running timer when available. Start the timer for timed drills. The countdown uses the planned duration. Time attack keeps accepting shots after zero. For guided sets without a running timer the existing planned time estimate still applies. Display averages use recorded scores for the exercise. Existing results are unchanged.
+
+Screen wake lock requires browser and device support. Optional sound defaults to off. Haptics use the existing vibration setting. Table colours can follow the app or use Club, Blackout or Daylight.
 
 Use the sliders in the scorer to choose the input mode and level of detail. Numeric mode shows progress toward the exercise target. Break mode adds ball values and offers manual entry with 123. Success/Miss and Time attack record each shot immediately. Review shots shows the total without adding a result. Undo asks before removing the latest saved entry. Use the moon in the app header for dark mode.
 

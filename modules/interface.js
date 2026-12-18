@@ -121,12 +121,13 @@ export function todayHero(logs,minutes,hit,resume,next){
 }
 
 export function weekChart(logs){
- const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return {d,minutes:0}});
+ const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return {d,minutes:0,count:0}});
  const byDate=new Map(days.map(row=>[row.d.toDateString(),row]));
  for (const log of logs){
    const row=byDate.get(new Date(log.createdAt).toDateString());
+   if(row)row.count++;
    if(row)row.minutes+=Math.max(0,Number(log.timeMinutes)||0);
  }
  const max=Math.max(1,...days.map(r=>r.minutes));
- return `<div class="week-copy"><span>Last 7 days</span><strong>${Math.round(days.reduce((n,r)=>n+r.minutes,0))} min</strong><small>${days.filter(r=>r.minutes).length} practice days</small></div><div class="week-days">${days.map(({d,minutes})=>`<div title="${d.toDateString()} · ${Math.round(minutes)} min"><small>${Math.round(minutes)}</small><span><i style="height:${minutes/max*100}%"></i></span><small>${d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2)}</small></div>`).join("")}</div>`;
+ return `<div class="week-copy"><span>Last 7 days</span><strong>${Math.round(days.reduce((n,r)=>n+r.minutes,0))} min</strong><small>${days.filter(r=>r.minutes).length} practice days</small></div><div class="week-days">${days.map(({d,minutes,count})=>`<button type="button" aria-pressed="false" data-day="${d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}" data-minutes="${Math.round(minutes)}" data-count="${count}" title="${d.toDateString()} · ${Math.round(minutes)} min"><small>${Math.round(minutes)}</small><span><i style="height:${minutes/max*100}%"></i></span><small>${d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2)}</small></button>`).join("")}</div>`;
 }
