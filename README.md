@@ -1,4 +1,14 @@
-# Snooker Practice Log v6.3.0
+# Snooker Practice Log v6.4.0
+
+## Returning to the table in 6.4
+
+Before updating, export your JSON backup on the device you play with. Keep the same site address and browser profile. Open Practice → Regular → Club readiness while online to check the local history, storage and offline cache. Optional routine packs are outside the core cache.
+
+After 60 days away, Practice offers a comeback session for the first five practice days. You can also choose Return assessment manually. Preview 30, 60, 90 or 120 minutes. Check the suggested matches by name. Starting adds missing exercises to your Library. Only use a historical comparison when the shot setup is comparable.
+
+Start logging to start the drill clock. Tap the exercise title to pause, skip, add or bring a later drill forward. Tag a miss if useful. Finish via reflection to see the comparison and export another backup.
+
+Practice aims initially use 85% of your prior average from up to ten comparable visits. New visits gradually replace that estimate. These aims leave saved targets unchanged. Recovery compares up to five recent visits with that earlier average, excluding pressure results. A return value of 100% means you matched your earlier average.
 
 ## Experience
 

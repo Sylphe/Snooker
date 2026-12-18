@@ -633,3 +633,47 @@
 #snooker #xpStats .xp-chips {min-width:0}
 #snooker #xpStats .xp-chips button{min-width:0}
 #snooker #xpStats .xp-heat button:focus-visible{outline-offset:0}
+
+
+/* Comeback and pre-practice checks */
+#snooker .cb-home{margin:10px 0}
+#snooker .cb-welcome{background:var(--card);border-radius:20px;padding:18px;margin-block:12px;box-shadow:var(--shadow)}
+#snooker .cb-welcome small{font:650 11px system-ui;letter-spacing:1.2px;color:var(--accent)}
+#snooker .cb-welcome h2{margin:6px 0;font-size:23px}
+#snooker .cb-welcome p,#snooker .cb-body p,#snooker .cb-end p{color:var(--muted);font:14px/1.5 system-ui}
+#snooker .cb-actions,#snooker .cb-durations{display:flex;gap:6px}
+#snooker .cb-actions button,#snooker .cb-durations button{font:600 13px system-ui;padding:6px 4px;flex:1;min-width:0;min-height:44px;background:var(--panel);color:var(--accent);border:0;border-radius:13px}
+#snooker .cb-welcome button,#snooker .cb-body button,#snooker .cb-end button,#snooker #cbSheet header button{border:0;border-radius:14px;background:var(--panel);color:var(--text);min-height:46px;font-weight:600;padding:8px 12px}
+#snooker .cb-welcome button,#snooker .cb-end button,#snooker .cb-body>button,#snooker .cb-bottom button{width:100%;margin-top:5px}
+#snooker .cb-welcome button.primary,#snooker .cb-end button.primary,#snooker .cb-body button.primary{background:var(--primary);color:white}
+#snooker #cbSheet{position:fixed;inset:auto 0 0;width:min(100%,560px);margin:0 auto;padding:0;max-width:100%;max-height:93dvh;overflow:auto;background:var(--card);color:var(--text);border-radius:26px 26px 0 0;border:none;overscroll-behavior:contain}
+#cbSheet::backdrop{background:#031c17ad}
+#snooker #cbSheet header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);padding:14px 18px;border-bottom:1px solid var(--line);z-index:2}
+#snooker #cbSheet h2{font-size:21px;margin:0;letter-spacing:-.6px}
+#snooker .cb-body{padding:0 18px max(16px,env(safe-area-inset-bottom))}
+#snooker .cb-bottom{position:sticky;bottom:0;padding:10px 0 max(12px,env(safe-area-inset-bottom));background:var(--card)}
+#snooker .cb-list>div,#snooker .cb-check>div{display:grid;align-items:center;gap:10px;padding:12px 0;grid-template-columns:30px 1fr auto;border-bottom:1px solid var(--line);font-size:14px}
+#snooker .cb-check>div{grid-template-columns:1fr 1.5fr}
+#snooker .cb-check b{text-align:right;font-weight:600;overflow-wrap:anywhere}
+#snooker .cb-list b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--panel);color:var(--accent)}
+#snooker .cb-list small,#snooker .cb-grid small{display:block;color:var(--muted);font-size:12px}
+#snooker .cb-grid{display:grid;grid-template-columns:minmax(0,1.8fr) repeat(3,minmax(0,1fr));font-size:13px;gap:12px 5px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#snooker .cb-grid>*:nth-child(4n+1){text-align:left}
+#snooker .cb-grid b{color:var(--accent)}
+#snooker .cb-end{margin:14px 0;padding:14px;background:var(--bg);border-radius:18px}
+#snooker #focusV2Modal #focusV2Body .cb-setup{border-radius:16px;display:grid;gap:4px;padding:12px;background:var(--panel);color:var(--text)}
+#snooker #focusV2Modal #focusV2Body .cb-setup small{color:var(--muted)}
+#snooker #focusV2Modal #focusV2Body .cb-tools{display:flex;gap:8px;align-items:end}
+#snooker #focusV2Modal #focusV2Body .cb-tools label{min-width:0;flex:1;text-align:left;font-size:13px}
+#snooker #focusV2Modal #focusV2Body .cb-tools select{width:100%;min-height:44px;background:var(--panel);color:var(--text);border-radius:14px;border:none;padding:6px}
+#snooker #focusV2Modal #focusV2Body .cb-tools button{flex:1}
+#snooker #focusV2Modal #focusV2Body .cb-tools label+button{flex:0 0 62px}
+#snooker #focusV2Modal #focusV2Body .flow-plan>div>button{margin:0!important;padding:4px 8px!important;font-size:12px!important}
+#snooker #focusV2Modal #focusV2Body .cb-paused{min-height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--bg);padding:24px;gap:12px;color:var(--text)}
+#snooker #focusV2Modal #focusV2Body .cb-paused button{height:54px;border-radius:16px;background:var(--panel);color:var(--text)}
+#snooker #focusV2Modal #focusV2Body .cb-paused button.primary{background:var(--primary);color:white}
+#snooker #focusV2Modal #focusV2Body .cb-tags{min-width:0;text-align:left;padding:5px 0}
+#snooker #focusV2Modal #focusV2Body .cb-tags>div{display:flex;gap:6px;overflow:auto;scrollbar-width:none}
+#snooker #focusV2Modal #focusV2Body .cb-tags>div button{font-size:13px!important;white-space:nowrap;flex:none;padding:6px 10px!important;min-height:44px!important;background:var(--panel)!important;color:var(--text)!important}
+#snooker #focusV2Modal #focusV2Body .cb-tags small{display:block;color:var(--muted);letter-spacing:.5px;margin-bottom:4px}
+@media(max-height:740px){#snooker #focusV2Modal #focusV2Body .table-view:has(.cb-tags) .flow-strip{display:none!important}}

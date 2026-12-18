@@ -1,35 +1,36 @@
-const CACHE_VERSION = "6.3.0-mobile-design";
+const CACHE_VERSION = "6.4.0-mobile-design";
 const PREFIX = "snooker-practice-log:" + self.registration.scope + ":";
 const CACHE_NAME = PREFIX + CACHE_VERSION;
 const ASSETS = [
-  "./index.html?v=6.3.0",
-  "./styles.css?v=6.3.0",
-  "./app.js?v=6.3.0",
-  "./early-theme.js?v=6.3.0",
-  "./modules/app-core.js?v=6.3.0",
-  "./modules/version.js?v=6.3.0",
-  "./interface.css?v=6.3.0",
-  "./modules/interface.js?v=6.3.0",
-  "./modules/experience.js?v=6.3.0",
-  "./modules/smart-plan.js?v=6.3.0",
-  "./modules/forecast.js?v=6.3.0",
-  "./modules/history.js?v=6.3.0",
-  "./modules/backup.js?v=6.3.0",
-  "./modules/performance.js?v=6.3.0",
-  "./modules/store.js?v=6.3.0",
-  "./modules/utils.js?v=6.3.0",
-  "./modules/settings.js?v=6.3.0",
-  "./modules/analytics.js?v=6.3.0",
-  "./modules/bayesian.js?v=6.3.0",
-  "./modules/session.js?v=6.3.0",
-  "./modules/pressure.js?v=6.3.0",
-  "./modules/recommendations.js?v=6.3.0",
-  "./modules/render.js?v=6.3.0",
-  "./modules/inference.js?v=6.3.0",
-  "./manifest.json?v=6.3.0",
-  "./routine-packs/curated-snooker-routine-pack-v1.json?v=6.3.0",
-  "./routine-packs/nolan-benchmark-pack-v1.json?v=6.3.0",
-  "./icon.svg?v=6.3.0"
+  "./index.html?v=6.4.0",
+  "./styles.css?v=6.4.0",
+  "./app.js?v=6.4.0",
+  "./early-theme.js?v=6.4.0",
+  "./modules/app-core.js?v=6.4.0",
+  "./modules/version.js?v=6.4.0",
+  "./interface.css?v=6.4.0",
+  "./modules/interface.js?v=6.4.0",
+  "./modules/experience.js?v=6.4.0",
+  "./modules/comeback.js?v=6.4.0",
+  "./modules/smart-plan.js?v=6.4.0",
+  "./modules/forecast.js?v=6.4.0",
+  "./modules/history.js?v=6.4.0",
+  "./modules/backup.js?v=6.4.0",
+  "./modules/performance.js?v=6.4.0",
+  "./modules/store.js?v=6.4.0",
+  "./modules/utils.js?v=6.4.0",
+  "./modules/settings.js?v=6.4.0",
+  "./modules/analytics.js?v=6.4.0",
+  "./modules/bayesian.js?v=6.4.0",
+  "./modules/session.js?v=6.4.0",
+  "./modules/pressure.js?v=6.4.0",
+  "./modules/recommendations.js?v=6.4.0",
+  "./modules/render.js?v=6.4.0",
+  "./modules/inference.js?v=6.4.0",
+  "./manifest.json?v=6.4.0",
+  "./routine-packs/curated-snooker-routine-pack-v1.json?v=6.4.0",
+  "./routine-packs/nolan-benchmark-pack-v1.json?v=6.4.0",
+  "./icon.svg?v=6.4.0"
 ];
 
 
@@ -64,7 +65,12 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || !url.href.startsWith(self.registration.scope)) return;
   if (url.pathname.endsWith("/sw-version.json")) {
-    event.respondWith(Response.json({version:CACHE_VERSION, cache:CACHE_NAME}));
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE_NAME);
+      const required=assets.filter(u=>!u.pathname.includes("/routine-packs/"));
+      const hits=await Promise.all(required.map(u=>cache.match(u)));
+      return Response.json({version:CACHE_VERSION,cache:CACHE_NAME,complete:hits.every(Boolean),files:required.length});
+    })());
     return;
   }
   const asset = url.pathname === new URL(self.registration.scope).pathname ? assets[0] :
