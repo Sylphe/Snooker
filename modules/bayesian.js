@@ -19,6 +19,8 @@ export function betaPosterior(successes, attempts, priorAlpha=2, priorBeta=2, pr
     alpha,
     beta,
     attempts:n,
+    recentSessions:priorMeta.recentSessions ?? null,
+    daysSinceLast:priorMeta.daysSinceLast ?? null,
     rawAttempts:Math.max(0, finiteNumber(priorMeta?.rawAttempts, n)),
     successes:s,
     rawSuccesses:Math.max(0, finiteNumber(priorMeta?.rawSuccesses, s)),
@@ -102,45 +104,83 @@ export function bayesianProximityWeights(logs = [], options = {}) {
 }
 
 
+const DAY = 86400000;
+export const RETURN_GAP_DAYS = 60;
+
+// Group split entries before weighting. Without a session ID, one local
+// practice day counts as one visit. Only valid dated results are evidence.
+export function successSessions(logs, now = Date.now()) {
+  const groups = new Map();
+  for (const log of logs || []) {
+    if (!log || (log.scoring && log.scoring !== "success_rate")) continue;
+    const time = Date.parse(log.createdAt);
+    const attempts = bayesianEffectiveAttempts(log);
+    const score = Number(log.score);
+    if (!Number.isFinite(time) || time > now || !Number.isSafeInteger(attempts) || attempts <= 0 ||
+        log.score == null || String(log.score).trim() === "" || !Number.isSafeInteger(score) || score < 0 || score > attempts) continue;
+    const key = log.sessionId ? "s:" + log.sessionId : "d:" + new Date(time).toDateString();
+    let row = groups.get(key);
+    if (!row) groups.set(key, row = {sessionId:key, start:time, end:time, attempts:0, score:0});
+    row.start = Math.min(row.start, time);
+    row.end = Math.max(row.end, time);
+    row.attempts += attempts;
+    row.score += score;
+  }
+  return Array.from(groups.values()).sort((a,b) => a.end-b.end);
+}
+
 export function aggregateSuccessRateLogs(logs, options = {}) {
-  const nowRaw = Number(options.now || Date.now());
-  const now = Number.isFinite(nowRaw) ? nowRaw : Date.now();
-  const halfLifeRaw = Number(options.halfLifeDays || BAYESIAN_DECAY_HALF_LIFE_DAYS);
-  const halfLifeDays = Number.isFinite(halfLifeRaw) && halfLifeRaw > 0 ? halfLifeRaw : BAYESIAN_DECAY_HALF_LIFE_DAYS;
-  const cutoffRaw = Number(options.decayCutoffDays ?? (halfLifeDays * 8));
-  const decayCutoffDays = Number.isFinite(cutoffRaw) && cutoffRaw > 0 ? cutoffRaw : halfLifeDays * 8;
-  const proximity = bayesianProximityWeights(logs || [], options.proximity || {});
-  return (logs || []).reduce((acc, l, index) => {
-    const proximityWeight = Math.max(0.15, Math.min(1, Number(proximity.weights?.[index] ?? 1)));
-    const attempts = bayesianEffectiveAttempts(l);
-    const scoreRaw = Number(l?.score ?? 0);
-    const score = Number.isFinite(scoreRaw) ? Math.max(0, scoreRaw) : 0;
-    if (attempts > 0) {
-      const parsedDate = l?.createdAt ? Date.parse(l.createdAt) : now;
-      const safeDate = Number.isFinite(parsedDate) ? Math.min(parsedDate, now) : now;
-      const daysOld = Math.max(0, (now - safeDate) / 86400000);
-      if (daysOld > decayCutoffDays) return acc;
-      const weightRaw = Math.pow(0.5, daysOld / halfLifeDays);
-      const decayWeight = Number.isFinite(weightRaw) && weightRaw > 0 ? weightRaw : 1;
-      const weight = decayWeight * proximityWeight;
-      acc.attempts += attempts * weight;
-      acc.successes += Math.min(score, attempts) * weight;
-      acc.rawAttempts += attempts;
-      acc.rawSuccesses += Math.min(score, attempts);
-      acc.sessions += 1;
-      acc.effectiveWeight += weight;
-      acc.proximityEffectiveN += proximityWeight;
+  const now = finiteNumber(options.now ?? Date.now(), Date.now());
+  return sessionEvidence(successSessions(logs, now), now, options);
+}
+
+export function sessionEvidence(rows, now, options = {}) {
+  const halfLifeDays = Number(options.halfLifeDays)>0 ? Number(options.halfLifeDays) : BAYESIAN_DECAY_HALF_LIFE_DAYS;
+  const decayCutoffDays = Number(options.decayCutoffDays)>0 ? Number(options.decayCutoffDays) : halfLifeDays * 8;
+  const recent = rows.filter(row => row.end <= now && now-row.end <= decayCutoffDays*DAY);
+  const proximity = bayesianProximityWeights(recent.map(row => ({sessionId:row.sessionId,createdAt:new Date(row.end).toISOString()})),options.proximity || {});
+  const result = {
+    attempts:0, successes:0, rawAttempts:0, rawSuccesses:0, sessions:recent.length,
+    lifetimeAttempts:0, lifetimeSuccesses:0, lifetimeSessions:rows.length,
+    daysSinceLast:rows.length ? (now-rows.at(-1).end)/DAY : null,
+    recentSessions:0, recentAttempts:0, effectiveWeight:0, proximityEffectiveN:proximity.effectiveN,
+    proximity, halfLifeDays, decayCutoffDays
+  };
+  for (const row of rows) {
+    result.lifetimeAttempts += row.attempts;
+    result.lifetimeSuccesses += row.score;
+  }
+  recent.forEach((row,i) => {
+    const age = (now-row.end)/DAY;
+    const weight = proximity.weights[i] * Math.pow(0.5, age/halfLifeDays);
+    result.attempts += row.attempts*weight;
+    result.successes += row.score*weight;
+    result.rawAttempts += row.attempts;
+    result.rawSuccesses += row.score;
+    result.effectiveWeight += weight;
+    if (age < RETURN_GAP_DAYS) {
+      result.recentSessions++;
+      result.recentAttempts += row.attempts*weight;
     }
-    return acc;
-  }, {successes:0, attempts:0, rawSuccesses:0, rawAttempts:0, sessions:0, effectiveWeight:0, proximityEffectiveN:0, proximity, halfLifeDays, decayCutoffDays});
+  });
+  return result;
+}
+
+export function supportsPrior(agg, source) {
+  const family = source === "skill_family";
+  return agg.recentSessions >= (family ? 2 : 3) && agg.recentAttempts >= (family ? 10 : 15) &&
+    agg.rawAttempts >= (family ? 20 : 30);
 }
 
 export function bayesianReliabilityLabel(posterior) {
-  const rawAttempts = Number(posterior?.rawAttempts ?? posterior?.attempts ?? 0);
-  if (!posterior || rawAttempts < 10) return {level:"low", label:"Low confidence", detail:"Not enough attempts yet."};
+  if (posterior?.daysSinceLast >= RETURN_GAP_DAYS) return {level:"low", label:"Refresh needed", detail:"Repeat the same setup to measure current form."};
+  if (posterior?.recentSessions != null && posterior.recentSessions < 2)
+    return {level:"low", label:"Low confidence", detail:"Collect results from two recent sessions."};
+  const effective = Number(posterior?.attempts ?? 0);
+  if (!posterior || effective < 10) return {level:"low", label:"Low confidence", detail:"Not enough attempts yet."};
   const width = posterior.upper - posterior.lower;
-  if (rawAttempts >= 80 && width <= 0.18) return {level:"high", label:"High confidence", detail:"Stable enough for target decisions."};
-  if (rawAttempts >= 30 && width <= 0.28) return {level:"medium", label:"Medium confidence", detail:"Usable, but keep collecting data."};
+  if (effective >= 80 && (posterior.recentSessions ?? 3) >= 3 && width <= 0.18) return {level:"high", label:"High confidence", detail:"Stable enough for target decisions."};
+  if (effective >= 30 && width <= 0.28) return {level:"medium", label:"Medium confidence", detail:"Usable, but keep collecting data."};
   return {level:"low", label:"Low confidence", detail:"Wide uncertainty band."};
 }
 
@@ -214,6 +254,11 @@ export function bayesianRecommendationSignal({posterior, targetPct=0}) {
 
 
 export function bayesianActionPolicy(signal, posterior, targetPct=0) {
+  if (posterior?.daysSinceLast >= RETURN_GAP_DAYS) return {
+    action:"repeat", title:"Refresh your baseline", badge:"Recheck",
+    instruction:"Repeat the same setup in two sessions before changing the target.",
+    coaching:"Keep your previous result for comparison.", detail:"Current form is unknown after a long gap."
+  };
   const action = signal?.action || "hold";
   const target = Number(targetPct || 0);
   const ability = posterior ? formatPercent(posterior.mean) : "N/A";

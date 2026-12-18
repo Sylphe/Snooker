@@ -1,0 +1,305 @@
+const {chromium}=require("playwright");
+const fs=require("node:fs"),http=require("node:http"),assert=require("node:assert/strict");
+const types={js:"application/javascript",css:"text/css",html:"text/html",json:"application/json",svg:"image/svg+xml"};
+let brokenUpgrade=false;
+if (process.argv.includes("--baseline")) process.chdir(process.env.BASELINE_DIR || "../../baseline-5.9.16");
+const server=http.createServer((req,res)=>{
+  const path=new URL(req.url,"http://localhost").pathname.slice(1);
+  const type=types[path.split(".").pop()];
+  if(!type || !/^[\w./-]+$/.test(path) || path.includes("..") || !fs.existsSync(path))
+    return res.writeHead(404).end();
+  if(brokenUpgrade && path==="modules/app-core.js") return res.writeHead(503).end();
+  let body=fs.readFileSync(path,"utf8");
+  if(brokenUpgrade && path==="service-worker.js") body=body.replace("smart-builder-2","test-upgrade");
+  if(path==="modules/app-core.js") body+="\nwindow.fixture={get data(){return data},get ready(){return indexedDBReady && !indexedDBHydrating},smartSessionFallbackPlan,hasTargetEvidence,saveData,setPracticeMainTab,activateTab,renderAdaptiveSession,idbReplaceStores,invalidateLogsByRoutineCache};";
+  res.writeHead(200,{"content-type":type,"cache-control":"no-store"}).end(body);
+});
+async function run(){
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  const browser=await chromium.launch({channel:process.env.TEST_CHANNEL || undefined});
+  try {
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const page=await context.newPage(),errors=[],messages=[];
+    page.setDefaultTimeout(7500);
+    page.on("pageerror",err=>{errors.push(err.message);console.error(err.message)});
+    page.on("dialog",async d=>{messages.push(d.message());await d.accept()});
+    await page.addInitScript(()=>{
+      let factory=IDBFactory.prototype,open=factory.open;
+      factory.deleteDatabase=()=>{sessionStorage.deletion="requested";throw Error("unexpected delete")};
+      factory.open=function(...args){
+        if(args[0]==="snookerPracticePWA.db" && Number(sessionStorage.failures)>0){
+          sessionStorage.failures--; throw Error("temporary test failure");
+        }
+        return open.apply(this,args);
+      };
+      const put=IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put=function(row,...args){
+        if(row.id==="abort-restore") throw Error("simulated write failure");
+        return put.call(this,row,...args);
+      };
+    });
+    const ready=()=>page.waitForFunction(()=>window.fixture?.ready);
+    const reload=async()=>{await page.reload();await ready()};
+    if(process.argv.includes("--benchmark")) {
+      page.setDefaultTimeout(120000);
+      const url="http://127.0.0.1:"+server.address().port+"/index.html";
+      await page.goto(url);
+      await ready();
+      await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+      for(const size of [1000,15000]){
+        await page.evaluate(async size=>{
+          const routines=fixture.data.routines;
+          const rows=Array.from({length:size},(_,i)=>{
+            const r=routines[i%routines.length],score=i%9+1;
+            return {id:"l"+i,routineId:r.id,routineName:r.name,scoring:r.scoring,attempts:10,score,normalizedScore:score*10,timeMinutes:5,sessionId:"s"+Math.floor(i/5),createdAt:new Date(Date.now()-(size-i)*3600000).toISOString()};
+          });
+          await fixture.idbReplaceStores(rows,[]);
+        },size);
+        await reload();
+        await page.waitForFunction(n=>fixture.data.logs.length===n,size);
+        console.log(size,"ready",Math.round(await page.evaluate(()=>performance.now())));
+        await page.waitForTimeout(1500);
+
+        const metrics=await page.evaluate(()=>{
+          const f=fixture,results={routines:f.data.routines.length};
+          const time=(label,fn)=>{const start=performance.now();fn();results[label]=Math.round(performance.now()-start)};
+          time("library",()=>f.activateTab("templates"));
+          time("practice",()=>f.activateTab("practice"));
+
+          time("saveRender",()=>f.saveData({render:"sessionLog",idbSync:"skip"}));
+          time("openSmart",()=>f.setPracticeMainTab("smart"));
+          time("builder",()=>f.renderAdaptiveSession());
+          results.advanced=document.querySelector("#adaptiveEngineOutput").textContent.includes("Final fit");
+          time("smartSave",()=>f.saveData({render:"sessionLog",idbSync:"skip"}));
+          time("stats",()=>f.activateTab("stats"));
+          f.setPracticeMainTab("regular");
+          return results;
+        });
+        console.log(size,metrics);
+        assert.ok(metrics.advanced);
+
+      }
+      assert.deepEqual(errors,[]);
+      return;
+    }
+    await page.goto("http://127.0.0.1:"+server.address().port+"/index.html#stats");
+    await ready();
+    await page.waitForSelector("#stats.active");
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    for(const tab of ["templates","data","practice"]){
+      await page.locator("[data-tab="+tab+"]:visible").first().click();
+      await page.waitForSelector("#"+tab+".active");
+      if(tab==="templates") {
+        await page.waitForSelector("#routineList .folder-group",{state:"attached"});
+        await page.evaluate(()=>fixture.activateTab("plans"));
+        await page.waitForSelector("#planList .item",{state:"attached"});
+        await page.evaluate(()=>fixture.activateTab("templates"));
+      }
+    }
+    await page.getByText("Smart training",{exact:true}).first().click();
+    await page.locator("#generateAdaptiveSessionBtn").click();
+    await page.waitForFunction(()=>document.querySelector("#adaptiveEngineOutput")?.textContent.includes("Final fit"));
+    assert.ok(await page.locator("#smartItinerary article").count()>0);
+    console.log("OK shortcuts, navigation, advanced Smart Builder");
+    const backup=await page.evaluate(()=>{
+      const d=structuredClone(fixture.data),r=d.routines[0],createdAt=new Date().toISOString();
+      d.routines=[{...r,recommendationMode:"active",scoring:"success_rate"}];
+      d.plans=[];
+      d.sessions=[{id:"s1",startedAt:createdAt,endedAt:createdAt,routineIds:[r.id]}];
+      d.logs=[{id:"log1",routineId:r.id,sessionId:"s1",createdAt,attempts:10,score:7,scoring:"success_rate"}];
+      return d;
+    });
+    async function restore(data){
+      messages.length=0;
+      await page.locator("#importJsonInput").setInputFiles({name:"test.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))});
+      await page.waitForFunction(()=>!document.querySelector("#importJsonInput").value);
+      console.log(messages.at(-1));
+    }
+    const practiceHistory=days=> {
+      const logs=days.map((age,i)=>({...backup.logs[0],id:"sample"+i,sessionId:"session"+i,createdAt:new Date(Date.now()-age*86400000).toISOString(),normalizedScore:70}));
+      return {...backup,logs,sessions:logs.map(l=>({...backup.sessions[0],id:l.sessionId,startedAt:l.createdAt,endedAt:l.createdAt}))};
+    };
+    const training=practiceHistory([4,3,2,1,0]);
+    training.routines=Array.from({length:5},(_,i)=>({...backup.routines[0],name:"Drill "+i,id:i?"drill"+i:backup.routines[0].id,canonicalId:"training"+i,category:"potting",duration:10,attempts:10,target:70}));
+    await restore(training);
+    await reload();
+    await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("smart")});
+    await page.selectOption("#adaptiveDuration","30");
+    await page.selectOption("#smartProgramme","cycle");
+    await page.locator("#generateAdaptiveSessionBtn").click();
+    const itinerary=page.locator("#smartItinerary");
+    await itinerary.waitFor();
+    assert.match(await itinerary.innerText(),/Session 1 of 4/);
+    const swap=page.locator("[data-smart-swap]").last();
+    await swap.selectOption({index:1});
+    const names=await itinerary.locator("article strong").allTextContents();
+    assert.ok(names.length>=2 && names.length<=3);
+    await page.locator("#saveStartAdaptiveSessionBtn").click();
+    const errorsInBuilder=await page.evaluate(()=>JSON.parse(localStorage.getItem("snookerPracticePWA.errorLog")||"[]").map(e=>e.message).filter(m=>m?.includes("is not defined")));
+    assert.deepEqual(errorsInBuilder,[]);
+    await page.waitForSelector("#focusV2Modal:not(.hidden)");
+    const plans=await page.evaluate(()=>fixture.data.plans);
+    assert.equal(plans.length,1);
+    assert.deepEqual(plans[0].smartSessionMeta.sequence.map(r=>r.name),names.map(n=>n.split(". ")[1].split(" ·")[0]));
+    assert.ok(plans[0].smartSessionMeta.estimatedMinutes<=30);
+    const tap=async selector=>page.locator("#focusV2Modal "+selector+":visible").first().click();
+    await tap('[data-state="logging"]');
+    await tap('[data-key="7"]');
+    await tap('[data-action="focus-v2-save-draft"]');
+    await page.waitForSelector(".focus-v2-review");
+    await tap('[data-action="focus-v2-next-or-repeat"]');
+    await tap('[data-state="logging"]');
+    await tap('[data-key="6"]');
+    await tap('[data-action="focus-v2-save-draft"]');
+    if(names.length===3){
+      await tap('[data-action="focus-v2-next-or-repeat"]');
+      await tap('[data-state="logging"]');
+      await tap('[data-key="5"]');
+      await tap('[data-action="focus-v2-save-draft"]');
+    }
+    await tap('[data-action="focus-v2-open-reflection"]');
+    await tap('[data-action="focus-v2-save-reflection"]');
+    await page.waitForFunction(()=>fixture.data.sessions.at(-1)?.smartOutcomes?.length && fixture.data.sessions.at(-1).reflection);
+    await page.waitForFunction(()=>document.querySelector("#sessionSummary")?.textContent.includes("Planned and actual results"));
+    await reload();
+    const record=await page.evaluate(()=>fixture.data.sessions.at(-1));
+    assert.equal(record.logIds.length,names.length);
+    assert.equal(record.smartOutcomes.length,names.length);
+    assert.ok(record.reflection);
+    await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("smart")});
+    await page.selectOption("#smartProgramme","cycle");
+    await page.locator("#generateAdaptiveSessionBtn").click();
+    assert.match(await itinerary.innerText(),/Session 2 of 4/);
+    console.log("OK swap, time limit, Focus V2, reflection, saved review and cycle advancement");
+    await restore(practiceHistory([214,213,212,211,210]));
+    await reload();
+    await page.evaluate(()=>fixture.activateTab("stats"));
+    await page.locator("#statsPredictionsBtn").click();
+    await page.waitForSelector(".drill-forecasts");
+    const panel=page.locator(".drill-forecasts");
+    assert.match(await panel.innerText(),/Refresh your baseline/);
+    assert.equal(await page.evaluate(()=>fixture.hasTargetEvidence(fixture.data.routines[0])),false);
+    assert.match(await panel.innerText(),/3 historical checks/);
+    await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("smart")});
+    await page.locator("#generateAdaptiveSessionBtn").click();
+    assert.match(await itinerary.innerText(),/Return assessment/);
+    await restore(practiceHistory([4,3,2,1,0]));
+    await reload();
+    await page.evaluate(()=>fixture.activateTab("stats"));
+    await page.locator("#statsPredictionsBtn").click();
+    await page.waitForSelector(".forecast-metrics");
+    assert.match(await panel.innerText(),/weighted attempts/);
+    assert.match(await panel.innerText(),/50 attempts/);
+    assert.equal(await page.evaluate(()=>fixture.hasTargetEvidence(fixture.data.routines[0])),true);
+    await page.locator(".forecast-drill details summary").first().click();
+    assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.equal(await page.locator("#statsOutput").getByText("Prediction layer unavailable.",{exact:true}).count(),0);
+    console.log("OK replay and return after 210 days at mobile width");
+    await restore(backup);
+    assert.match(messages.at(-1),/Backup imported/);
+    const intact=async()=>assert.deepEqual(await page.evaluate(()=>fixture.data.logs.map(l=>[l.id,l.score,l.sessionId])),[["log1",7,"s1"]]);
+    await reload();await intact();
+    await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("smart")});
+    await page.waitForFunction(()=>document.querySelector("#smartRecommendationBox").textContent.includes(fixture.data.routines[0].name));
+    await page.evaluate(()=>fixture.setPracticeMainTab("regular"));
+    console.log("OK lazy Library, Plans and Smart training after reload");
+    await page.evaluate(()=>fixture.setPracticeMainTab("smart"));
+    await page.locator('#smartRecommendationBox [data-feedback="accepted"]').click();
+    await page.waitForFunction(()=>fixture.data.recommendationFeedback.at(-1)?.action==="accepted");
+    await page.evaluate(()=>fixture.setPracticeMainTab("pressure"));
+    for(const id of ["startPressureSessionBtn","pressureMadeBtn","pressureMissBtn","pressureFinishBtn"]) await page.locator("#"+id).click();
+    await page.waitForFunction(()=>fixture.data.logs.length===2 && !localStorage.getItem("snookerPracticePWA.pressureDraft"));
+    await page.waitForSelector("#pressureSessionPanel",{state:"hidden"});
+    await reload();
+    assert.deepEqual(await page.evaluate(()=>[fixture.data.logs.length,fixture.data.logs.at(-1).normalizedScore,fixture.data.recommendationFeedback.at(-1)?.action]),[2,50,"completed"]);
+    console.log("OK accepted recommendation and pressure log persisted");
+    await restore(backup);
+    await reload();
+    const [download]=await Promise.all([page.waitForEvent("download"),page.evaluate(()=>document.querySelector("#exportJsonBtn").click())]);
+    const exported=JSON.parse(fs.readFileSync(await download.path(),"utf8"));
+    assert.equal(exported.logs[0].score,7);
+    await restore(exported);await reload();await intact();
+    await restore({...backup,logs:[...backup.logs,...backup.logs]});
+    assert.match(messages.at(-1),/Duplicate ID/);
+    await restore({...backup,logs:[{...backup.logs[0],id:"abort-restore"}]});
+    assert.match(messages.at(-1),/Previous data retained/);
+    await reload();await intact();
+    await page.evaluate(()=>{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){
+        if(key==="snookerPracticePWA.v3"){
+          Storage.prototype.setItem=set;
+          throw Error("simulated local storage failure");
+        }
+        return set.call(this,key,value);
+      };
+    });
+    await restore({...backup,logs:[{...backup.logs[0],score:2}]});
+    assert.match(messages.at(-1),/Previous data retained/);
+    await reload();await intact();
+    const draftKey="snookerPracticePWA.activeSessionDraft";
+    await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({id:"unfinished",index:0,routineIds:[fixture.data.routines[0].id]})),draftKey);
+    await reload();
+    await restore(backup);
+    assert.match(messages.at(-1),/unfinished session/);
+    assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).id,draftKey),"unfinished");
+    await page.evaluate(k=>localStorage.removeItem(k),draftKey);
+    assert.equal(await page.evaluate(()=>{
+      document.querySelector("#smartBuilderSameDayGuard").value="allow";
+      return fixture.smartSessionFallbackPlan().routineIds.length;
+    }),1);
+    assert.deepEqual(await page.evaluate(()=>{
+      document.querySelector("#smartBuilderSameDayGuard").value="block";
+      return fixture.smartSessionFallbackPlan().routineIds;
+    }),[]);
+    await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("smart")});
+    await page.selectOption("#smartBuilderSameDayGuard","block");
+    await page.locator("#generateAdaptiveSessionBtn").click();
+    assert.match(await itinerary.innerText(),/No eligible exercise/);
+    await page.locator("#saveStartAdaptiveSessionBtn").click();
+    assert.equal(await page.evaluate(()=>fixture.data.plans.length),0);
+    console.log("OK restore, rollback, repeat block");
+    await page.evaluate(()=>sessionStorage.failures=1);
+    await reload(); await intact();
+    await page.evaluate(()=>sessionStorage.failures=3);
+    await page.reload();await page.waitForSelector("#historyRecovery[open]");
+    assert.equal(await page.evaluate(()=>sessionStorage.deletion),undefined);
+    await page.evaluate(()=>sessionStorage.failures=0);
+    await page.locator("#historyRecovery button").first().click();
+    await page.waitForSelector("#historyRecovery",{state:"detached"});await ready();await intact();
+    console.log("OK transient and persistent failures");
+    brokenUpgrade=true;
+    await page.evaluate(async()=>{
+      const reg=await navigator.serviceWorker.ready;
+      await caches.open("unrelated");
+      await reg.update();
+      const worker=reg.installing;
+      if (!worker) throw Error("no update staged");
+      await new Promise(resolve=>worker.onstatechange=()=>{if(worker.state==="redundant"||worker.state==="installed")resolve()});
+      if(worker.state!=="redundant")throw Error("incomplete upgrade installed");
+    });
+    await context.setOffline(true);
+    await reload();await intact();
+    assert.deepEqual(errors,[]);
+    console.log("OK failed upgrade and offline restart");
+    await page.waitForSelector("#freeRoutineSelect option",{state:"attached"});
+    await page.evaluate(()=>{
+      fixture.activateTab("practice");
+      fixture.setPracticeMainTab("regular");
+      document.querySelector("#startFreeSessionV1FallbackBtn").click();
+      document.querySelector("#attemptsValue").value="10";
+      document.querySelector("#scoreValue").value="8";
+      document.querySelector("#saveNextBtn").click();
+    });
+    await page.waitForSelector("#freeNextCard:not(.hidden)",{state:"attached"});
+    await reload();
+    assert.equal(await page.evaluate(()=>fixture.data.logs.at(-1).score),8);
+    assert.deepEqual(errors,[]);
+    await page.evaluate(()=>fixture.activateTab("stats"));
+    await page.locator("#statsPredictionsBtn").click();
+    await page.waitForSelector(".drill-forecasts");
+    assert.match(await panel.innerText(),/20 attempts/);
+    console.log("OK regular offline score saved, reloaded and included in Predictions");
+  } finally {await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

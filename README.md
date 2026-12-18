@@ -1,3 +1,82 @@
+# Snooker Practice Log v5.12.0 — Smart Builder 2.0
+
+Back up your practice history before updating. Keep the existing deployment URL. Close all app windows for the new offline version to activate. No database schema change.
+
+## Using the builder
+
+Open Practice → Smart training. Pick the focus, duration and existing template controls. Build a session and check the numbered preview. Swap a drill with an eligible alternative using the dropdown. The preview is what Save & Start uses. The expandable diagnostics describe the original ranking before swaps and programme changes. Loading into the manual Plan Builder copies the exercise list for editing.
+
+- Auto checks for a gap of at least 60 days when both goal and template are automatic. The second practice day after returning completes this check. Use Standard if you practised elsewhere.
+- Return assessment prioritizes previously logged drills and familiar anchors. Use the same setup for comparison.
+- Plateau practice looks for less than three percentage points of change between two groups of three recent regular success-rate visits. It favours a related skill next if available.
+- Competition rehearsal puts tests last where available. A competition today or tomorrow triggers a lighter plan of at most 45 minutes.
+- The four-session cycle progresses through Baseline, Build, Rehearse and Recheck. Select this focus and generate a fresh plan each time. Log every planned drill and save your reflection to advance. Recheck tries to repeat eligible baseline drills and compares matching accuracy results. Replaying a saved plan outside the builder does not advance the cycle.
+
+## At the table
+
+Planned time uses estimated drill durations. The app can leave spare minutes when another eligible unique drill will not fit. It does not stop a running drill. Focus V2 offers a change of order if there are at least two remaining drills with different loads and an appropriate alternative. A rating of 1–2 favours a lighter drill. After at least five attempts a difference of 15 percentage points from the forecast can suggest an easier or harder drill. The player chooses whether to move it. This changes only the active copy.
+
+Finish with Post-session reflection → Save reflection. The review compares forecast and actual regular success rates, marks skipped drills and keeps other scoring formats separate. Forecasts are estimates. The thresholds are coaching defaults, not proven measures of improvement.
+
+## Verification
+
+Run node _tests/check.mjs with Node 24 and node _tests/release.cjs with Playwright and Chromium installed. Use TEST_CHANNEL=msedge for installed Edge. Tests cover planning constraints, swaps, route changes, cycle advancement, saved session reviews and the previous regression suite.
+
+## Previous versions
+
+# Snooker Practice Log v5.11.0 — Forecast Validation
+
+Open **Stats → Predictions** and select an exercise to review its history. Export a backup before updating, keep the same deployment URL and close all app windows for the new offline version to activate. No database or backup schema change.
+
+## Reading the numbers
+
+- Next-session accuracy uses all valid success-rate results up to the end of the selected period, even when the period itself is empty. The progression section still uses the selected period's latest 500 records. Drill forecasts are split by exercise ID and regular versus pressure practice. Changes of setup within a drill ID can affect comparisons.
+- Makes divided by attempts gives the historical and last-60-day rates. Variation is the population standard deviation of up to five recent session rates, in percentage points. Splitting a log within a session does not increase its session count. Where IDs are missing the app groups by local calendar day.
+- To produce a next-session forecast, take the most recent 12 completed visits, weight attempts and makes with a 30-day half-life, discount closely spaced visits and add two makes and two misses. Require two visits and ten effective attempts within 60 days. Keep older results for reference. Regular target suggestions use the same minimum recent evidence across available regular sessions. These thresholds are design defaults, not validated snooker standards.
+- Replay estimates each session using earlier completed sessions only. The comparison pools makes and attempts from up to three prior sessions. Average absolute error gives each tested visit equal weight. The calibration table compares mean estimates with mean actual results in 20-point bands. Neither historical replay nor the milestone readiness score establishes that a training programme will improve performance.
+- The separate Bayesian coaching model can use a prior from related drills once recent evidence is sufficient. It can differ from the drill-only forecast. Break-building, benchmark and domain readiness scores are heuristic and are outside the drill replay.
+
+## Verification
+
+Run `node _tests/check.mjs` on Node 24, then `node _tests/release.cjs` with Playwright and Chromium installed. Use TEST_CHANNEL=msedge for installed Edge. The release suite uses a disposable browser profile. Model tests include 15,000 visits, split and overlapping sessions, gaps, held-out scores, per-side attempts, invalid dates and separation of pressure practice.
+
+## Earlier versions
+
+# Snooker Practice Log v5.10.0 — Mobile Performance
+
+Keep your existing GitHub Pages URL and export a JSON backup before updating. Close all windows of the app to let the offline update activate. This version keeps the existing storage keys and database schema.
+
+## What's changed
+
+- Regular training skips hidden recommendation work. Library and Plans load their lists on opening. New full renders supersede older queued work.
+- Smart Builder reuses daily context, skill estimates, maintenance and target calculations within one synchronous operation. Saves and hydration invalidate cached plans. Ranking keys include the local day.
+- History grouping, calendar totals and startup merge logic now live in modules/history.js. Backup validation and rendering utilities live in modules/backup.js and modules/performance.js.
+- Restored two missing functions used by the Smart suggestion card and by score saving. Accept or Skip removes the card from that day's suggestions. The latest same-day acceptance for the exercise can be completed by logging it. Outcome comparisons use the previous normalized score with matching scoring and pressure status. With no comparable result, improvement stays unknown.
+
+## Reproducing the performance check
+
+With the browser test dependencies below, run `node _tests/release.cjs --benchmark`. To test the previous release, set BASELINE_DIR to its extracted root and add `--baseline`. The test uses an isolated localhost profile, four starter exercises, synthetic hourly logs, and a 390 × 844 Edge viewport. It checks that the advanced plan renders. Timings are individual observations in milliseconds, not phone performance guarantees.
+
+| 15,000 logs | 5.9.16 | 5.10.0 |
+| --- | ---: | ---: |
+| Reload until history available | 2056 | 1494 |
+| Regular score save refresh | 2558 | 1 |
+| Library activation | 0 | 13 |
+| Practice activation | 107 | 62 |
+| Open Smart after a regular refresh | 0 | 822 |
+| Build plan after opening Smart | 799 | 493 |
+| Save refresh with Smart visible | 2556 | 763 |
+
+Refresh measures synchronous saveData with IndexedDB writes excluded. Opening a panel now includes work previously done while hidden. The older recommendation card also stopped early on a missing helper after ranking. Baseline timing is therefore not an equivalent successful card render. No physical Android benchmark was run.
+
+## Verify before publishing
+
+From the repository root with Node 24, run `node _tests/check.mjs`. Run `node _tests/release.cjs` with Playwright and its Chromium browser installed. Set TEST_CHANNEL to msedge to use installed Edge. The GitHub Pages workflow runs both checks before building.
+
+The mobile browser test uses a disposable profile and a localhost server with test-only access to the app state. Keep the app open during a restore. IndexedDB and localStorage are separate, so force-closing between their writes could interrupt recovery.
+
+## Earlier releases
+
 # Snooker Practice PWA
 
 Version: 5.9.15-smart-builder-fallback-integrity

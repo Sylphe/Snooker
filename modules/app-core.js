@@ -1,9 +1,21 @@
+import { cycleStep, chooseMode, evidenceFor, compose, alternatives, fits, totalMinutes, renderRoute, liveAdvice, outcomeText, modes as programmeNames } from "./smart-plan.js?v=5.12.0";
+import { renderDrillForecasts } from "./forecast.js?v=5.12.0";
+import { latestDecision, completeRecommendation } from "./recommendations.js?v=5.12.0";
+import { createAnalysisPass, createRenderQueue } from "./performance.js?v=5.12.0";
+import { createRoutineIndex, dailyLoad, localDateKey, mergeHistory, mergeById } from "./history.js?v=5.12.0";
+import { validateBackupShape } from "./backup.js?v=5.12.0";
+
+const analysisPass = createAnalysisPass();
+const routineIndex = createRoutineIndex();
+let smartBuilderPlanCache = null;
+const queueFullRender = createRenderQueue(fn => requestAnimationFrame(fn), () => performance.now());
+
 const STORAGE_KEY = "snookerPracticePWA.v3";
 const OLD_KEYS = ["snookerPracticePWA.v1", "snookerPracticePWA.v2"];
 const QUICK_RESUME_COLLAPSED_KEY = "snookerQuickResumeCollapsed";
 const SMART_RECOMMENDATION_MODE_KEY = "snookerSmartRecommendationMode";
-import { APP_VERSION, APP_BUILD_TIMESTAMP } from "./version.js?v=5.9.15";
-import { smoothEvidence, shrinkageWeight, shrinkTowardPrior, thompsonRecommendationSample, kalmanCurrentFormEstimate, bayesianChangePointEstimate } from "./inference.js?v=5.9.15";
+import { APP_VERSION, APP_BUILD_TIMESTAMP } from "./version.js?v=5.12.0";
+import { smoothEvidence, shrinkageWeight, shrinkTowardPrior, thompsonRecommendationSample, kalmanCurrentFormEstimate, bayesianChangePointEstimate } from "./inference.js?v=5.12.0";
 import {
   uuid,
   structuredCloneSafe,
@@ -20,7 +32,7 @@ import {
   sortedBy,
   safeMax,
   safeMin
-} from "./utils.js?v=5.9.15";
+} from "./utils.js?v=5.12.0";
 import {
   THEME_MODE_KEY,
   SESSION_FOCUS_MODE_KEY,
@@ -39,7 +51,7 @@ import {
   getRawStoredThemeMode,
   resolveThemeMode,
   applyThemeToDocument
-} from "./settings.js?v=5.9.15";
+} from "./settings.js?v=5.12.0";
 import {
   avg,
   stdDev,
@@ -62,9 +74,9 @@ import {
   recommendedAllocationFocus,
   computePredictorContributions,
   predictorRecommendationLabel
-} from "./analytics.js?v=5.9.15";
+} from "./analytics.js?v=5.12.0";
 import {
-  betaPosterior,
+  betaPosterior, supportsPrior, RETURN_GAP_DAYS,
   BAYESIAN_DECAY_HALF_LIFE_DAYS,
   aggregateSuccessRateLogs,
   bayesianProximityWeights,
@@ -73,7 +85,7 @@ import {
   bayesianAdvice,
   bayesianRecommendationSignal,
   bayesianActionPolicy
-} from "./bayesian.js?v=5.9.15";
+} from "./bayesian.js?v=5.12.0";
 import {
   makeTimerState,
   elapsedMsFromState,
@@ -82,7 +94,7 @@ import {
   readActiveSessionDraft,
   writeActiveSessionDraft,
   clearActiveSessionDraft
-} from "./session.js?v=5.9.15";
+} from "./session.js?v=5.12.0";
 import {
   createPressureSession,
   recordPressureEvent,
@@ -90,7 +102,7 @@ import {
   calculatePressureScore,
   pressureSummary,
   pressureLevelLabel
-} from "./pressure.js?v=5.9.15";
+} from "./pressure.js?v=5.12.0";
 import {
   recommendationMode,
   isRecommendationEligible,
@@ -102,7 +114,7 @@ import {
   adaptiveActionForState,
   scoreAdaptivePriority,
   scoreMixedStrategyRoutine
-} from "./recommendations.js?v=5.9.15";
+} from "./recommendations.js?v=5.12.0";
 import {
   INDEXEDDB_LOG_STORE,
   INDEXEDDB_SESSION_STORE,
@@ -110,13 +122,13 @@ import {
   openSnookerDB,
   idbGetAll,
   idbGetStores,
-  idbDeleteDatabase,
+  closeSnookerDB,
   idbReplaceAll,
   idbReplaceStores,
   idbPut,
   idbPutBundle,
   idbDelete
-} from "./store.js?v=5.9.15";
+} from "./store.js?v=5.12.0";
 
 
 
@@ -138,6 +150,22 @@ let indexedDBRetryNoticeShown = false;
 let externalStorageSyncInProgress = false;
 let pendingExternalStorageSyncAfterSession = false;
 let storageReadOnlyMode = false;
+let historyLocked = false;
+function lockHistory() {
+  historyLocked = storageReadOnlyMode = indexedDBUnavailable = true;
+  indexedDBReady = indexedDBHydrating = false;
+  clearTimeout(indexedDBSyncTimer);
+  if (document.getElementById("historyRecovery")) return;
+  const dialog = document.createElement("dialog");
+  dialog.id = "historyRecovery";
+  dialog.style.maxWidth = "min(90vw, 28rem)";
+  dialog.innerHTML = "<h2>Practice history unavailable</h2><p>Saving is paused to protect your records. Close other Snooker tabs and retry. Keep this site's data and your existing backups.</p><button>Retry loading</button> <button>Export raw local data</button><p>This emergency copy may omit practice history stored in IndexedDB.</p>";
+  dialog.addEventListener("cancel", e => e.preventDefault());
+  dialog.querySelector("button").onclick = () => location.reload();
+  dialog.querySelectorAll("button")[1].onclick = () => exportRawLocalData();
+  document.body.append(dialog);
+  dialog.showModal();
+}
 let storageReadOnlyNoticeShown = false;
 let proactiveStorageNoticeShown = false;
 const LOCALSTORAGE_WARN_BYTES = 3.5 * 1024 * 1024;
@@ -228,6 +256,7 @@ function warnIfCoreStorageLarge(serialized, context="saveCoreData") {
   return true;
 }
 function saveCoreData(context="saveCoreData", force=false) {
+  if (historyLocked) return false;
   if (storageReadOnlyMode && !force) return false;
   try {
     const serialized = JSON.stringify(serializeCoreData(data));
@@ -281,22 +310,17 @@ const HEAVY_ANALYTICS_LOG_LIMIT = 500;
 const HISTORY_RENDER_ROW_LIMIT = 150;
 const HISTORY_RENDER_ROW_INCREMENT = 150;
 let historyRenderRowLimit = HISTORY_RENDER_ROW_LIMIT;
-let logsByRoutineCacheSignature = "";
-let logsByRoutineCache = null;
 const analyticsMemoCache = new Map();
 const rankRoutineMemoCache = new Map();
 const routineStatsMemoCache = new Map();
 let undertrainedAllocationCacheKey = "";
 let undertrainedAllocationCache = null;
-let routineStatsWarmSignature = "";
-let performanceCacheWarmInProgress = false;
 function clearPerformanceMemoCaches() {
   analyticsMemoCache.clear();
   rankRoutineMemoCache.clear();
   routineStatsMemoCache.clear();
   undertrainedAllocationCacheKey = "";
   undertrainedAllocationCache = null;
-  routineStatsWarmSignature = "";
 }
 function memoKeyForLogs(label, logs, extra = "") {
   return `${label}|${extra}|${currentStatsFilterContextKey()}|${logsSignature(logs || [])}`;
@@ -344,24 +368,11 @@ function logsSignature(logs) {
   return `${arr.length}|${data?.updatedAt || ""}|${arr[0]?.id || ""}|${arr[arr.length - 1]?.id || ""}`;
 }
 function getLogsByRoutineMap(logs = data.logs || []) {
-  const arr = Array.isArray(logs) ? logs : [];
-  const sig = logsSignature(arr);
-  if (logsByRoutineCache && logsByRoutineCacheSignature === sig) return logsByRoutineCache;
-  const grouped = Object.create(null);
-  arr.forEach(log => {
-    const rid = String(log?.routineId || "");
-    if (!rid) return;
-    if (!grouped[rid]) grouped[rid] = [];
-    grouped[rid].push(log);
-  });
-  // Parent log arrays are maintained chronologically; grouping in iteration order preserves sequence without per-routine resorting.
-  logsByRoutineCacheSignature = sig;
-  logsByRoutineCache = grouped;
-  return grouped;
+  return routineIndex.group(Array.isArray(logs) ? logs : [], logsSignature(logs));
 }
 function invalidateLogsByRoutineCache() {
-  logsByRoutineCacheSignature = "";
-  logsByRoutineCache = null;
+  routineIndex.clear();
+  smartBuilderPlanCache = null;
   clearPerformanceMemoCaches();
 }
 function debounce(fn, delay = 150) {
@@ -524,13 +535,7 @@ function flushPendingIndexedDBSync(context="flushPendingIndexedDBSync") {
     persistIndexedDBCollections(context);
   }
 }
-function mergeById(primary, fallback) {
-  const map = new Map();
-  (fallback || []).forEach(x => { if (x && x.id) map.set(x.id, x); });
-  (primary || []).forEach(x => { if (x && x.id) map.set(x.id, x); });
-  return [...map.values()];
-}
-async function hydrateIndexedDBData(retryAfterReset=false, options={}) {
+async function hydrateIndexedDBData(retryAfterClose=false, options={}) {
   const readOnlySync = !!options.readOnlySync || externalStorageSyncInProgress;
   if (storageReadOnlyMode || indexedDBUnavailable) return false;
   try {
@@ -541,8 +546,9 @@ async function hydrateIndexedDBData(retryAfterReset=false, options={}) {
     const idbStores = await idbGetStores([INDEXEDDB_LOG_STORE, INDEXEDDB_SESSION_STORE]);
     const idbLogs = idbStores[INDEXEDDB_LOG_STORE] || [];
     const idbSessions = idbStores[INDEXEDDB_SESSION_STORE] || [];
-    const logs = mergeById(pendingPreHydrationLogs, mergeById(idbLogs, localLogs)).sort((a,b)=>safeLogTimestamp(a?.createdAt, Number.MAX_SAFE_INTEGER)-safeLogTimestamp(b?.createdAt, Number.MAX_SAFE_INTEGER));
-    const sessions = mergeById(pendingPreHydrationSessions, mergeById(idbSessions, localSessions)).sort((a,b)=>safeLogTimestamp(a?.startedAt || a?.endedAt, Number.MAX_SAFE_INTEGER)-safeLogTimestamp(b?.startedAt || b?.endedAt, Number.MAX_SAFE_INTEGER));
+    const logs = mergeHistory(localLogs, idbLogs, pendingPreHydrationLogs, row => row.createdAt);
+    const sessions = mergeHistory(localSessions, idbSessions, pendingPreHydrationSessions, row => row.startedAt || row.endedAt);
+    invalidateLogsByRoutineCache();
     data.logs = logs;
     data.sessions = sessions;
     if (logs.length > 15000) {
@@ -551,7 +557,7 @@ async function hydrateIndexedDBData(retryAfterReset=false, options={}) {
     indexedDBReady = true;
     indexedDBHydrating = false;
     if (!readOnlySync && (localLogs.length || localSessions.length || logs.length !== idbLogs.length || sessions.length !== idbSessions.length)) {
-      await persistIndexedDBCollections("hydrateIndexedDBData migration write");
+      if (!await persistIndexedDBCollections("hydrateIndexedDBData migration write")) { lockHistory(); return false; }
       try { localStorage.setItem(INDEXEDDB_MIGRATION_KEY, new Date().toISOString()); } catch(e) { if (isQuotaError(e)) enterStorageReadOnlyMode("hydrateIndexedDBData migration marker"); else logAppError(e, "hydrateIndexedDBData migration marker"); }
     }
     if (!readOnlySync) {
@@ -560,25 +566,17 @@ async function hydrateIndexedDBData(retryAfterReset=false, options={}) {
     }
     return true;
   } catch(e) {
-    logAppError(e, retryAfterReset ? "hydrateIndexedDBData retry failed" : "hydrateIndexedDBData");
-    if (!retryAfterReset) {
-      try {
-        await idbDeleteDatabase();
-        indexedDBReady = false;
-        indexedDBHydrating = true;
-        indexedDBUnavailable = false;
-        return await hydrateIndexedDBData(true, options);
-      } catch(resetError) {
-        logAppError(resetError, "hydrateIndexedDBData reset database");
-      }
+    logAppError(e, retryAfterClose ? "hydrateIndexedDBData retry failed" : "hydrateIndexedDBData");
+    if (!retryAfterClose && !storageReadOnlyMode) {
+      closeSnookerDB();
+      await new Promise(resolve => setTimeout(resolve, 250));
+      return hydrateIndexedDBData(true, options);
     }
-    indexedDBUnavailable = true;
-    indexedDBHydrating = false;
-    notifyUser("IndexedDB could not initialize. Continuing in memory/export mode; export a backup before adding more logs.", "warn");
-    saveCoreData("hydrateIndexedDBData memory-safe fallback core save");
-    throw e;
+    lockHistory();
+    return false;
   }
 }
+
 async function bootstrapIndexedDBStorage() {
   let hydrated = false;
   try {
@@ -588,11 +586,7 @@ async function bootstrapIndexedDBStorage() {
     indexedDBHydrating = false;
     try { logAppError(error, "bootstrapIndexedDBStorage hydrate"); } catch (_) { console.error(error); }
   }
-  if (!hydrated && indexedDBUnavailable) {
-    warmRoutineStatsCache("bootstrap fallback warm routine stats");
-    await safeRenderAll("bootstrap renderAll fallback");
-    return;
-  }
+  if (!hydrated) { lockHistory(); return; }
   let bootstrapMutated = false;
   safeCall("bootstrap ensureTablesDatabase", () => { bootstrapMutated = !!ensureTablesDatabase?.({repairLegacy:true}) || bootstrapMutated; });
   safeCall("bootstrap refreshReferenceNames", () => { bootstrapMutated = !!refreshReferenceNames?.() || bootstrapMutated; });
@@ -601,7 +595,7 @@ async function bootstrapIndexedDBStorage() {
     saveCoreData("bootstrap memory migration core save");
   }
   setTimeout(() => { repairBundledNolanMetadataSilently?.(); }, 500);
-  warmRoutineStatsCache("bootstrap warm routine stats");
+  // Calculate statistics when the corresponding panel requests them.
   safeRenderAll("bootstrap renderAll");
 }
 
@@ -827,6 +821,9 @@ function normalizeRoutineSkillMap(routine, existing){
   };
 }
 function getRoutineSkillMap(routine){
+  return analysisPass.once(resolveRoutineSkillMap, routine, routine);
+}
+function resolveRoutineSkillMap(routine){
   if(!routine) return inferRoutineSkillMap({});
   data.routineSkillMap = data.routineSkillMap || {};
   // The routine object is the source of truth. The global map is only a cache.
@@ -1140,7 +1137,11 @@ function renderSmartBuilderPlanTransferGraphSafe(plan) {
     return `<div class="adaptive-rationale ${cls}"><strong>Cross-domain transfer graph v1:</strong> ${escapeHtml(t.label)} · avg modifier ${numText(t.avgModifier)} · direct ${numText(t.direct)} · supporting ${numText(t.supporting)} · weak ${numText(t.weak)} · interference ${numText(t.interference)}.<br><span class="muted small">Dominant downstream skills: ${escapeHtml(top)}.</span></div>`;
   } catch (_) { return ""; }
 }
-function skillPerformanceSummary(logs=(data.logs || []), window=120){
+function skillPerformanceSummary(logs = data.logs, options) {
+  if (options !== undefined) return computeSkillPerformanceSummary(logs, options);
+  return analysisPass.once(computeSkillPerformanceSummary, logs, logs);
+}
+function computeSkillPerformanceSummary(logs=(data.logs || []), window=120){
   const rows = (logs || []).slice().sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt)).slice(-window);
   const acc = {};
   rows.forEach(log => {
@@ -1250,7 +1251,11 @@ function signalLabelFromScore(score){
 
 
 /* ===== v5.2.0 Adaptive Session Periodization ===== */
-function skillDecayAndMaintenanceSummary(logs=(data.logs || []), options={}){
+function skillDecayAndMaintenanceSummary(logs = data.logs, options) {
+  if (options !== undefined) return computeSkillDecayAndMaintenanceSummary(logs, options);
+  return analysisPass.once(computeSkillDecayAndMaintenanceSummary, logs, logs);
+}
+function computeSkillDecayAndMaintenanceSummary(logs=(data.logs || []), options={}){
   try{
     const horizonDays = Number(options.horizonDays || 90);
     const minExposure = Number(options.minExposure || 2);
@@ -1378,7 +1383,11 @@ function periodizationBlockForLog(log){
 function periodizationBlockLabel(block){
   return ({acquisition:"Acquisition", consolidation:"Consolidation", pressure:"Pressure", recovery:"Recovery", maintenance:"Maintenance"})[block] || "Maintenance";
 }
-function adaptiveSessionPeriodizationSummary(logs=(data.logs || []), options={}){
+function adaptiveSessionPeriodizationSummary(logs = data.logs, options) {
+  if (options !== undefined) return computeAdaptiveSessionPeriodizationSummary(logs, options);
+  return analysisPass.once(computeAdaptiveSessionPeriodizationSummary, logs, logs);
+}
+function computeAdaptiveSessionPeriodizationSummary(logs=(data.logs || []), options={}){
   try{
     const horizonDays = Number(options.horizonDays || 7);
     const now = Date.now();
@@ -1608,6 +1617,9 @@ function estimateCurrentFormForLogs(logs, options={}){
     });
   });
   const effectiveN=observations.reduce((a,x)=>a+Math.max(0.15,Number(x.proximityWeight||1)),0);
+  if (prevDate && Date.now()-prevDate.getTime() >= RETURN_GAP_DAYS*86400000)
+    return {state:"insufficient", label:"Refresh current form", n:observations.length, effectiveN, proximity,
+      detail:"The latest result is at least 60 days old. Repeat a familiar drill.", evidence:evidenceStrength(0), index:null, adjustedDelta:0};
   if(observations.length<minN) return {state:"insufficient", label:"Insufficient form data", n:observations.length, effectiveN, proximity, detail:"Need more logs before separating current form from long-term level.", evidence:evidenceStrength(effectiveN), index:null, adjustedDelta:0};
   try{
     const kalman=kalmanCurrentFormEstimate(observations,{minN, processNoise:2.1, observationNoise:11});
@@ -1822,8 +1834,8 @@ function dynamicDifficultyAdjustmentForLogs(logs, routine=null){
     const recentAvg=recentScores.length?avg(recentScores):null;
     const volatility=recentScores.length>=4 ? stdDev(recentScores) : null;
     const fatigueFlags=arr.slice(-Math.min(10,n)).filter(l=>Number(l?.reflectionFatigue ?? l?.fatigue ?? 0)>=4).length;
-    if(n<4){
-      return {state:"collect", label:"Hold difficulty", action:"collect evidence", severity:"low", score:0, evidence, hit, range, form, recentAvg, volatility, reason:"Too few logs to change difficulty safely. Keep the drill stable and collect a baseline.", constraints:[]};
+    if(n<4 || (routine?.scoring === "success_rate" && !hasTargetEvidence(routine))){
+      return {state:"collect", label:"Hold difficulty", action:"collect evidence", severity:"low", score:0, evidence, hit, range, form, recentAvg, volatility, reason:"Keep the setup stable until there is enough recent evidence.", constraints:[]};
     }
     let state="maintain", label="Maintain difficulty", action="keep current setup", severity="low", score=0;
     const constraints=[];
@@ -2496,7 +2508,7 @@ function routineSimilarityScore(a, b){
 }
 function routineLogsFor(routine){
   const rid = String(routine?.id || "");
-  return (data.logs || []).filter(l => String(l.routineId || "") === rid).sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0));
+  return (getLogsByRoutineMap()[rid] || []).slice().sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0));
 }
 function latentRoutineDifficultyEstimate(routine, logs=routineLogsFor(routine)){
   const arr = logs || [];
@@ -2532,6 +2544,9 @@ function nearestRoutineNeighbors(routine, routines=activeRoutines(), limit=3){
   return (routines || []).filter(r=>String(r.id)!==String(routine?.id)).map(r=>({routine:r, similarity:routineSimilarityScore(routine,r), difficulty:latentRoutineDifficultyEstimate(r)})).sort((a,b)=>b.similarity-a.similarity).slice(0,limit);
 }
 function dynamicTargetGenerationForRoutine(routine){
+  return analysisPass.once(computeDynamicTargetGenerationForRoutine, routine, routine);
+}
+function computeDynamicTargetGenerationForRoutine(routine){
   const logs = routineLogsFor(routine);
   const d = dynamicDifficultyAdjustmentForLogs(logs, routine);
   const diff = latentRoutineDifficultyEstimate(routine, logs);
@@ -2623,7 +2638,11 @@ function inferredSkillEvidenceForDomain(domain, logs=(data.logs || []), routines
   });
   return rows.sort((a,b)=>(b.relevance*b.n)-(a.relevance*a.n));
 }
-function inferLatentSkillLevels(logs=(data.logs || []), routines=activeRoutines()){
+function inferLatentSkillLevels(logs = data.logs, options) {
+  if (options !== undefined) return computeLatentSkillLevels(logs, options);
+  return analysisPass.once(computeLatentSkillLevels, logs, logs);
+}
+function computeLatentSkillLevels(logs=(data.logs || []), routines=activeRoutines()){
   const profile = INFERRED_SKILL_DOMAINS.map(domain => {
     const rows = inferredSkillEvidenceForDomain(domain, logs, routines);
     const totalWeight = rows.reduce((a,r)=>a + Number(r.relevance || 0) * Math.max(0.35, evidenceStrength(r.n).factor), 0);
@@ -4060,6 +4079,7 @@ function loadData() {
       console.warn("Startup migration warning suppressed: readable data was preserved and the app loaded from the existing payload.", e);
       return fallback;
     }
+    lockHistory();
     notifyUser("Startup/migration issue detected. Stored data could not be read. Export Debug Info and Raw Local Data before making changes.", "warn");
     return structuredCloneSafe(defaultData);
   }
@@ -4067,7 +4087,7 @@ function loadData() {
 
 function saveData(options = {}) {
   const opts = typeof options === "string" ? {render: options} : (options || {});
-  if (storageReadOnlyMode && !opts.allowReadOnlyCleanup) {
+  if (historyLocked || (storageReadOnlyMode && !opts.allowReadOnlyCleanup)) {
     notifyUser("Storage is in read-only/export mode. Export a backup and free device storage before saving new changes.", "warn");
     renderAfterSave(opts.render || "all");
     return false;
@@ -4155,6 +4175,9 @@ function safeScopedRender(fn, label) {
 }
 
 function renderAfterSessionLogSave() {
+  return analysisPass.run(renderAfterSessionLogSaveNow);
+}
+function renderAfterSessionLogSaveNow() {
   safeScopedRender(renderBackupReminder, "renderAfterSessionLogSave renderBackupReminder");
   if (isPanelActive("data")) safeScopedRender(renderStorageDashboard, "renderAfterSessionLogSave renderStorageDashboard");
   safeScopedRender(renderSmartRecommendation, "renderAfterSessionLogSave renderSmartRecommendation");
@@ -4634,7 +4657,7 @@ function getLastLogForRoutine(routineId) {
 
 function successRateLogsForRoutine(routineId){
   const rid = String(routineId || "");
-  return (data.logs || []).filter(l => String(l.routineId || "") === rid && l.scoring === "success_rate");
+  return (getLogsByRoutineMap()[rid] || []).filter(l => l.scoring === "success_rate");
 }
 function primarySkillForRoutineOrLog(item){
   if(!item) return "uncategorized";
@@ -4669,9 +4692,9 @@ function hierarchicalPriorForRoutine(routine){
     if(!routine || routine.scoring !== "success_rate") return genericBayesianPrior();
     const rid = String(routine.id || "");
     const primary = getRoutineSkillMap(routine).primarySkill || "uncategorized";
-    const skillLogs = (data.logs || []).filter(l => l.scoring === "success_rate" && String(l.routineId || "") !== rid && primarySkillForRoutineOrLog(l) === primary);
+    const skillLogs = (data.logs || []).filter(l => l.scoring === "success_rate" && !l.pressureEnabled && l.sessionType !== "pressure" && String(l.routineId || "") !== rid && primarySkillForRoutineOrLog(l) === primary);
     const skillAgg = aggregateSuccessRateLogs(skillLogs);
-    if(Number(skillAgg.rawAttempts || skillAgg.attempts || 0) >= 20 && Number(skillAgg.sessions || 0) >= 2){
+    if(supportsPrior(skillAgg, "skill_family")){
       const strength = Math.max(6, Math.min(40, Number(skillAgg.attempts || 0) * 0.25));
       return betaPriorFromAggregate(skillAgg, strength, {
         source:"skill_family",
@@ -4679,9 +4702,9 @@ function hierarchicalPriorForRoutine(routine){
         detail:`Initialized from ${numText(skillAgg.rawAttempts || skillAgg.attempts, "0")} attempts across related ${skillLabel(primary)} drills.`
       });
     }
-    const globalLogs = (data.logs || []).filter(l => l.scoring === "success_rate" && String(l.routineId || "") !== rid);
+    const globalLogs = (data.logs || []).filter(l => l.scoring === "success_rate" && !l.pressureEnabled && l.sessionType !== "pressure" && String(l.routineId || "") !== rid);
     const globalAgg = aggregateSuccessRateLogs(globalLogs);
-    if(Number(globalAgg.rawAttempts || globalAgg.attempts || 0) >= 30 && Number(globalAgg.sessions || 0) >= 3){
+    if(supportsPrior(globalAgg, "global_user")){
       const strength = Math.max(5, Math.min(30, Number(globalAgg.attempts || 0) * 0.15));
       return betaPriorFromAggregate(globalAgg, strength, {
         source:"global_user",
@@ -4718,13 +4741,16 @@ function personalizedPriorsInsight(){
 }
 
 function bayesianStatsForRoutine(routineOrId) {
+  return analysisPass.once(computeBayesianStatsForRoutine, routineOrId, routineOrId);
+}
+function computeBayesianStatsForRoutine(routineOrId) {
   const r = typeof routineOrId === "object" && routineOrId ? routineOrId : routineById(routineOrId);
   const routineId = r?.id || routineOrId;
   if (!r || r.scoring !== "success_rate") return null;
-  const logs = successRateLogsForRoutine(routineId);
+  const logs = successRateLogsForRoutine(routineId).filter(l => !l.pressureEnabled && l.sessionType !== "pressure");
   const agg = aggregateSuccessRateLogs(logs);
   const prior = hierarchicalPriorForRoutine(r);
-  const posterior = betaPosterior(agg.successes, agg.attempts, prior.alpha, prior.beta, {...prior, rawAttempts:agg.rawAttempts, rawSuccesses:agg.rawSuccesses});
+  const posterior = betaPosterior(agg.successes, agg.attempts, prior.alpha, prior.beta, {...prior, rawAttempts:agg.rawAttempts, rawSuccesses:agg.rawSuccesses, recentSessions:agg.recentSessions, daysSinceLast:agg.daysSinceLast});
   const reliability = bayesianReliabilityLabel(posterior);
   const signal = bayesianRecommendationSignal({posterior, targetPct:Number(r.target || 0)});
   const policy = bayesianActionPolicy(signal, posterior, Number(r.target || 0));
@@ -4867,11 +4893,6 @@ function classifyPerformance(log, routine) {
   return classifyPerformanceAgainstTarget(log.normalizedScore, log.targetAtLog || p?.target || routine?.target, log.stretchTargetAtLog || p?.stretchTarget || routine?.stretchTarget);
 }
 
-function localDateKey(dateLike = new Date()) {
-  const d = new Date(dateLike);
-  if (Number.isNaN(d.getTime())) return "";
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
 function sameDate(log, dateKey) { return localDateKey(log.createdAt) === dateKey; }
 const SYSTEM_ALL_VALUE = "__SYSTEM_ALL__";
 function isSystemAll(value) { return value === "all" || value === SYSTEM_ALL_VALUE || value === "" || value === null || value === undefined; }
@@ -4919,7 +4940,12 @@ function activateTab(tabId) {
     document.querySelectorAll('.mobile-nav-btn[data-tab="templates"]').forEach(b => b.classList.add("active"));
   }
   panel.classList.add("active");
-  if (tabId === "practice") renderPracticeTodayCommand();
+  if (tabId === "practice") {
+    renderPracticeTodayCommand();
+    renderSmartRecommendation();
+  }
+  if (tabId === "templates") restoreTemplatesMainTab();
+  if (tabId === "plans") restorePlansMainTab();
   if (tabId === "today") renderToday();
   if (tabId === "stats") renderStatsBundleIfVisible("activateTab stats");
 }
@@ -4942,24 +4968,18 @@ function applyAriaLabelCleanup() {
 
 function renderAll() {
   const renderSteps = [
+    ["renderPracticeTodayCommand", () => { if (isPanelActive("practice")) renderPracticeTodayCommand(); }],
     ["renderRoutineSelects", renderRoutineSelects],
     ["renderPressureRoutineOptions", () => { if (typeof renderPressureRoutineOptions === "function") renderPressureRoutineOptions(); }],
-    ["renderRoutineList", renderRoutineList],
-    ["renderPlanBuilder", renderPlanBuilder],
-    ["renderPlanList", renderPlanList],
     ["renderStats", () => renderStatsIfVisible("renderAll")],
     ["renderStatsCoachingPanels", () => renderStatsCoachingPanels("renderAll")],
-    ["renderToday", renderToday],
-    ["renderPracticeTodayCommand", renderPracticeTodayCommand],
-    ["renderSmartRecommendation", renderSmartRecommendation],
+    ["renderToday", () => { if (isPanelActive("today")) renderToday(); }],
     ["renderTagSuggestions", renderTagSuggestions],
     ["renderBackupReminder", renderBackupReminder],
     ["renderStorageDashboard", renderStorageDashboard],
     ["renderExportFolderStatus", renderExportFolderStatus],
-    ["renderPeriodization", renderPeriodization],
+    ["restoreCompetitionDate", restoreCompetitionDate],
     ["renderRegretRoutineOptions", renderRegretRoutineOptions],
-    ["renderTableDatabase", renderTableDatabase],
-    ["renderSkillManager", () => { if (activeTemplatesPanelName() === "skills") renderSkillManager(); }],
     ["renderTableSelects", renderTableSelects],
     ["renderTrainingLoad", () => { if (shouldRenderStatsPanel()) renderTrainingLoad(); }],
     ["renderWeeklyReview", () => { if (shouldRenderStatsPanel()) renderWeeklyReview(); }],
@@ -4973,8 +4993,8 @@ function renderAll() {
     ["toggleStatsStandalonePanels", () => { if (shouldRenderStatsPanel()) toggleStatsStandalonePanels(); }],
     ["renderInterfaceSettings", renderInterfaceSettings],
     ["restorePracticeMainTab", restorePracticeMainTab],
-    ["restorePlansMainTab", restorePlansMainTab],
-    ["restoreTemplatesMainTab", restoreTemplatesMainTab],
+    ["restorePlansMainTab", () => { if (isPanelActive("plans")) restorePlansMainTab(); }],
+    ["restoreTemplatesMainTab", () => { if (isPanelActive("templates")) restoreTemplatesMainTab(); }],
     ["restoreDataMainTab", restoreDataMainTab],
     ["updateSessionFocusState", updateSessionFocusState],
     ["ensureRoutinePickerButtons", () => { if (typeof ensureRoutinePickerButtons === "function") ensureRoutinePickerButtons(); }],
@@ -4984,16 +5004,7 @@ function renderAll() {
     renderSteps.forEach(([label, fn]) => safeCall(label, fn));
     return;
   }
-  let index = 0;
-  const runChunk = () => {
-    const deadline = performance.now() + 10;
-    while (index < renderSteps.length && performance.now() < deadline) {
-      const [label, fn] = renderSteps[index++];
-      safeCall(label, fn);
-    }
-    if (index < renderSteps.length) requestAnimationFrame(runChunk);
-  };
-  requestAnimationFrame(runChunk);
+  queueFullRender(renderSteps, safeCall);
 }
 
 function renderRoutineSelects() {
@@ -5580,14 +5591,29 @@ safeOn("todayDiscardSessionBtn", "click", discardPersistedSession);
 
 function createPlanActiveSessionFromSelectionSafe() {
   const plan = data.plans.find(p => p.id === $("planSelect")?.value);
+  if (plan?.smartSessionMeta && (activeSession || getPersistedActiveSession())) { showTransientNotice("Resume or discard your unfinished session first.", "warn"); return false; }
   if (!plan) { alert("Create or select a plan first."); return false; }
   const anchors = anchorRoutines().map(r => r.id);
   const activeIds = new Set(activeRoutines().map(r => r.id));
   const sourceIds = (plan.routineIds || []).filter(id => activeIds.has(id));
-  const anchorPrefix = anchors.filter(id => activeIds.has(id) && sourceIds[0] !== id);
+  if (plan.smartSessionMeta && (!smartDraftAllowed(sourceIds) || sourceIds.length!==plan.routineIds.length ||
+      sourceIds.reduce((n,id)=>n+adaptiveRoutineExpectedMinutes(routineById(id)),0)>Number(plan.smartSessionMeta.targetMinutes || Infinity))) {
+    showTransientNotice("This plan no longer fits. Rebuild it in Smart training.", "warn");
+    return false;
+  }
+  const anchorPrefix = plan.smartSessionMeta ? [] : anchors.filter(id => activeIds.has(id) && sourceIds[0] !== id);
   const sessionRoutineIds = [...anchorPrefix, ...sourceIds];
   if (!sessionRoutineIds.length) { alert("This plan has no available exercises. Add exercises to the plan or restore deleted templates before starting."); return false; }
-  activeSession = { id: uuid(), type: "plan", planId: plan.id, planName: plan.name, routineIds: sessionRoutineIds, index: 0, startedAt: new Date().toISOString(), completedLogs: [], plannedRoutineIds: plan.routineIds ? [...plan.routineIds] : [] };
+  const smartSessionMeta = plan.smartSessionMeta ? structuredCloneSafe(plan.smartSessionMeta) : null;
+  if (smartSessionMeta?.sequence) {
+    const grouped = getLogsByRoutineMap();
+    smartSessionMeta.sequence = sourceIds.map(id=>{
+      const r=routineById(id);
+      return {id,name:r.name,minutes:adaptiveRoutineExpectedMinutes(r),load:smartSessionMeta.sequence.find(x=>x.id===id)?.load||0,baseline:null,expected:evidenceFor(grouped[id]||[]).expected};
+    });
+    smartSessionMeta.cycle = null;
+  }
+  activeSession = { id: uuid(), type: "plan", planId: plan.id, planName: plan.name, smartSessionMeta, routineIds: sessionRoutineIds, index: 0, startedAt: new Date().toISOString(), completedLogs: [], plannedRoutineIds: plan.routineIds ? [...plan.routineIds] : [] };
   return true;
 }
 function createFreeActiveSessionFromSelectionSafe() {
@@ -6411,6 +6437,11 @@ function focusV2OpenPostSessionReflectionSafe() {
 async function focusV2SavePostSessionReflectionSafe() {
   focusV2SyncReflectionInputsSafe();
   const sessionId = activeSession?.id || pendingReflectionSessionId || "";
+  if (activeSession?.smartSessionMeta?.sequence) {
+    if (!activeSession.completedLogs.length) return showTransientNotice("Save a result before finishing.", "warn");
+    if (activeSession.index < activeSession.routineIds.length-1 && !confirm("Finish early and leave the remaining drills unplayed?")) return;
+    await completeSession({focusReflection:true});
+  }
   if (sessionId) {
     const idx = (data.sessions || []).findIndex(s => s.id === sessionId);
     if (idx >= 0) {
@@ -6571,7 +6602,7 @@ function renderFocusV2ReviewSafe(routine, stats) {
   const pos = focusV2PlanPositionSafe();
   const hasNextExercise = activeSession?.type === "plan" && Number(activeSession?.index || 0) < Number(activeSession?.routineIds?.length || 0) - 1;
   const next = hasNextExercise ? "Next exercise" : (type === "break" ? "Repeat break attempt" : type === "attempt" ? "Next pressure attempt" : "Repeat attempt");
-  return `<section class="focus-v2-pane focus-v2-review">${renderFocusV2ContinuousFlowSafe()}${renderFocusV2AdaptiveHudSafe(routine, stats, "compact")}${focusV2IntensityAllowsSafe("deepStats") ? renderFocusV2SessionMemorySafe(routine, stats, true) : ""}<div class="focus-v2-review-card"><span>Micro review · ${htmlText(focusV2HudLabelSafe(type))} · ${htmlText(focusV2ExercisePrefixSafe())}</span><h2>${htmlText(last)}</h2><p>${htmlText(focusV2Draft.message || "Attempt saved in Focus Mode v2.")}</p><small>${numText(focusV2Draft.savedCount || 0)} v2 entr${Number(focusV2Draft.savedCount || 0) === 1 ? "y" : "ies"} this test. ${numText(pos.left)} exercise${pos.left === 1 ? "" : "s"} left after this. Table: ${htmlText(focusV2SelectedTableNameSafe())}</small></div><div class="focus-v2-rating-card"><strong>How did this session feel?</strong><small>Quick 1–5 signal for ETU, readiness and personal quality stats.</small>${renderFocusV2RatingTilesSafe("Session feel", focusV2Draft.sessionFeelRating, "focus-v2-session-feel")}</div><div class="focus-v2-thumb-dock"><button type="button" class="primary focus-v2-primary" data-action="focus-v2-next-or-repeat">${htmlText(next)}</button><button type="button" class="secondary" data-action="focus-v2-open-reflection">Post-session reflection</button><button type="button" class="secondary" data-action="focus-v2-state" data-state="${FOCUS_V2_STATES.PRE}">Pre-shot</button></div></section>`;
+  return `<section class="focus-v2-pane focus-v2-review">${smartReviewNote()}${renderFocusV2ContinuousFlowSafe()}${renderFocusV2AdaptiveHudSafe(routine, stats, "compact")}${focusV2IntensityAllowsSafe("deepStats") ? renderFocusV2SessionMemorySafe(routine, stats, true) : ""}<div class="focus-v2-review-card"><span>Micro review · ${htmlText(focusV2HudLabelSafe(type))} · ${htmlText(focusV2ExercisePrefixSafe())}</span><h2>${htmlText(last)}</h2><p>${htmlText(focusV2Draft.message || "Attempt saved in Focus Mode v2.")}</p><small>${numText(focusV2Draft.savedCount || 0)} v2 entr${Number(focusV2Draft.savedCount || 0) === 1 ? "y" : "ies"} this test. ${numText(pos.left)} exercise${pos.left === 1 ? "" : "s"} left after this. Table: ${htmlText(focusV2SelectedTableNameSafe())}</small></div><div class="focus-v2-rating-card"><strong>How did this session feel?</strong><small>Quick 1–5 signal for ETU, readiness and personal quality stats.</small>${renderFocusV2RatingTilesSafe("Session feel", focusV2Draft.sessionFeelRating, "focus-v2-session-feel")}</div><div class="focus-v2-thumb-dock"><button type="button" class="primary focus-v2-primary" data-action="focus-v2-next-or-repeat">${htmlText(next)}</button><button type="button" class="secondary" data-action="focus-v2-open-reflection">Post-session reflection</button><button type="button" class="secondary" data-action="focus-v2-state" data-state="${FOCUS_V2_STATES.PRE}">Pre-shot</button></div></section>`;
 }
 function renderFocusV2ModalSafe() {
   const host = $("focusV2Body");
@@ -6714,6 +6745,7 @@ async function focusV2PersistRealLogSafe(entry, routine, numericScore) {
     try { log.performance = classifyPerformance(log, routine); } catch (_) { log.performance = "N/A"; }
     try { updateRecommendationCompletionFromLog(log); } catch (_) {}
     data.logs.push(log);
+    invalidateLogsByRoutineCache();
     activeSession.completedLogs.push(log);
     activeSession.sessionRatingDraft = Number(focusV2Draft.sessionFeelRating || activeSession.sessionRatingDraft || 0) || activeSession.sessionRatingDraft || "";
     activeSession.tableId = tableId || activeSession.tableId || "";
@@ -6744,9 +6776,11 @@ async function saveFocusV2DraftSafe(options = {}) {
   const numericScore = Number(score || 0);
   const previousBest = Number(focusV2Draft.sessionBestScore || 0);
   const stats = focusV2StatsSafe(routine);
-  const shouldReview = options.review === true || (options.review !== false && !options.stayLogging) || (options.review !== false && focusV2ShouldOpenReviewSafe(numericScore, previousBest, routine, stats));
+  if (activeSession?.smartSessionMeta?.sequence && routine.scoring==="success_rate" && !isSideSplit && (!Number.isInteger(numericScore) || numericScore<0 || numericScore>entry.attemptsPlanned)) return showTransientNotice("Enter makes between zero and the attempt count.", "warn");
+  const shouldReview = (!!activeSession?.smartSessionMeta?.sequence && !options.stayLogging) || options.review === true || (options.review !== false && !options.stayLogging) || (options.review !== false && focusV2ShouldOpenReviewSafe(numericScore, previousBest, routine, stats));
   focusV2PushHistorySafe(entry);
-  await focusV2PersistRealLogSafe(entry, routine, numericScore);
+  const recorded=await focusV2PersistRealLogSafe(entry, routine, numericScore);
+  if (activeSession && !recorded) return;
   focusV2Draft.lastSavedScore = score;
   focusV2Draft.sessionBestScore = Math.max(previousBest, Number.isFinite(numericScore) ? numericScore : 0);
   focusV2Draft.savedCount = Number(focusV2Draft.savedCount || 0) + 1;
@@ -7454,7 +7488,7 @@ async function saveCurrentRoutine() {
     renderCurrentRoutine();
   }
 }
-async function completeSession() {
+async function completeSession(options={}) {
   if (!activeSession) return;
   stopTimer();
   $("activeSession").classList.add("hidden");
@@ -7490,6 +7524,9 @@ async function completeSession() {
     startedAt: activeSession.startedAt,
     endedAt: new Date().toISOString(),
     logIds: logs.map(l => l.id),
+    plannedRoutineIds: activeSession.plannedRoutineIds || activeSession.routineIds,
+    smartSessionMeta: activeSession.smartSessionMeta,
+    smartOutcomes: smartOutcomes(activeSession.smartSessionMeta?.sequence,logs),
     sessionRating: Number(activeSession?.sessionRatingDraft || 0) || ""
   };
   if (existingIdx >= 0) data.sessions[existingIdx] = sessionRecord;
@@ -7507,7 +7544,7 @@ async function completeSession() {
   document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
   document.querySelector('.tab[data-tab="practice"]')?.classList.add("active");
   renderToday();
-  openReflectionModal(completedSessionId);
+  if (!options.focusReflection) openReflectionModal(completedSessionId);
   renderStats();
 }
 
@@ -7911,24 +7948,8 @@ function weekStart(dateLike) {
   return d;
 }
 function trainingLoadByDay(days=14, sourceLogs=data.logs || []) {
-  const out = [];
-  const logsSource = Array.isArray(sourceLogs) ? sourceLogs : [];
-  const scope = typeof getStatsScope === "function" ? getStatsScope() : null;
-  const scopedDates = logsSource
-    .filter(l => l && l.createdAt)
-    .map(l => new Date(l.createdAt))
-    .filter(d => !Number.isNaN(d.getTime()))
-    .sort((a,b) => b - a);
-  const anchor = scopedDates[0] || (scope?.range?.end ? new Date(scope.range.end.getTime() - 86400000) : new Date());
-  anchor.setHours(0,0,0,0);
-  for (let i=days-1;i>=0;i--) {
-    const d = new Date(anchor);
-    d.setDate(anchor.getDate()-i);
-    const key = localDateKey(d);
-    const dayLogs = logsSource.filter(l => localDateKey(l.createdAt) === key);
-    out.push({key, label:key.slice(5), time:dayLogs.reduce((a,b)=>a+Number(b.timeMinutes||0),0), count:dayLogs.length});
-  }
-  return out;
+  const end = typeof getStatsScope === "function" ? getStatsScope()?.range?.end : null;
+  return dailyLoad(Array.isArray(sourceLogs) ? sourceLogs : [], days, end ? end.getTime()-86400000 : new Date());
 }
 function renderTrainingLoad(logs=getScopedStatsLogs()) {
   const box = $("trainingLoadBox");
@@ -8305,6 +8326,123 @@ function analyticsHelp(title,measures,calc,interpret,use){ return `<div class="h
 
 let adaptivePlanDraft = [];
 let lastAdaptiveSmartSessionPlan = null;
+let smartRoute = null;
+function routeSettings() {
+  const values = Array.from(document.querySelectorAll("#smartSessionBuilderPanel select, #smartSessionBuilderPanel input").values()).filter(el=>!el.closest("#adaptiveEngineOutput")).map(el =>
+    [el.id, el.type==="checkbox" ? el.checked : el.value]);
+  return JSON.stringify([localDateKey(),data.updatedAt,data.logs?.length,values]);
+}
+function buildRoute(plan, diagnostics) {
+  const grouped=getLogsByRoutineMap();
+  const choice=$("smartProgramme").value;
+  const cycle=choice==="cycle"?cycleStep(data.sessions):null;
+  const mode=cycle?.mode || chooseMode(choice==="auto" && ($("adaptiveGoal").value!=="auto" || $("adaptiveSessionTemplate").value!=="auto") ? "standard" : choice,
+    data.logs, plan.daysToCompetition);
+  const limit=Math.min(Number($("adaptiveDuration").value),mode==="taper"?45:Infinity);
+  const template=plan.sessionTemplate || ($("adaptiveSessionTemplate").value!=="auto" ? {key:$("adaptiveSessionTemplate").value} : null);
+  const focus=$("orchestratorFocus")?.value;
+  const allowed=new Set(smartSessionRoutinePool(focus).filter(r=>!focus || isSystemAll(focus) || focus==="all" || [r.category,r.folder,getRoutineSkillMap(r).primarySkill].includes(focus)).map(r=>r.id));
+  const states=new Map();
+  for (const state of plan.ranked||[]) if(state?.routine) states.set(state.routine.id,state);
+  for (const block of plan.blocks||[]) for (const pick of block.picks) {
+    const state=pick.state||pick;
+    if (!states.has(state.routine.id)) states.set(state.routine.id,state);
+  }
+  const eligible=smartBuilderApplySameDayExposureGuardSafe([...states.values()],buildTrainingDayContextSafe(),getSmartBuilderSameDayGuardMode());
+  const pool=[];
+  for(const state of eligible.ranked) {
+    const r=state.routine;
+    if (!allowed.has(r.id)) continue;
+    if (template && smartBuilderTemplateAdmissibilitySafe(state,template,plan.etuContext).hardFlags.length) continue;
+    const history=grouped[String(r.id)]||[];
+    const energy=state.energyProfile || routineEnergyProfile(state);
+    const pressure=smartBuilderPressureLikeStateSafe(state);
+    const benchmark=smartBuilderIsBenchmarkTestRoutineSafe(state);
+    const evidence=evidenceFor(history);
+    if (r.scoring!=="success_rate") { evidence.expected=null; evidence.flat=false; }
+    const skill=getRoutineSkillMap(r).primarySkill || r.category;
+    pool.push({id:r.id,key:smartBuilderCanonicalRoutineKeySafe(r),canonicalId:r.canonicalId,name:r.name,skill,
+      minutes:adaptiveRoutineExpectedMinutes(r),load:Number(energy.fatigue||0)+Number(energy.cognitive||0)+Number(energy.confidence||0),
+      pressure,benchmark,test:pressure||benchmark,anchor:!!r.isAnchor,
+      high:Number(energy.cognitive)>=4||Number(energy.confidence)>=4,
+      etu:smartBuilderPickEtuEstimateSafe({state,reps:1}),...evidence,
+      reason:!history.length?"Establish a baseline for "+skillLabel(skill):"Practise "+skillLabel(skill),
+      setup:String(r.setupDescription||r.description||"").slice(0,200)});
+  }
+  const caps=template ? smartBuilderFormalizeTemplateSafe(template) : {};
+  const etuMax=smartBuilderEtuConstraintsEnabled()?Math.min(caps.maxEtu??Infinity,plan.etuSessionBudget?.policy?.max??Infinity):Infinity;
+  const permit=rows=>rows.filter(r=>r.pressure).length<=(caps.maxPressureDrills??Infinity) &&
+    rows.filter(r=>r.high).length<=(caps.maxHighRiskDrills??Infinity) &&
+    rows.filter(r=>r.benchmark).length<=Math.floor((caps.maxBenchmarkDensity??1)*rows.length+1e-8) &&
+    rows.reduce((n,r)=>n+r.etu,0)<=etuMax;
+  const rows=cycle?.index===3
+    ? compose(pool,cycle.baseline,"standard",limit,permit)
+    : compose(pool,plan.routineIds,mode,limit,permit);
+  if (cycle?.index===3 && rows.length!==cycle.baseline.length) cycle.purpose="Some original drills are unavailable. Check the focus, time and repeat settings before comparing results.";
+  smartRoute={cycle,mode,limit,pool,rows,permit,settings:routeSettings(),plan};
+  const host=$("adaptiveEngineOutput");
+  host.innerHTML='<div id="smartItinerary"></div><details><summary>Original ranking and builder diagnostics</summary>'+diagnostics+'</details>';
+  refreshRoute();
+}
+function refreshRoute() {
+  const {rows,limit,plan,mode}=smartRoute;
+  adaptivePlanDraft=rows.map(r=>r.id);
+  lastAdaptiveSmartSessionPlan={...plan,routineIds:[...adaptivePlanDraft],estimatedMinutes:totalMinutes(rows),targetMinutes:limit,
+    effectiveGoal:smartRoute.cycle?.title || (mode==="standard"?plan.effectiveGoal:programmeNames[mode][0])};
+  $("smartItinerary").innerHTML=renderRoute(smartRoute);
+}
+function routeIsCurrent() {
+  if(!smartRoute || smartRoute.settings!==routeSettings() || !fits(smartRoute.rows,smartRoute.limit)) return false;
+  const ids=smartRoute.rows.map(r=>r.id);
+  return smartDraftAllowed(ids) && ids.every((id,i)=>adaptivePlanDraft[i]===id &&
+    adaptiveRoutineExpectedMinutes(routineById(id))===smartRoute.rows[i].minutes);
+}
+safeOn("adaptiveEngineOutput","change",e=>{
+  const field=e.target.closest("[data-smart-swap]");
+  if (!field?.value || !smartRoute) return;
+  if (!routeIsCurrent()) return renderAdaptiveSession();
+  const index=Number(field.dataset.smartSwap);
+  const {rows,pool,limit,permit}=smartRoute;
+  const replacement=alternatives(rows,index,pool,limit,permit).find(r=>String(r.id)===field.value);
+  if(replacement) rows[index]=replacement;
+  refreshRoute();
+});
+function captureRoute() {
+  const first = smartRoute.cycle?.index===3 ? smartRoute.cycle.reference : [];
+  return smartRoute.rows.map(({id,name,minutes,load,expected})=>({
+    id,name,minutes,load,expected,baseline:first.find(r=>r.id===id)?.actual??null
+  }));
+}
+function smartReviewNote() {
+  const rows=activeSession?.smartSessionMeta?.sequence;
+  if (!rows) return "";
+  const i=activeSession.index;
+  const result=liveAdvice(rows,i,activeSession.completedLogs,focusV2Draft.sessionFeelRating);
+  if (!result) return "";
+  const swap=result.change;
+  return '<div class="focus-v2-review-card"><strong>'+htmlText(outcomeText(rows[i],result))+'</strong><p>'+htmlText(result.reason)+'</p>'+
+    (rows[i+1]?'<small>Next · '+htmlText(rows[i+1].name)+'</small>':'<small>Last exercise · finish via post-session reflection.</small>')+
+    (swap!=null?'<button type="button" class="secondary" data-action="adjust-smart-order">Move '+htmlText(rows[swap].name)+' to next</button>':'')+'</div>';
+}
+function adjustSmartOrder() {
+  const rows=activeSession?.smartSessionMeta?.sequence;
+  if(!rows) return;
+  const i=activeSession.index;
+  const change=liveAdvice(rows,i,activeSession.completedLogs,focusV2Draft.sessionFeelRating)?.change;
+  if(change==null) return;
+  rows.splice(i+1,0,rows.splice(change,1)[0]);
+  activeSession.routineIds=rows.map(r=>r.id);
+  persistActiveSession();
+  renderFocusV2ModalSafe();
+}
+function smartOutcomes(sequence,logs) {
+  if(!sequence) return [];
+  return sequence.map((r,i)=>{
+    const advice=liveAdvice(sequence,i,logs);
+    return {id:r.id,name:r.name,expected:r.expected,actual:advice?.actual??null,summary:logs.some(l=>l.routineId===r.id)?outcomeText(r,advice):"Skipped"};
+  });
+}
+
 
 
 function getPeriodizationPhase() {
@@ -8381,13 +8519,16 @@ function phaseSettings(phase) {
   return map[phase] || map.acquisition;
 }
 
+function restoreCompetitionDate() {
+  const input = $("competitionDate");
+  if (input && !input.value) {
+    try { input.value = localStorage.getItem("snookerPracticePWA.competitionDate") || ""; } catch {}
+  }
+}
 function renderPeriodization() {
   const box = $("periodizationOutput");
   if (!box) return;
-  const compInput = $("competitionDate");
-  if (compInput && !compInput.value) {
-    try { compInput.value = localStorage.getItem("snookerPracticePWA.competitionDate") || ""; } catch(e) {}
-  }
+  restoreCompetitionDate();
   const phase = getPeriodizationPhase();
   const s = phaseSettings(phase);
   const horizon = Number($("periodizationHorizon")?.value || 4);
@@ -9325,9 +9466,10 @@ function smartBuilderApplySameDayExposureGuardSafe(ranked, trainingDayContext = 
     const trainedCanonical = smartBuilderSameDayRoutineCanonicalIdsSafe(ctx);
     const trainedFamilies = smartBuilderSameDayRoutineFamilyIdsSafe(ctx);
     if ((!trained.size && !trainedCanonical.size) || mode === "allow") return {ranked:list, mode:"allow", blocked:[], penalized:[], alternatives:[], active:false, label:"Same-day repeats allowed"};
+    const trainedIds = new Set([...trained].map(id=>routineById(id)?.canonicalId).filter(Boolean));
     const isExact = s => {
       const r = s?.routine || {};
-      return trained.has(String(r.id || "")) || trainedCanonical.has(smartBuilderCanonicalRoutineKeySafe(r));
+      return trained.has(String(r.id || "")) || trainedIds.has(r.canonicalId) || trainedCanonical.has(smartBuilderCanonicalRoutineKeySafe(r));
     };
     const exactTouched = list.filter(isExact);
     const linkedAlternatives = list.filter(s => !isExact(s) && routineIsLinkedAlternativeForTodaySafe(s, trained, trainedFamilies));
@@ -9371,7 +9513,7 @@ function smartBuilderApplySameDayExposureGuardSafe(ranked, trainingDayContext = 
     };
   } catch (err) {
     try { logAppError(err, "smartBuilderApplySameDayExposureGuardSafe"); } catch (_) {}
-    return {ranked:Array.isArray(ranked)?ranked:[], mode:"allow", blocked:[], penalized:[], alternatives:[], active:false, error:String(err?.message || err || "same-day guard error")};
+    return {ranked:mode === "block" ? [] : (Array.isArray(ranked)?ranked:[]), mode, blocked:[], penalized:[], alternatives:[], active:false, error:String(err?.message || err || "same-day guard error")};
   }
 }
 
@@ -9776,7 +9918,7 @@ function applySmartBuilderTemplateConstraintsSafe(ranked, template, etuContext, 
       if (benchmarkDiscount) constraintsApplied.push("Benchmark influence discounted outside benchmark-prep mode");
       const recommendationAudit = {
         ...currentAudit,
-        version:"5.9.15",
+        version:"5.12.0",
         templateModifier:roundSmartAuditNumber(c.modifier),
         benchmarkDiscountModifier:roundSmartAuditNumber(benchmarkDiscount),
         benchmarkModifier:roundSmartAuditNumber(Number(currentAudit.benchmarkModifier || 0) + benchmarkDiscount),
@@ -9966,9 +10108,7 @@ function renderSmartBuilderEtuContextSafe(ctx) {
 
 
 function smartSessionRoutinePool(focusOverride="all") {
-  const active = activeRoutines();
-  const eligible = recommendationEligibleRoutines();
-  const base = eligible.length ? eligible : active;
+  const base = recommendationEligibleRoutines();
   if (!base.length) return [];
   const focus = String(focusOverride || "all");
   if (!focus || focus === "all" || isSystemAll(focus)) return base;
@@ -9983,19 +10123,30 @@ function smartSessionRoutinePool(focusOverride="all") {
   return fuzzy.length ? fuzzy : base;
 }
 function smartSessionFallbackPlan(goal="auto", duration=60, reason="fallback") {
-  const targetMinutes = Math.max(30, Number(duration || 60));
-  const pool = smartSessionRoutinePool("all");
+  const targetMinutes = Math.max(1, Number(duration || 60));
+  const pool = smartSessionRoutinePool($("orchestratorFocus")?.value || "all");
   const logMap = getLogsByRoutineMap(data.logs || []);
   const states = pool.map(r => {
     try { return adaptiveRoutineState(r, logMap); }
     catch(e) { logAppError?.(e, `smartSessionFallbackPlan state ${r?.id || "unknown"}`); return null; }
   }).filter(s => s?.routine?.id);
-  const ranked = states.sort((a,b) => {
+  const allowed = smartBuilderApplySameDayExposureGuardSafe(states, buildTrainingDayContextSafe(), getSmartBuilderSameDayGuardMode());
+  const ranked = allowed.ranked.sort((a,b) => {
     const at = Number(a.routine?.isAnchor ? 1 : 0), bt = Number(b.routine?.isAnchor ? 1 : 0);
     if (bt !== at) return bt - at;
     return routineTransferValue(b.routine) - routineTransferValue(a.routine);
   });
-  const picks = ranked.slice(0, Math.min(4, ranked.length)).map(s => normalizeAdaptivePick(s, 1));
+  const picks = [];
+  const seen = new Set();
+  for (const state of ranked) {
+    const key = smartBuilderCanonicalRoutineKeySafe(state.routine);
+    if (seen.has(key)) continue;
+    const pick = normalizeAdaptivePick(state, 1);
+    if (adaptivePlanExpectedMinutes([{picks:[...picks,pick]}]) > targetMinutes) continue;
+    seen.add(key);
+    picks.push(pick);
+    if (picks.length === 4) break;
+  }
   const blocks = picks.length ? [{
     name:"Smart Session fallback",
     blockType:"primary",
@@ -10431,6 +10582,13 @@ function ensureRecommendationFeedbackStore(){
   data.recommendationFeedback = Array.isArray(data.recommendationFeedback) ? data.recommendationFeedback : [];
   return data.recommendationFeedback;
 }
+function updateRecommendationCompletionFromLog(log) {
+  try {
+    completeRecommendation(ensureRecommendationFeedbackStore(), log, data.logs, localDateKey);
+  } catch (error) {
+    logAppError(error, "recommendation completion");
+  }
+}
 function recommendationFeedbackSummary(routineId="") {
   const rows = ensureRecommendationFeedbackStore().filter(x => !routineId || x.routineId === routineId).slice(-80);
   const counts = rows.reduce((acc,x)=>{ acc[x.action]=(acc[x.action]||0)+1; return acc; },{});
@@ -10480,7 +10638,7 @@ function trackRecommendationFeedback(routineId, action="accepted", options={}) {
 function recommendationOutcomeSignal(routineId) {
   try {
     const rows = ensureRecommendationFeedbackStore()
-      .filter(x => String(x?.routineId || "") === String(routineId || "") && x.scoreAfter !== null && x.improvementAfterRecommendation !== null)
+      .filter(x => String(x?.routineId || "") === String(routineId || "") && Number.isFinite(x.scoreAfterRecommendation ?? x.scoreAfter) && Number.isFinite(x.improvementAfterRecommendation))
       .slice(-12);
     if (!rows.length) return {score:0, label:"no outcome evidence"};
     const improvement = avg(rows.map(x => Number(x.improvementAfterRecommendation || 0)));
@@ -10493,14 +10651,35 @@ function recommendationOutcomeSignal(routineId) {
   }
 }
 
+function textForLog(log) { return [
+    log?.routineName,
+    log?.routine,
+    log?.type,
+    log?.category,
+    log?.primarySkill,
+    log?.skill,
+    log?.sessionBlock,
+    log?.blockType,
+    log?.planBlock,
+    log?.sessionType
+  ].filter(Boolean).join(" ").toLowerCase(); }
+
+function recommendationLearningInsight() {
+  const rows = ensureRecommendationFeedbackStore().filter(r=>r && !r.toggledOffAt).slice(-80);
+  const completed = rows.filter(r=>r.action==="completed");
+  const measured = completed.map(r=>r.improvementAfterRecommendation).filter(Number.isFinite);
+  const accepted = rows.filter(r=>r.action==="accepted").length+completed.length;
+  const change = measured.length ? "Average change in normalized score across "+measured.length+" comparable results · "+avg(measured).toFixed(1)+" points." : "Complete accepted drills to compare results.";
+  return '<div class="insight-card"><strong>Recommendation history</strong><p>'+accepted+' accepted · '+completed.length+' completed · '+rows.filter(r=>r.action==="skipped").length+' skipped</p><p>'+change+'</p></div>';
+}
 function recommendationLearningProfile(routineId) {
   try {
     const rows = ensureRecommendationFeedbackStore().filter(x => x.routineId === routineId && !x.toggledOffAt).slice(-60);
     if (!rows.length) return {score:0, label:"no recommendation learning yet", evidence:"low evidence", accepted:0, skipped:0, completed:0, skipRate:0, completionRate:0, avgImprovement:null, reasons:[]};
     const accepted = rows.filter(x => x.action === "accepted" || x.action === "completed").length;
     const skipped = rows.filter(x => x.action === "skipped").length;
-    const completedRows = rows.filter(x => x.action === "completed" && x.improvementAfterRecommendation !== null);
-    const completed = completedRows.length;
+    const completedRows = rows.filter(x => x.action === "completed" && Number.isFinite(x.improvementAfterRecommendation));
+    const completed = rows.filter(x => x.action === "completed").length;
     const totalDecision = accepted + skipped;
     const skipRate = totalDecision ? skipped / totalDecision : 0;
     const completionRate = accepted ? completed / accepted : 0;
@@ -10793,8 +10972,8 @@ function smartBuilderRecommendationSanityLayerSafe(plan = {}) {
     const selectedKeys = rows.map(r => smartBuilderCanonicalStateKeySafe(r.state)).filter(Boolean);
     if (new Set(selectedKeys).size < selectedKeys.length) findings.push({severity:"risk", code:"duplicate_canonical_routine", label:"Duplicate routine lineage", detail:"The same canonical routine appears more than once."});
     const label = findings.some(f=>f.severity==="risk") ? "Risk flags" : findings.length ? "Watch flags" : "Passed";
-    return {version:"5.9.15", label, status:findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed", findings};
-  } catch (_) { return {version:"5.9.15", label:"Sanity unavailable", status:"watch", findings:[]}; }
+    return {version:"5.12.0", label, status:findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed", findings};
+  } catch (_) { return {version:"5.12.0", label:"Sanity unavailable", status:"watch", findings:[]}; }
 }
 function renderSmartBuilderRecommendationSanitySafe(plan) {
   try {
@@ -10822,8 +11001,8 @@ function smartBuilderContradictionEngineSafe(plan = {}) {
     }
     const status = findings.some(f=>f.severity==="critical") ? "critical" : findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed";
     const label = status === "passed" ? "No contradictions" : status === "watch" ? "Watch contradictions" : status === "risk" ? "Risk contradictions" : "Critical contradiction";
-    return {version:"5.9.15", status, label, findings, metrics:{benchmarkDensity:benchmarkRows.length/Math.max(1, rows.length), pressureDensity:pressureRows.length/Math.max(1, rows.length), highRiskDensity:highRiskRows.length/Math.max(1, rows.length)}};
-  } catch (_) { return {version:"5.9.15", status:"watch", label:"Contradiction engine unavailable", findings:[], metrics:{}}; }
+    return {version:"5.12.0", status, label, findings, metrics:{benchmarkDensity:benchmarkRows.length/Math.max(1, rows.length), pressureDensity:pressureRows.length/Math.max(1, rows.length), highRiskDensity:highRiskRows.length/Math.max(1, rows.length)}};
+  } catch (_) { return {version:"5.12.0", status:"watch", label:"Contradiction engine unavailable", findings:[], metrics:{}}; }
 }
 function renderSmartBuilderContradictionEngineSafe(plan) {
   try {
@@ -12148,13 +12327,14 @@ function renderSmartBuilderFallbackPlanSafe(plan) {
   try {
     const reason = (plan?.fallbackReason || (plan?.globalReasons || []).join(" · ") || "advanced builder unavailable").replace(/^fallback:\s*/i, "");
     const blocks = Array.isArray(plan?.blocks) ? plan.blocks : [];
+    if (!blocks.length) return "<p role=\"status\">No eligible exercises fit. Check duration, exclusions and repeat restrictions before rebuilding.</p>";
     const rows = blocks.map(block => `<div class="adaptive-phase smart-block-card"><h4>${escapeHtml(block.name || "Fallback block")} · ${formatDurationHuman(block.minutes || plan?.targetMinutes || 0)}</h4><div class="adaptive-rationale">${escapeHtml(block.purpose || "Fallback plan generated from active routines.")}</div>${(block.picks || []).map(pick => {
       const s = pick?.state || pick || {};
       const routine = s.routine || {};
       const energy = s.energyProfile || routineEnergyProfile(s);
       return `<div class="routine-row"><div><strong>${escapeHtml(routine.name || "Exercise")}</strong><div class="adaptive-rationale">Fallback pick · ${escapeHtml((s.reasons || []).slice(0,2).join(" · ") || "active routine")}</div><div class="adaptive-rationale muted small">${escapeHtml(uiLabel("mentalLoad"))} ${numText(energy.cognitive)} · ${escapeHtml(uiLabel("energyCost"))} ${numText(energy.fatigue)} · ${escapeHtml(uiLabel("confidenceRisk"))} ${numText(energy.confidence)}</div></div></div>`;
     }).join("")}</div>`).join("");
-    return `<div class="adaptive-phase adaptive-watch"><h4>Smart Session fallback</h4><div class="adaptive-rationale"><strong>Advanced builder unavailable.</strong> Generated from active routines only.<br><span class="muted small">Reason: ${escapeHtml(reason || "unknown")}</span></div></div>${rows || "<p>No active exercises available.</p>"}`;
+    return `<div class="adaptive-phase adaptive-watch"><h4>Smart Session fallback</h4><div class="adaptive-rationale"><strong>Advanced builder unavailable.</strong> Generated from active routines only.<br><span class="muted small">Reason: ${escapeHtml(reason || "unknown")}</span></div></div>${rows || "<p>No eligible exercises fit. Check duration and repeat restrictions.</p>"}`;
   } catch (err) {
     try { logAppError(err, "renderSmartBuilderFallbackPlanSafe"); } catch (_) {}
     return `<div class="adaptive-phase adaptive-watch"><h4>Smart Session fallback</h4><div class="adaptive-rationale">Fallback renderer unavailable.</div></div>`;
@@ -12429,14 +12609,16 @@ function adaptiveSessionStructure(goal, duration, strictness, periodization = {}
 
 
 
-let smartBuilderPlanCache = null;
+
 function smartBuilderPlanCacheKeySafe(goal, duration, strictness, phaseInfo, sessionTemplateOverride) {
   try {
     const logs = data.logs || [];
     const routines = activeRoutines?.() || [];
     const lastLog = logs.length ? logs[logs.length - 1] : null;
     return JSON.stringify({
-      v:"5.9.15",
+      v:"5.12.0",
+      day:localDateKey(),
+      revision:data.updatedAt || "",
       goal,
       duration:Number(duration || 0),
       strictness:String(strictness || ""),
@@ -12474,6 +12656,9 @@ function renderAdaptiveSessionDebounced(delay = 120) {
 }
 
 function renderAdaptiveSession(event) {
+  clearTimeout(smartBuilderRenderTimer);
+  smartRoute=null;
+  adaptivePlanDraft=[];
   try { event?.preventDefault?.(); event?.stopPropagation?.(); } catch(_) {}
   const adaptiveHost = $("adaptiveEngineOutput");
   if (adaptiveHost) adaptiveHost.innerHTML = `<p class="muted">Building smart session...</p>`;
@@ -12485,7 +12670,7 @@ function renderAdaptiveSession(event) {
       const fallback = smartSessionFallbackPlan($("adaptiveGoal")?.value || "stability", Number($("adaptiveDuration")?.value || 60), error?.message || "builder exception");
       adaptivePlanDraft = validRoutineIds(fallback.routineIds);
       const rows = (fallback.blocks || []).map(block => `<div class="adaptive-phase smart-block-card"><h4>${escapeHtml(block.name)} · ${formatDurationHuman(block.minutes)}</h4><div class="adaptive-rationale">${escapeHtml(block.purpose)}</div>${(block.picks || []).map(pick => { const s = pick.state || pick; return `<div class="routine-row"><div><strong>${escapeHtml(s?.routine?.name || "Exercise")}</strong><div class="adaptive-rationale">Fallback pick · ${escapeHtml((s?.reasons || []).slice(0,2).join(" · ") || "active routine")}</div></div></div>`; }).join("")}</div>`).join("");
-      if (adaptiveHost) adaptiveHost.innerHTML = renderSmartBuilderFallbackPlanSafe(fallback);
+      if (adaptiveHost) analysisPass.run(()=>buildRoute(fallback,renderSmartBuilderFallbackPlanSafe(fallback)));
       showTransientNotice?.("Smart Session generated with fallback logic.", "warn");
     } catch(fallbackError) {
       logAppError?.(fallbackError, "renderAdaptiveSession fallback");
@@ -12654,11 +12839,14 @@ function renderSmartBuilderTaxonomyNoteSafe(){
 }
 
 function renderAdaptiveSessionInternal() {
+  return analysisPass.run(renderAdaptiveSessionInternalNow);
+}
+function renderAdaptiveSessionInternalNow() {
   const rawGoal = $("adaptiveGoal")?.value || "auto";
   const phaseInfo = applyPeriodizationToAdaptiveInputs();
   const goal = rawGoal === "auto" ? phaseInfo.settings.goal : rawGoal;
   const baseDuration = Number($("adaptiveDuration")?.value || "60");
-  const duration = Math.max(30, Math.round(baseDuration * phaseInfo.settings.durationMultiplier));
+  const duration = Math.min(baseDuration, Math.max(30, Math.round(baseDuration * phaseInfo.settings.durationMultiplier)));
   const strictness = $("adaptiveStrictness")?.value || "normal";
   const sessionTemplateOverride = $("adaptiveSessionTemplate")?.value || "auto";
   let plan;
@@ -12666,12 +12854,13 @@ function renderAdaptiveSessionInternal() {
     const trainingDayContext = buildTrainingDayContextSafe();
     const cacheKey = smartBuilderPlanCacheKeySafe(goal, duration, strictness, phaseInfo, sessionTemplateOverride);
     const cachedPlan = smartBuilderGetCachedPlanSafe(cacheKey);
-    if (cachedPlan) {
+    if (cachedPlan && smartDraftAllowed(cachedPlan.routineIds || [])) {
       plan = cachedPlan;
     } else {
       plan = adaptiveSessionStructure(goal, duration, strictness, {phase: phaseInfo.phase, horizonWeeks: Number($("periodizationHorizon")?.value || 4), competitionDate: $("competitionDate")?.value || "", sessionTemplate: sessionTemplateOverride, trainingDayContext});
       plan.trainingDayContext = trainingDayContext;
       plan = normalizeSmartSessionPlan(plan, goal, duration);
+      if (!smartDraftAllowed(plan.routineIds)) plan = smartSessionFallbackPlan(goal, duration, "eligibility changed");
       plan.trainingDayContext = trainingDayContext;
       smartBuilderSetCachedPlanSafe(cacheKey, plan);
     }
@@ -12688,7 +12877,7 @@ function renderAdaptiveSessionInternal() {
 
   if (smartBuilderIsFallbackPlanSafe(plan)) {
     const adaptiveHost = $("adaptiveEngineOutput");
-    if (adaptiveHost) adaptiveHost.innerHTML = renderSmartBuilderFallbackPlanSafe(plan);
+    if (adaptiveHost) buildRoute(plan,renderSmartBuilderFallbackPlanSafe(plan));
     return;
   }
 
@@ -12752,17 +12941,12 @@ function renderAdaptiveSessionInternal() {
   const adaptiveHost = $("adaptiveEngineOutput");
   if (adaptiveHost) {
     adaptiveHost.innerHTML = "";
-    adaptiveHost.innerHTML = html || "No routines available for the Smart Session Builder.";
+    buildRoute(plan,html);
   }
 }
 
 function loadAdaptiveSessionIntoPlanBuilder() {
-  if (!adaptivePlanDraft.length) {
-    const fallback = smartSessionFallbackPlan("stability", Number($("adaptiveDuration")?.value || 60), "load fallback");
-    adaptivePlanDraft = validRoutineIds(fallback.routineIds);
-    lastAdaptiveSmartSessionPlan = lastAdaptiveSmartSessionPlan || fallback;
-  }
-  if (!adaptivePlanDraft.length) return showTransientNotice("No active exercises available for a smart session.", "warn");
+  if (!ensureAdaptiveSessionDraftSafe().length) return showTransientNotice("Check eligibility and rebuild the session.", "warn");
   planDraft = validRoutineIds(adaptivePlanDraft);
   if ($("planName") && !$("planName").value.trim()) $("planName").value = smartBuilderGeneratedPlanNameSafe(lastAdaptiveSmartSessionPlan);
   renderPlanBuilder();
@@ -12784,22 +12968,23 @@ function smartBuilderGeneratedPlanNameSafe(plan=null) {
   }
 }
 
+function smartDraftAllowed(ids) {
+  const pool = recommendationEligibleRoutines().map(routine => ({routine}));
+  const guard = smartBuilderApplySameDayExposureGuardSafe(pool, buildTrainingDayContextSafe(), getSmartBuilderSameDayGuardMode());
+  const allowed = new Set(guard.ranked.map(s => s.routine.id));
+  return ids.every(id => allowed.has(id));
+}
 function ensureAdaptiveSessionDraftSafe() {
-  if (!adaptivePlanDraft.length) {
-    try { renderAdaptiveSession(); } catch (err) { try { logAppError(err, "ensureAdaptiveSessionDraftSafe render"); } catch (_) {} }
-  }
-  if (!adaptivePlanDraft.length) {
-    const fallback = smartSessionFallbackPlan($("adaptiveGoal")?.value || "stability", Number($("adaptiveDuration")?.value || 60), "save/start fallback");
-    adaptivePlanDraft = validRoutineIds(fallback.routineIds);
-    lastAdaptiveSmartSessionPlan = fallback;
-  }
-  return validRoutineIds(adaptivePlanDraft);
+  if (!smartRoute) renderAdaptiveSession();
+  if (!routeIsCurrent()) { if(smartRoute?.rows.length) renderAdaptiveSession(); return []; }
+  return [...adaptivePlanDraft];
 }
 
 function saveSmartSessionPlanSafe({start=false} = {}) {
+  if (start && (activeSession || getPersistedActiveSession())) return showTransientNotice("Resume or discard your unfinished session first.", "warn");
   const routineIds = ensureAdaptiveSessionDraftSafe();
   if (!routineIds.length) {
-    showTransientNotice("No active exercises available for a smart session.", "warn");
+    showTransientNotice("Check the updated preview, time and repeat settings before starting.", "warn");
     return null;
   }
   const now = new Date().toISOString();
@@ -12813,7 +12998,8 @@ function saveSmartSessionPlanSafe({start=false} = {}) {
     updatedAt: now,
     source: "smart_session_builder",
     smartSessionMeta: {
-      version: "5.9.15",
+      programme:smartRoute.mode, cycle:smartRoute.cycle, sequence:captureRoute(),
+      version: "5.12.0",
       generatedAt: now,
       effectiveGoal: plan?.effectiveGoal || $("adaptiveGoal")?.value || "auto",
       targetMinutes: Number(plan?.targetMinutes || $("adaptiveDuration")?.value || 0) || "",
@@ -12827,7 +13013,7 @@ function saveSmartSessionPlanSafe({start=false} = {}) {
   };
   data.plans = Array.isArray(data.plans) ? data.plans : [];
   data.plans.push(planRecord);
-  saveData();
+  if (!saveData({idbSync:"skip"})) { data.plans.pop(); return showTransientNotice("Plan could not be saved.", "warn"); }
   renderPlanList?.();
   if (!start) {
     showTransientNotice(`Smart session saved: ${name}`, "ok");
@@ -12843,7 +13029,7 @@ function saveSmartSessionPlanSafe({start=false} = {}) {
     startedAt: now,
     completedLogs: [],
     plannedRoutineIds: [...routineIds],
-    smartSessionMeta: planRecord.smartSessionMeta
+    smartSessionMeta: structuredCloneSafe(planRecord.smartSessionMeta)
   };
   persistActiveSession();
   showTransientNotice("Smart session saved and opened in Focus V2.", "ok");
@@ -13098,13 +13284,13 @@ function safeRecommendationScore(value, fallback=0) {
 
 function rankRoutinesByMode(focusOverride="all", strategy="balanced", mode=getSmartRecommendationMode()) {
   const routineSig = `${(data.routines || []).length}|${(data.routines || [])[0]?.id || ""}|${(data.routines || [])[(data.routines || []).length - 1]?.id || ""}|${data?.updatedAt || ""}`;
-  const cacheKey = `${focusOverride}|${strategy}|${mode}|${logsSignature(data.logs || [])}|${routineSig}`;
+  const cacheKey = `${localDateKey()}|${focusOverride}|${strategy}|${mode}|${logsSignature(data.logs || [])}|${routineSig}`;
   if (rankRoutineMemoCache.has(cacheKey)) return rankRoutineMemoCache.get(cacheKey).slice();
   const logMap = getLogsByRoutineMap(data.logs || []);
-  const base = activeRoutines().map(r => {
+  const base = analysisPass.run(() => activeRoutines().map(r => {
     const stats = routineStats(r, logMap);
     return routineRecommendationProfile(r, stats, strategy, focusOverride);
-  }).filter(x => recommendationMode(x.routine) !== "excluded");
+  })).filter(x => recommendationMode(x.routine) !== "excluded");
   let ranked;
   if (mode === "thompson") ranked = base.sort((a,b)=>b.sampledValue-a.sampledValue);
   else if (mode === "hybrid") ranked = base.map(x => {
@@ -13143,6 +13329,11 @@ function renderRecommendationLogicPanel(candidates, mode) {
 }
 
 function renderSmartRecommendation() {
+  // Opening the Smart tab refreshes this card. Regular logging never needs it.
+  if (!isPanelActive("practice") || !document.querySelector('[data-practice-panel="smart"].active')) return;
+  return analysisPass.run(renderSmartRecommendationNow);
+}
+function renderSmartRecommendationNow() {
   const box = $("smartRecommendationBox");
   if (!box) return;
   const mode = getSmartRecommendationMode();
@@ -13154,14 +13345,17 @@ function renderSmartRecommendation() {
   const focus = $("orchestratorFocus")?.value || "all";
   const strategy = $("orchestratorStrategy")?.value || "balanced";
   const candidates = rankRoutinesByMode(focus, strategy, mode);
-  const visibleCandidates = candidates.filter(c => !currentRecommendationFeedbackStatus(c?.routine?.id, "smart_recommendation"));
+  const feedback = ensureRecommendationFeedbackStore();
+  const day = localDateKey();
+  const visibleCandidates = candidates.filter(c =>
+    !latestDecision(feedback, c.routine.id, "smart_recommendation", day, localDateKey));
   const top = visibleCandidates[0];
   const routine = top?.routine;
   const recentLogs = data.logs.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,20);
   const alloc = computeAllocation(recentLogs);
   const undertrained = alloc.sort((a,b)=>a.pct-b.pct)[0];
   if (!routine) {
-    box.innerHTML = escapeHtml(uiRecommendationCopy("noEligible"));
+    box.innerHTML = candidates.length ? "You’ve reviewed today’s suggestions. You can still build a session." : escapeHtml(uiRecommendationCopy("noEligible"));
     return;
   }
   const bayesian = top.stats?.bayesian;
@@ -13231,7 +13425,7 @@ document.addEventListener("DOMContentLoaded", bindStatsNavigation);
   if (el) el.addEventListener("change", () => { if (id !== "compareToggle") saveABCompareCustomDatesSafe(); renderABComparison(); });
 });
 
-["adaptiveGoal","adaptiveSessionTemplate","adaptiveDuration","adaptiveStrictness","periodizationPhase","periodizationHorizon","competitionDate","orchestratorStrategy","orchestratorIntensity","orchestratorFocus","smartRecommendationMode","smartBuilderEtuLayer","smartBuilderEtuConstraints","smartBuilderSameDayGuard"].forEach(id => {
+["smartProgramme","adaptiveGoal","adaptiveSessionTemplate","adaptiveDuration","adaptiveStrictness","periodizationPhase","periodizationHorizon","competitionDate","orchestratorStrategy","orchestratorIntensity","orchestratorFocus","smartRecommendationMode","smartBuilderEtuLayer","smartBuilderEtuConstraints","smartBuilderSameDayGuard"].forEach(id => {
   safeOn(id, "change", event => {
     if (id === "smartBuilderEtuLayer") setSmartBuilderEtuLayerMode(event?.target?.value || "on");
     if (id === "smartBuilderEtuConstraints") setSmartBuilderEtuConstraintMode(event?.target?.checked ? "on" : "off");
@@ -14027,18 +14221,6 @@ function estimateEffectiveTrainingLoadSafe(logs) {
     if (!sessions.has(key)) sessions.set(key, []);
     sessions.get(key).push(log);
   });
-  const textForLog = log => [
-    log?.routineName,
-    log?.routine,
-    log?.type,
-    log?.category,
-    log?.primarySkill,
-    log?.skill,
-    log?.sessionBlock,
-    log?.blockType,
-    log?.planBlock,
-    log?.sessionType
-  ].filter(Boolean).join(" ").toLowerCase();
   const rows = Array.from(sessions.values()).map(arr => {
     const minutes = arr.reduce((sum, log) => sum + Math.max(0, Number(log?.timeMinutes || log?.minutes || 0)), 0);
     const uniqueRoutines = new Set(arr.map(log => String(log?.routineId || log?.routineName || log?.routine || "routine"))).size || 1;
@@ -14188,6 +14370,9 @@ function trainingDayRoutineDomainSafe(routineId, fallback = "general") {
   return log?.primarySkill || log?.skill || log?.category || fallback;
 }
 function buildTrainingDayContextSafe(dateKey = trainingDayContextDateKeySafe()) {
+  return analysisPass.once(computeTrainingDayContext, dateKey, dateKey);
+}
+function computeTrainingDayContext(dateKey) {
   try {
     const key = trainingDayContextDateKeySafe(dateKey);
     const logs = trainingDayLogsSafe(key);
@@ -14403,6 +14588,7 @@ function generateSessionReviewSnapshotSafe(sessionId) {
   return {
     version:"5.7.71",
     sessionId:String(sessionId || ""),
+    smartOutcomes:session.smartOutcomes || [],
     timestamp:new Date().toISOString(),
     sessionName:session.name || logs[0]?.sessionName || getPlanName(logs[0]) || "Session",
     logCount:logs.length,
@@ -14461,6 +14647,7 @@ function renderSessionReviewSnapshotSafe(snapshot, options={}) {
       <div><p class="eyebrow">Session review</p><h3>${htmlText(snapshot.etuQuality || "Session complete")}</h3><p class="muted">${htmlText(snapshot.sessionName || "Session")} · ${htmlText(formatDurationHuman(snapshot.totalMinutes || 0))} · ${Number(snapshot.logCount || 0)} exercises</p></div>
       <div class="session-review-etu"><strong>${numText(snapshot.etuEffective)}</strong><span>effective ETU</span><small>raw ${numText(snapshot.etuRaw)} ETU${snapshot.etuSubtypes ? ` · ${htmlText(formatEtuSubtypeProfileSafe(snapshot.etuSubtypes))}` : ""}</small></div>
     </div>
+    ${snapshot.smartOutcomes?.length ? "<h4>Planned and actual results</h4>"+snapshot.smartOutcomes.map(r=>"<p>"+htmlText(r.name)+" · "+htmlText(r.summary)+"</p>").join("") : ""}
     <div class="overview-kpi-dashboard session-review-kpis">
       <div class="overview-kpi"><span>Hit rate</span><div class="value">${htmlText(hit)}</div><small>${Number(snapshot.positiveCount||0)} positive · ${Number(snapshot.failCount||0)} fail</small></div>
       <div class="overview-kpi"><span>Main focus</span><div class="value">${htmlText(snapshot.mainFocus || "—")}</div><small>largest session exposure</small></div>
@@ -14780,7 +14967,7 @@ function predictionRowsForBenchmarksSafe(benchmark, velocity, confidence, load) 
     const prob = benchmarkProbabilitySafe(index, l.target, scaledVelocity, confidence?.index, evidenceCount);
     const status = predictionBandStatusSafe(prob);
     const window = index >= l.target ? "already in range" : benchmarkReadinessWindowSafe(index, l.target, scaledVelocity, confidence?.label, load);
-    return `<div class="context-row prediction-row ${status.cls}"><span>${htmlText(l.label)}<br><span class="muted">Benchmark-pack ladder · current ${numText(index)}/4 · target ${numText(l.target)}/4 · ${htmlText(window)}</span></span><strong>${prob}%</strong><span>${htmlText(status.label)}</span></div>`;
+    return `<div class="context-row prediction-row ${status.cls}"><span>${htmlText(l.label)}<br><span class="muted">Benchmark-pack ladder · current ${numText(index)}/4 · target ${numText(l.target)}/4 · ${htmlText(window)}</span></span><strong>${prob}/100</strong><span>${htmlText(status.label)}</span></div>`;
   }).join("");
 }
 function predictionRowsForDomainsSafe(profile, velocity, confidence, domainLoads=[]) {
@@ -14805,7 +14992,7 @@ function predictionRowsForDomainsSafe(profile, velocity, confidence, domainLoads
     const prob = Math.round(Math.max(1, Math.min(82, baseProb * (0.52 + etuProgress * 0.48))));
     const status = predictionBandStatusSafe(prob);
     const loadWindow = `${numText(domainLoad.etu || 0)} / ${requiredEtu} domain ETU`;
-    return `<div class="context-row prediction-row ${status.cls}"><span>${htmlText(label)}<br><span class="muted">${htmlText(x?.level || "L?")} now · score ${numText(score)} · next band around ${numText(nextThreshold)} · ${loadWindow} · ${htmlText(evidence.label)}</span></span><strong>${prob}%</strong><span>${htmlText(status.label)}</span></div>`;
+    return `<div class="context-row prediction-row ${status.cls}"><span>${htmlText(label)}<br><span class="muted">${htmlText(x?.level || "L?")} now · score ${numText(score)} · next band around ${numText(nextThreshold)} · ${loadWindow} · ${htmlText(evidence.label)}</span></span><strong>${prob}/100</strong><span>${htmlText(status.label)}</span></div>`;
   }).join("");
 }
 
@@ -14832,8 +15019,8 @@ function formatPredictionCalendarWindowSafe(lowEtu, highEtu, load) {
 }
 function predictionBandStatusSafe(prob) {
   const p = Number(prob || 0);
-  if (p >= 72) return {label:"Likely", cls:"good"};
-  if (p >= 45) return {label:"Plausible", cls:"watch"};
+  if (p >= 72) return {label:"High readiness", cls:"good"};
+  if (p >= 45) return {label:"Developing", cls:"watch"};
   if (p >= 18) return {label:"Emerging", cls:"watch"};
   return {label:"Longer-term", cls:"risk"};
 }
@@ -14890,7 +15077,7 @@ function predictionRowsForBreakMilestonesSafe(rating, velocity, confidence, load
     const prob = predictionProbabilitySafe(rating?.matchScore, m.target, effectiveVelocity, confidence?.index, velocity?.volatility);
     const status = predictionBandStatusSafe(prob);
     const window = predictionReadinessWindowSafe(rating?.matchScore, m.target, effectiveVelocity, confidence?.label, load);
-    return `<div class="context-row prediction-row ${status.cls}"><span>${htmlText(m.label)}<br><span class="muted">${htmlText(m.tier)} · ${htmlText(m.note)} · ${htmlText(window)}</span></span><strong>${prob}%</strong><span>${htmlText(status.label)}</span></div>`;
+    return `<div class="context-row prediction-row ${status.cls}"><span>${htmlText(m.label)}<br><span class="muted">${htmlText(m.tier)} · ${htmlText(m.note)} · ${htmlText(window)}</span></span><strong>${prob}/100</strong><span>${htmlText(status.label)}</span></div>`;
   }).join("");
 }
 
@@ -14905,7 +15092,7 @@ function predictionVisualStatusClassSafe(prob) {
 }
 function predictionProgressBarSafe(label, pct, detail, cls) {
   const value = Math.max(0, Math.min(100, Number(pct || 0)));
-  return `<div class="prediction-visual-row ${htmlText(cls || predictionVisualStatusClassSafe(value))}"><div class="prediction-visual-row-head"><span>${htmlText(label)}</span><strong>${Math.round(value)}%</strong></div><div class="prediction-bar"><span style="width:${Math.max(1, value)}%"></span></div><small>${htmlText(detail || "")}</small></div>`;
+  return `<div class="prediction-visual-row ${htmlText(cls || predictionVisualStatusClassSafe(value))}"><div class="prediction-visual-row-head"><span>${htmlText(label)}</span><strong>${Math.round(value)}/100</strong></div><div class="prediction-bar"><span style="width:${Math.max(1, value)}%"></span></div><small>${htmlText(detail || "")}</small></div>`;
 }
 function predictionScaleMarkerSafe(label, value, max, detail) {
   const pct = Math.max(0, Math.min(100, (Number(value || 0) / Math.max(1, Number(max || 100))) * 100));
@@ -14921,7 +15108,7 @@ function renderPredictionVisualsSafe(rating, benchmark, profile, velocity, confi
       {label:"Century", target:82}
     ].map(item => {
       const prob = predictionProbabilitySafe(rating?.matchScore, item.target, effectiveVelocity, confidence?.index, velocity?.volatility);
-      return predictionProgressBarSafe(item.label, prob, item.target <= Number(rating?.matchScore || 0) ? "already in current stable band" : "stable-class probability, not a one-off break", predictionVisualStatusClassSafe(prob));
+      return predictionProgressBarSafe(item.label, prob, item.target <= Number(rating?.matchScore || 0) ? "already in current stable band" : "readiness for repeatable breaks", predictionVisualStatusClassSafe(prob));
     }).join("");
     const index = Number(benchmark?.matchIndex || 0);
     const benchmarkItems = [
@@ -14943,7 +15130,7 @@ function renderPredictionVisualsSafe(rating, benchmark, profile, velocity, confi
     const pace = sustainablePredictionPaceSafe(load);
     const pacePct = Math.max(0, Math.min(100, (pace / 6.5) * 100));
     const peakStable = `<div class="prediction-mini-chart">${predictionScaleMarkerSafe("Peak technical", rating?.technicalScore, 100, rating?.technicalBand?.label || "technical ceiling estimate")}${predictionScaleMarkerSafe("Match-stable", rating?.matchScore, 100, rating?.stableBand?.label || "repeatable level estimate")}<div class="prediction-scale-marker"><div class="prediction-visual-row-head"><span>Sustainable forecast pace</span><strong>${numText(pace)} ETU/wk</strong></div><div class="prediction-scale"><span class="prediction-scale-fill" style="width:${pacePct}%"></span><i style="left:${pacePct}%"></i></div><small>long-range forecast pace only; not a daily training cap</small></div></div>`;
-    return `<div class="analytics-note"><strong>Interpretation:</strong> positive form measures current scoring trend; benchmark readiness requires direct evidence in benchmark domains. A rising form score can coexist with low Junior readiness if benchmark-pack domains remain below threshold.</div><div class="prediction-visual-grid"><div class="prediction-visual-card"><h4>Milestone probability</h4>${breakItems}</div><div class="prediction-visual-card"><h4>Benchmark ladder</h4>${benchmarkItems}</div><div class="prediction-visual-card wide"><h4>Domain progression map</h4><div class="prediction-domain-list">${domainItems}</div></div><div class="prediction-visual-card"><h4>Stable vs peak / pace</h4>${peakStable}</div></div>`;
+    return `<div class="analytics-note"><strong>Interpretation:</strong> positive form measures current scoring trend; benchmark readiness requires direct evidence in benchmark domains. A rising form score can coexist with low Junior readiness if benchmark-pack domains remain below threshold.</div><div class="prediction-visual-grid"><div class="prediction-visual-card"><h4>Milestone readiness</h4>${breakItems}</div><div class="prediction-visual-card"><h4>Benchmark ladder</h4>${benchmarkItems}</div><div class="prediction-visual-card wide"><h4>Domain progression map</h4><div class="prediction-domain-list">${domainItems}</div></div><div class="prediction-visual-card"><h4>Stable vs peak / pace</h4>${peakStable}</div></div>`;
   } catch (err) {
     try { logAppError(err, "renderPredictionVisualsSafe"); } catch (_) {}
     return `<div class="analytics-note warn"><strong>Prediction visuals unavailable.</strong> Numeric forecasts remain available.</div>`;
@@ -15296,20 +15483,25 @@ function renderPredictionEngineSafe(logs) {
     const bottleneck = domains[0]?.label || "Insufficient evidence";
     const secondBottleneck = domains[1]?.label || "Build more benchmark and pressure evidence";
     const trajectory = velocity.label === "accelerating" ? "Positive acceleration" : velocity.label === "improving" ? "Improving but noisy" : velocity.label === "declining" ? "Regression risk" : "Stable / noisy trajectory";
-    return `<div class="prediction-engine"><div class="analytics-note"><strong>Forecasting logic:</strong> This v5.9.12 layer aligns Predictions with the rotation-first Smart Builder model. ETU is accumulated development exposure and rotation context, not a daily/weekly cap. Forecasts use domain-specific exposure, direct-vs-inferred evidence, benchmark-distance guards, confidence penalties, volatility and weakest-link constraints. Positive form and benchmark readiness are intentionally separate: a good current-form signal does not automatically mean the Junior benchmark path is ready.</div><div class="overview-kpi-dashboard prediction-cockpit"><div class="overview-kpi primary"><span>Trajectory</span><div class="value">${htmlText(trajectory)}</div><small>Raw slope ${numText(velocity.slope)} pts/log · effective ${numText(velocity.effectiveSlope)} after uncertainty.</small></div><div class="overview-kpi"><span>Exposure rhythm</span><div class="value">${numText(load.avgEtuPerSession)} ETU/session</div><small>${numText(load.typicalSessionMinutes)}m · ${numText(load.typicalRoutinesPerSession)} routines typical · ${numText(sustainablePredictionPaceSafe(load))} forecast ETU/week · ${htmlText(etuSourceMetaSafe(load.etuSource || "estimated_from_session").short)}.</small></div><div class="overview-kpi"><span>Stable break class</span><div class="value">${htmlText(rating?.stableBand?.short || "—")}</div><small>${numText(rating?.matchScore)}/100 match-stable · technical ${htmlText(rating?.technicalBand?.short || "—")}.</small></div><div class="overview-kpi"><span>Benchmark path</span><div class="value">${htmlText(benchmark?.band?.short || "—")}</div><small>${numText(benchmark?.matchIndex)}/4 match-stable benchmark.</small></div><div class="overview-kpi"><span>Main blocker</span><div class="value">${htmlText(bottleneck)}</div><small>Secondary constraint: ${htmlText(secondBottleneck)}.</small></div></div><div class="advanced-stats-modules">${renderPredictionCalibrationV2SummarySafe(load, domainLoads, benchmark)}${statsModule("Last session impact", "Most recent session review snapshot and how it affected exposure/readiness context", renderLastSessionImpactSafe(), true)}${statsModule("Prediction visual summary", "Compact view of milestone probability, benchmark readiness, domains and forecast pace", renderPredictionVisualsSafe(rating, benchmark, profile, velocity, confidence, load, domainLoads), true)}${statsModule("Break milestone forecasts", "Stable class trajectory, expressed in ETU rather than raw sessions", `<div class="prediction-list">${predictionRowsForBreakMilestonesSafe(rating, velocity, confidence, load)}</div>`, false)}${statsModule("Benchmark progression outlook", "Conservative Junior / Club / Senior / Pro readiness based on benchmark-pack distance", `<div class="prediction-list">${predictionRowsForBenchmarksSafe(benchmark, velocity, confidence, load)}</div>`, true)}${statsModule("Benchmark roadmap", "Junior / Club / Senior / Pro benchmark gap, required domains, ETU gap and prep block", renderBenchmarkRoadmapSafe(benchmark, domainLoads, load), true)}${statsModule("Skill-domain progression", "Probability of moving each domain toward its next L-band", `<div class="prediction-list">${predictionRowsForDomainsSafe(profile, velocity, confidence, domainLoads)}</div>`, false)}${statsModule("ETU by skill domain", "Effective exposure accumulated by domain and approximate exposure needed for the next L-band", `<div class="prediction-etu-component-list">${predictionRowsForDomainEtuLedgerSafe(profile, domainLoads)}</div>`, false)}${statsModule("Readiness / session-style context", "Advisory next-session style from exposure, fatigue, quality and recent training gap", renderPredictionRecoveryReadinessSafe(load), true)}${statsModule("Training Rotation & Exposure", "Historical ETU per session, rolling exposure, cumulative progression exposure and quality mix", renderPredictionEtuVisualsSafe(load), true)}${statsModule("Evidence / rotation half-life metrics", "How old skill evidence and recent exposure are time-weighted", renderPredictionDecayHalfLifeMetricsSafe(load), true)}${statsModule("ETU helper", "How Effective Training Units weight sessions and where ETU values originate", renderEtuHelperBoxSafe(), false)}${statsModule("Stable vs peak interpretation", "Separates one-off breakthrough potential from repeatable competitive level", `<div class="adaptive-rationale"><strong>Peak:</strong> ${htmlText(rating?.technicalBand?.label || "Insufficient evidence")} · ${numText(rating?.technicalScore)}/100.</div><div class="adaptive-rationale"><strong>Stable:</strong> ${htmlText(rating?.stableBand?.label || "Insufficient evidence")} · ${numText(rating?.matchScore)}/100.</div><div class="adaptive-rationale"><strong>Constraint:</strong> ${htmlText(rating?.reason || "Add more logs to estimate constraints.")}</div>`, false)}</div></div>`;
+    return `<div class="prediction-engine"><div class="analytics-note"><strong>Forecasting logic:</strong> These estimates use training rotation and recent results. ETU is accumulated development exposure and rotation context, not a daily/weekly cap. Forecasts use domain-specific exposure, direct-vs-inferred evidence, benchmark-distance guards, confidence penalties, volatility and weakest-link constraints. Positive form and benchmark readiness are intentionally separate: a good current-form signal does not automatically mean the Junior benchmark path is ready.</div><div class="overview-kpi-dashboard prediction-cockpit"><div class="overview-kpi primary"><span>Trajectory</span><div class="value">${htmlText(trajectory)}</div><small>Raw slope ${numText(velocity.slope)} pts/log · effective ${numText(velocity.effectiveSlope)} after uncertainty.</small></div><div class="overview-kpi"><span>Exposure rhythm</span><div class="value">${numText(load.avgEtuPerSession)} ETU/session</div><small>${numText(load.typicalSessionMinutes)}m · ${numText(load.typicalRoutinesPerSession)} routines typical · ${numText(sustainablePredictionPaceSafe(load))} forecast ETU/week · ${htmlText(etuSourceMetaSafe(load.etuSource || "estimated_from_session").short)}.</small></div><div class="overview-kpi"><span>Stable break class</span><div class="value">${htmlText(rating?.stableBand?.short || "—")}</div><small>${numText(rating?.matchScore)}/100 match-stable · technical ${htmlText(rating?.technicalBand?.short || "—")}.</small></div><div class="overview-kpi"><span>Benchmark path</span><div class="value">${htmlText(benchmark?.band?.short || "—")}</div><small>${numText(benchmark?.matchIndex)}/4 match-stable benchmark.</small></div><div class="overview-kpi"><span>Main blocker</span><div class="value">${htmlText(bottleneck)}</div><small>Secondary constraint: ${htmlText(secondBottleneck)}.</small></div></div><div class="advanced-stats-modules">${renderPredictionCalibrationV2SummarySafe(load, domainLoads, benchmark)}${statsModule("Last session impact", "Most recent session review snapshot and how it affected exposure/readiness context", renderLastSessionImpactSafe(), true)}${statsModule("Prediction visual summary", "Compact view of milestone readiness, benchmark readiness, domains and forecast pace", renderPredictionVisualsSafe(rating, benchmark, profile, velocity, confidence, load, domainLoads), true)}${statsModule("Break milestone forecasts", "Stable class trajectory, expressed in ETU rather than raw sessions", `<div class="prediction-list">${predictionRowsForBreakMilestonesSafe(rating, velocity, confidence, load)}</div>`, false)}${statsModule("Benchmark progression outlook", "Conservative Junior / Club / Senior / Pro readiness based on benchmark-pack distance", `<div class="prediction-list">${predictionRowsForBenchmarksSafe(benchmark, velocity, confidence, load)}</div>`, true)}${statsModule("Benchmark roadmap", "Junior / Club / Senior / Pro benchmark gap, required domains, ETU gap and prep block", renderBenchmarkRoadmapSafe(benchmark, domainLoads, load), true)}${statsModule("Skill-domain progression", "Readiness for the next level in each domain", `<div class="prediction-list">${predictionRowsForDomainsSafe(profile, velocity, confidence, domainLoads)}</div>`, false)}${statsModule("ETU by skill domain", "Effective exposure accumulated by domain and approximate exposure needed for the next L-band", `<div class="prediction-etu-component-list">${predictionRowsForDomainEtuLedgerSafe(profile, domainLoads)}</div>`, false)}${statsModule("Readiness / session-style context", "Advisory next-session style from exposure, fatigue, quality and recent training gap", renderPredictionRecoveryReadinessSafe(load), true)}${statsModule("Training Rotation & Exposure", "Historical ETU per session, rolling exposure, cumulative progression exposure and quality mix", renderPredictionEtuVisualsSafe(load), true)}${statsModule("Evidence / rotation half-life metrics", "How old skill evidence and recent exposure are time-weighted", renderPredictionDecayHalfLifeMetricsSafe(load), true)}${statsModule("ETU helper", "How Effective Training Units weight sessions and where ETU values originate", renderEtuHelperBoxSafe(), false)}${statsModule("Stable vs peak interpretation", "Separates one-off breakthrough potential from repeatable competitive level", `<div class="adaptive-rationale"><strong>Peak:</strong> ${htmlText(rating?.technicalBand?.label || "Insufficient evidence")} · ${numText(rating?.technicalScore)}/100.</div><div class="adaptive-rationale"><strong>Stable:</strong> ${htmlText(rating?.stableBand?.label || "Insufficient evidence")} · ${numText(rating?.matchScore)}/100.</div><div class="adaptive-rationale"><strong>Constraint:</strong> ${htmlText(rating?.reason || "Add more logs to estimate constraints.")}</div>`, false)}</div></div>`;
   } catch (err) {
     try { logAppError(err, "renderPredictionEngineSafe"); } catch (_) {}
     return `<div class="analytics-note warn"><strong>Prediction layer unavailable.</strong> This panel failed safely and did not block storage or hydration.</div>`;
   }
 }
-function renderStatsPredictions(logs, { range }) {
-  try {
-    if (!Array.isArray(logs) || !logs.length) return renderStatsEmptySection("Predictions", range);
-    return `<h3>Predictions — ${escapeHtml(range.label)}</h3><div class="analytics-note"><strong>Purpose:</strong> Estimate likely level progression, readiness windows, and bottlenecks using current skill evidence and recent trajectory. Treat windows as decision support, not guarantees.</div>${renderPredictionEngineSafe(logs)}`;
-  } catch (err) {
-    try { logAppError(err, "renderStatsPredictions"); } catch (_) {}
-    return `<h3>Predictions — ${escapeHtml(range?.label || "Overall")}</h3><div class="analytics-note warn"><strong>Prediction layer unavailable.</strong> Core app storage and Stats remain safe. Export Debug Info if this repeats.</div>`;
-  }
+function renderStatsPredictions(logs, { range, rid }) {
+  const cutoff = Math.min(Date.now(), range.end.getTime() - 1);
+  logs = logs.filter(l => Date.parse(l.createdAt) <= cutoff);
+  const history = rid ? getLogsByRoutineMap()[String(rid)] || [] : data.logs || [];
+  const drillPanel = safeCall("drill forecast replay", () =>
+    renderDrillForecasts(history, id => routineById(id)?.name, cutoff),
+    '<p class="analytics-note">Drill forecasts unavailable.</p>');
+  const heading = '<h3>Progression estimates · ' + escapeHtml(range.label) + '</h3>';
+  if (!logs?.length) return drillPanel + renderStatsEmptySection("Progression estimates", range);
+  const dates = logs.map(row=>Date.parse(row.createdAt)).filter(t=>Number.isFinite(t) && t <= cutoff);
+  if (!dates.length || cutoff - Math.max(...dates) >= RETURN_GAP_DAYS * 86400000)
+    return drillPanel + heading + '<p class="analytics-note">Progression estimates paused. Log a fresh session to reassess current form.</p>';
+  return drillPanel + heading + '<p class="analytics-note">Level and break milestones are planning estimates. Readiness is scored out of 100. The checks above apply only to next-session drill accuracy.</p>' + renderPredictionEngineSafe(logs);
 }
 
 function renderStatsCoaching(logs, { range }) {
@@ -15490,13 +15682,14 @@ function renderSelectedExerciseDashboard(logs, rid, rollingWindow) {
   let bayesHtml = "";
   if (r.scoring === "success_rate") {
     const agg = aggregateSuccessRateLogs(ordered.filter(l => l.scoring === "success_rate" || !l.scoring));
-    evidence = `${numText(agg.attempts, "0")} effective attempts · ${numText(agg.sessions, "0")} logs`;
-    const posterior = betaPosterior(agg.successes, agg.attempts, 2, 2, {rawAttempts:agg.rawAttempts, rawSuccesses:agg.rawSuccesses});
+    evidence = `${numText(agg.attempts, "0")} effective attempts · ${numText(agg.sessions, "0")} sessions`;
+    const posterior = betaPosterior(agg.successes, agg.attempts, 2, 2, {rawAttempts:agg.rawAttempts, rawSuccesses:agg.rawSuccesses, recentSessions:agg.recentSessions, daysSinceLast:agg.daysSinceLast});
     const reliability = bayesianReliabilityLabel(posterior);
     const policy = bayesianActionPolicy(bayesianRecommendationSignal({posterior, targetPct:target}), posterior, target);
     confidenceLabel = reliability.label;
-    trueSkill = formatPercent(posterior.mean);
-    interval = `${formatPercent(posterior.lower)}–${formatPercent(posterior.upper)}`;
+    const stale = !agg.attempts || agg.daysSinceLast >= RETURN_GAP_DAYS;
+    trueSkill = stale ? "—" : formatPercent(posterior.mean);
+    interval = stale ? "Recheck form" : `${formatPercent(posterior.lower)}–${formatPercent(posterior.upper)}`;
     bayesHtml = `<div class="exercise-focus-action"><strong>${htmlText(policy.title)}</strong><p>${htmlText(policy.instruction)}</p></div>`;
   }
   const bayes = r.scoring === "success_rate" ? bayesianStatsForRoutine(rid) : null;
@@ -16609,6 +16802,9 @@ function renderDateView(logs) {
   <div class="history-table-scroll" role="region" aria-label="Log history table" tabindex="0"><table class="history-table"><thead><tr><th>Time</th><th>Session</th><th>Exercise</th><th>Type</th><th>Score</th><th>Performance</th><th>Target version</th><th>Duration</th><th>Actions</th></tr></thead><tbody>${displayLogs.map(l => renderDateLogRow(l)).join("")}</tbody></table></div>`;
 }
 function renderPracticeTodayCommand() {
+  return analysisPass.run(renderPracticeTodayCommandNow);
+}
+function renderPracticeTodayCommandNow() {
   const box = $("practiceTodayCommand");
   if (!box) return;
   const today = localDateKey();
@@ -17592,6 +17788,7 @@ function aiClampSuggestedTarget(value, current, routine, health) {
 }
 
 function aiSuggestedTargetForRoutine(routine, logs, health) {
+  if (routine?.scoring === "success_rate" && !hasTargetEvidence(routine)) return null;
   const current = Number(routine?.target ?? 0);
   const attempts = Number(routine?.attempts || routine?.attemptsPerSession || routine?.totalUnits || 0);
   const scoring = String(routine?.scoring || "");
@@ -19406,7 +19603,7 @@ document.addEventListener("click", event => {
 }, true);
 
 safeOn("loadAdaptiveSessionBtn", "click", loadAdaptiveSessionIntoPlanBuilder);
-safeOn("saveStartAdaptiveSessionBtn", "click", saveAndStartSmartSessionSafe);
+
 safeOn("saveTableBtn", "click", saveTableDefinition);
 safeOn("clearTableFormBtn", "click", clearTableForm);
 safeOn("chooseExportFolderBtn", "click", chooseExportFolder);
@@ -19427,23 +19624,6 @@ function clearVolatileDatasetKeysForImport() {
   keys.forEach(key => { try { localStorage.removeItem(key); } catch(e) {} });
 }
 
-function validateBackupShape(candidate) {
-  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return {ok:false, message:"Backup is not a JSON object."};
-  const requiredArrays = ["routines", "plans", "logs", "sessions"];
-  const missing = requiredArrays.filter(k => !Array.isArray(candidate[k]));
-  if (missing.length) return {ok:false, message:`Backup is missing required array(s): ${missing.join(", ")}.`};
-  const badRoutine = candidate.routines.find(r => !r || typeof r !== "object" || !r.id || !r.name);
-  if (badRoutine) return {ok:false, message:"At least one routine is missing an id or name."};
-  const badLog = candidate.logs.find(l => !l || typeof l !== "object" || !l.id);
-  if (badLog) return {ok:false, message:"At least one log is missing an id."};
-  const missingLogDates = candidate.logs.filter(l => l && !l.createdAt).length;
-  const routineIds = new Set(candidate.routines.map(r => String(r.id)));
-  const orphanLogs = candidate.logs.filter(l => l?.routineId && !routineIds.has(String(l.routineId))).length;
-  const warnings = [];
-  if (orphanLogs) warnings.push(`${orphanLogs} log(s) reference routines that are not present in the backup. They will be kept and shown as deleted exercises.`);
-  if (missingLogDates) warnings.push(`${missingLogDates} log(s) are missing timestamps and will be repaired during migration where possible.`);
-  return {ok:true, warnings};
-}
 safeOn("importJsonInput", "change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -19474,26 +19654,46 @@ safeOn("importJsonInput", "change", async (e) => {
     const imported = migrateData(baseImport);
     const postcheck = validateBackupShape(imported);
     if (!postcheck.ok) return alert(`Invalid backup after migration. ${postcheck.message}`);
-    if (activeSession) {
-      stopTimer();
-      activeSession = null;
-      clearPersistedActiveSession();
-      $("activeSession")?.classList.add("hidden");
-      $("freeNextCard")?.classList.add("hidden");
-    }
-    if (pressureSession) {
-      pressureSession = null;
-      persistPressureSession?.();
-      $("pressureSessionPanel")?.classList.add("hidden");
-    }
+    if (!indexedDBReady || storageReadOnlyMode || indexedDBUnavailable || indexedDBHydrating || externalStorageSyncInProgress)
+      return alert("Storage is unavailable or still loading. Retry after history loads.");
+    if (activeSession || pressureSession?.active || getPersistedActiveSession())
+      return alert("Finish or discard your unfinished session before replacing practice history.");
+    const importWarnings = [...new Set([...precheck.warnings, ...postcheck.warnings])];
+    const counts = ["routines","plans","logs","sessions"].map(k => k + " " + data[k].length + " → " + imported[k].length);
+    if (!confirm(["Replace your practice data? Close other tabs and keep a backup first.", ...counts, ...importWarnings].join("\n"))) return;
+    const busy = document.createElement("dialog");
+    busy.textContent = "Restoring practice history…";
+    busy.addEventListener("cancel", event => event.preventDefault());
+    document.body.append(busy);
+    busy.showModal();
+    const hadScheduledSync = indexedDBSyncTimer !== null;
+    try {
+      clearTimeout(indexedDBSyncTimer);
+      indexedDBSyncTimer = null;
+      imported.updatedAt = new Date().toISOString();
+      const core = JSON.stringify(serializeCoreData(imported));
+      await idbReplaceStores(imported.logs, imported.sessions);
+      try {
+        localStorage.setItem(STORAGE_KEY, core);
+      } catch (error) {
+        try { await idbReplaceStores(data.logs, data.sessions); }
+        catch (rollbackError) { lockHistory(); logAppError(rollbackError, "restore rollback"); }
+        throw error;
+      }
+    } catch (error) {
+      logAppError(error, "backup storage");
+      if (!historyLocked && hadScheduledSync) scheduleIndexedDBSync("restore previous history");
+      return alert(historyLocked ? "Restore incomplete. Keep both backups and retry recovery." : "Could not store the backup. Previous data retained.");
+    } finally { busy.remove(); }
+    pendingFailedIndexedDBLogs = [];
+    pendingFailedIndexedDBSessions = [];
     clearVolatileDatasetKeysForImport();
     data = imported;
-    storageReadOnlyMode = false;
-    indexedDBUnavailable = false;
-    const idbOk = await persistIndexedDBCollections("backup import indexedDB replace");
-    if (!idbOk && storageReadOnlyMode) return alert("Import loaded in memory, but device storage is full. Export a backup or free space before continuing.");
-    saveData({idbSync:"skip"});
-    const importWarnings = [...(precheck.warnings || []), ...(postcheck.warnings || [])].filter(Boolean);
+    adaptivePlanDraft = [];
+    lastAdaptiveSmartSessionPlan = null;
+    invalidateLogsByRoutineCache();
+    
+    safeRenderAll("backup import");
     alert(importWarnings.length ? `Backup imported with warning(s):\n${importWarnings.slice(0,5).join("\n")}` : "Backup imported.");
   } catch (err) {
     logAppError(err, "importJsonInput validation/import");
@@ -19900,7 +20100,7 @@ function renderStorageDashboard() {
 }
 
 async function exportFullBackup(reason="manual") {
-  markBackupExported();
+  if ((!indexedDBReady && !indexedDBUnavailable) || indexedDBHydrating || historyLocked) return alert("Wait for practice history to load before exporting.");
   const payload = {
     ...data,
     backupVersion: APP_VERSION,
@@ -19917,6 +20117,7 @@ async function exportFullBackup(reason="manual") {
     }
   };
   await exportFile(`snooker-practice-backup-${APP_VERSION}-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload), "application/json");
+  markBackupExported();
   renderBackupReminder();
   renderStorageDashboard();
 }
@@ -20618,23 +20819,18 @@ safeOn("installBtn", "click", async () => {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register(`service-worker.js?v=${encodeURIComponent(APP_VERSION)}`);
-      if (reg && reg.update) reg.update();
-      const swVersionKey = "snookerPracticePWA.swVersion";
-      const lastVersion = localStorage.getItem(swVersionKey);
-      if (lastVersion && lastVersion !== APP_VERSION) {
-        localStorage.setItem(swVersionKey, APP_VERSION);
-        await reg.unregister();
-        window.location.reload();
-        return;
-      }
-      localStorage.setItem(swVersionKey, APP_VERSION);
+      await navigator.serviceWorker.register(`service-worker.js?v=${encodeURIComponent(APP_VERSION)}`, {updateViaCache:"none"});
     } catch(e) {
       console.warn("Service worker registration failed", e);
     }
   });
 }
-bootstrapIndexedDBStorage();
+function openShortcut() {
+  const tab = location.hash.slice(1);
+  if (["practice", "templates", "stats"].includes(tab)) activateTab(tab);
+}
+window.addEventListener("hashchange", openShortcut);
+bootstrapIndexedDBStorage().then(openShortcut);
 
 let generatedPlanDraft = [];
 let lastGeneratedPlannedRoutineIds = [];
@@ -20786,10 +20982,19 @@ function weightedPick(items,usedIds){
   for(let i=0;i<pool.length;i++){rnd-=weights[i]; if(rnd<=0){usedIds.add(pool[i].routine.id); return pool[i];}}
   usedIds.add(pool[pool.length-1].routine.id); return pool[pool.length-1];
 }
+function hasTargetEvidence(routine) {
+  if (routine.scoring !== "success_rate") return true;
+  return analysisPass.once(computeTargetEvidence, routine.id, routine);
+}
+function computeTargetEvidence(routine) {
+  const logs = (getLogsByRoutineMap()[String(routine.id)] || []).filter(l => !l.pressureEnabled && l.sessionType !== "pressure");
+  const evidence = aggregateSuccessRateLogs(logs);
+  return evidence.recentSessions >= 2 && evidence.recentAttempts >= 10;
+}
 function targetUpgradeSuggestionForRoutine(routineId){
   const r=routineById(routineId); if(!r) return null;
   const logs=(data.logs||[]).filter(l=>l.routineId===routineId).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
-  if(logs.length<5) return null;
+  if(logs.length<5 || !hasTargetEvidence(r)) return null;
   const hit=targetHitRate(logs.slice(-8)), psi=performanceStabilityIndex(logs.slice(-10),10), drift=performanceDrift(logs,Math.min(8,Math.max(5,Math.floor(logs.length/2))));
   if(hit!==null&&hit>=80&&psi&&psi.psi>=70&&(!drift||drift.deltaPct>=-2)){
     const ct=Number(r.target||0), cs=Number(r.stretchTarget||0);
@@ -20886,6 +21091,7 @@ function resumePersistedSession() {
   if (savedTimerState) activeSession.timerState = savedTimerState;
 
   showPracticePanelForResume();
+  if (activeSession.smartSessionMeta?.sequence) return startFocusV2ForActiveSessionSafe();
   $("sessionSummary")?.classList.add("hidden");
   $("freeNextCard")?.classList.add("hidden");
   $("activeSession")?.classList.remove("hidden");
@@ -20955,9 +21161,11 @@ function routineStats(routineOrId, groupedLogs = null) {
   const routine = typeof routineOrId === "object" && routineOrId ? routineOrId : routineById(routineOrId);
   const routineId = routine?.id || routineOrId;
   const logMap = groupedLogs || getLogsByRoutineMap(data.logs || []);
-  const logs = (logMap[String(routineId)] || []).slice();
-  const cacheKey = `${routineId}|${recommendationMode(routine)}|${recommendationRecencyCap(routine)}|${recommendationUndertrainingMultiplier(routine)}|${logsSignature(logs)}`;
-  if (routineStatsMemoCache.has(cacheKey)) return routineStatsMemoCache.get(cacheKey);
+  const source = logMap[String(routineId)] || [];
+  const cacheKey = `${localDateKey()}|${routineId}|${recommendationMode(routine)}|${recommendationRecencyCap(routine)}|${recommendationUndertrainingMultiplier(routine)}|${logsSignature(source)}`;
+  const cached = routineStatsMemoCache.get(cacheKey);
+  if (cached && cached.source === source) return cached.result;
+  const logs = source.slice();
   const vals = logs.map(l => Number(l.normalizedScore || 0));
   const hit = targetHitRate(logs);
   const recent = vals.length ? avg(vals.slice(-3)) : null;
@@ -20979,30 +21187,8 @@ function routineStats(routineOrId, groupedLogs = null) {
     score: Number.isFinite(rawScore) ? rawScore : 0
   };
   if (routineStatsMemoCache.size > 200) routineStatsMemoCache.clear();
-  routineStatsMemoCache.set(cacheKey, result);
+  routineStatsMemoCache.set(cacheKey, {source, result});
   return result;
-}
-
-function warmRoutineStatsCache(reason="warmRoutineStatsCache") {
-  try {
-    const logs = data.logs || [];
-    const routines = activeRoutines();
-    const signature = `${logsSignature(logs)}|${(data.routines || []).length}|${data?.updatedAt || ""}`;
-    if (performanceCacheWarmInProgress || routineStatsWarmSignature === signature) return false;
-    performanceCacheWarmInProgress = true;
-    const grouped = getLogsByRoutineMap(logs);
-    routines.forEach(r => {
-      try { routineStats(r, grouped); }
-      catch(e) { logAppError?.(e, `${reason} routineStats ${r?.id || "unknown"}`); }
-    });
-    routineStatsWarmSignature = signature;
-    return true;
-  } catch(e) {
-    logAppError?.(e, reason);
-    return false;
-  } finally {
-    performanceCacheWarmInProgress = false;
-  }
 }
 
 function daysSince(dateIso) {
@@ -23958,6 +24144,7 @@ function handleDelegatedUIAction(event) {
     case "focus-v2-open-reflection": return focusV2OpenPostSessionReflectionSafe();
     case "focus-v2-save-reflection": return focusV2SavePostSessionReflectionSafe();
     case "focus-v2-repeat-attempt": return repeatFocusV2AttemptSafe();
+    case "adjust-smart-order": return adjustSmartOrder();
     case "focus-v2-next-or-repeat": return focusV2GoToNextExerciseSafe();
     case "focus-v2-repeat-last": { focusV2Draft.score = focusV2Draft.lastSavedScore === null || focusV2Draft.lastSavedScore === undefined ? focusV2Draft.score : String(focusV2Draft.lastSavedScore); focusV2Draft.incrementalValue = Number(focusV2Draft.score || 0); focusV2Draft.currentBreak = Number(focusV2Draft.score || 0); focusV2Draft.lastFlowAction = "Repeated previous value"; setFocusV2MicroFeedbackSafe("ready", "Previous value loaded"); renderFocusV2ModalSafe(); return; }
     case "toggle-focus": return window.SnookerInterface?.toggleFocus?.();
@@ -24164,7 +24351,7 @@ function renderBayesianValidationForRoutine(routineId, logsArg=null) {
   const logs = Array.isArray(logsArg) ? logsArg.filter(l => String(l.routineId) === String(routineId)) : successRateLogsForRoutine(routineId);
   const agg = aggregateSuccessRateLogs(logs);
   const prior = hierarchicalPriorForRoutine(r);
-  const posterior = betaPosterior(agg.successes, agg.attempts, prior.alpha, prior.beta, {...prior, rawAttempts:agg.rawAttempts, rawSuccesses:agg.rawSuccesses});
+  const posterior = betaPosterior(agg.successes, agg.attempts, prior.alpha, prior.beta, {...prior, rawAttempts:agg.rawAttempts, rawSuccesses:agg.rawSuccesses, recentSessions:agg.recentSessions, daysSinceLast:agg.daysSinceLast});
   const reliability = bayesianReliabilityLabel(posterior);
   const target = Number(r.target || 0);
   const signal = bayesianRecommendationSignal({posterior, targetPct:target});
@@ -24172,9 +24359,9 @@ function renderBayesianValidationForRoutine(routineId, logsArg=null) {
   return `<div class="bayes-card bayes-${safeClassToken(reliability.level, ["low","medium","high"], "low")} bayes-action-${safeClassToken(policy.action, ["repeat","progress","hold","rebuild"], "hold")}">
     <div class="bayes-card-title"><strong>True Skill estimate — ${htmlText(r.name)}</strong><span class="bayes-action-badge">${htmlText(policy.badge)}</span></div>
     <div class="bayes-grid">
-      <div><span>Estimated skill</span><strong>${formatPercent(posterior.mean)}</strong></div>
-      <div><span>Estimated range</span><strong>${formatPercent(posterior.lower)}–${formatPercent(posterior.upper)}</strong></div>
-      <div><span>${kpiTitle("Evidence", "kpiEvidence")}</span><strong>${numText(agg.attempts, "0")} effective attempts / ${numText(agg.sessions, "0")} logs</strong></div>
+      <div><span>Current estimate</span><strong>${!agg.attempts || agg.daysSinceLast >= RETURN_GAP_DAYS ? "Recheck" : formatPercent(posterior.mean)}</strong></div>
+      <div><span>Approximate range</span><strong>${!agg.attempts || agg.daysSinceLast >= RETURN_GAP_DAYS ? "—" : formatPercent(posterior.lower)+"–"+formatPercent(posterior.upper)}</strong></div>
+      <div><span>${kpiTitle("Evidence", "kpiEvidence")}</span><strong>${numText(agg.attempts, "0")} effective attempts / ${numText(agg.sessions, "0")} sessions</strong></div>
       <div><span>Reliability</span><strong>${htmlText(reliability.label)}</strong></div>
       <div><span>Prior source</span><strong>${htmlText(prior.label)}</strong></div>
     </div>
@@ -25064,7 +25251,7 @@ window.addEventListener("storage", e => {
       externalStorageSyncInProgress = true;
       data = loadData();
       hydrateIndexedDBData(false, {readOnlySync:true})
-        .then(() => { ensureTablesDatabase?.(); warmRoutineStatsCache("storage sync warm routine stats"); renderAll(); })
+        .then(() => { ensureTablesDatabase?.();  renderAll(); })
         .catch(err => logAppError(err, "storage sync hydrate"))
         .finally(() => { externalStorageSyncInProgress = false; });
     } catch(err) {
@@ -25081,7 +25268,7 @@ function runDeferredExternalStorageSyncIfSafe() {
     externalStorageSyncInProgress = true;
     data = loadData();
     hydrateIndexedDBData(false, {readOnlySync:true})
-      .then(() => { ensureTablesDatabase?.(); warmRoutineStatsCache("storage sync warm routine stats"); renderAll(); })
+      .then(() => { ensureTablesDatabase?.();  renderAll(); })
       .catch(err => logAppError(err, "deferred storage sync hydrate"))
       .finally(() => { externalStorageSyncInProgress = false; });
   } catch(err) {

@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import {chooseMode,cycleStep,evidenceFor,compose,alternatives,fits,liveAdvice,renderRoute} from "../modules/smart-plan.js";
+
+const now=Date.parse("2026-10-12T12:00:00Z");
+const visit=(age,i=age)=>({routineId:"a",sessionId:"s"+i,createdAt:new Date(now-age*86400000).toISOString(),scoring:"success_rate",score:7,attempts:10});
+assert.equal(chooseMode("auto",[],null,now),"standard");
+assert.equal(chooseMode("auto",[visit(210)],null,now),"return");
+assert.equal(chooseMode("auto",[visit(210),visit(1)],null,now),"return");
+assert.equal(chooseMode("auto",[visit(210),visit(1),visit(0)],null,now),"standard");
+assert.equal(chooseMode("match",[],1,now),"taper");
+assert.equal(chooseMode("match",[],null,now),"match");
+assert.ok(evidenceFor([1,2,3,4,5,6].map(age=>visit(age)),now).flat);
+assert.equal(evidenceFor([1,2,3,4,5,6].map(age=>visit(age,1)),now).flat,false);
+const drill=(id,load,extra={})=>({id,key:id,name:id,minutes:10,load,skill:"pots",...extra});
+const rows=[drill("a",2,{expected:0.7}),drill("b",5,{test:true}),drill("c",1,{history:10,flat:true})];
+assert.equal(compose(rows,[],"plateau",20)[0].id,"c");
+assert.equal(compose(rows,[],"return",20)[0].id,"c");
+assert.equal(compose(rows,[],"match",30).at(-1).id,"b");
+assert.deepEqual(compose(rows,["a","b","a"],"standard",15).map(r=>r.id),["a"]);
+assert.deepEqual(compose(rows,[],"return",5),[]);
+assert.equal(fits(rows,29),false);
+assert.equal(fits([rows[0],rows[0]],30),false);
+const pool=[...rows,drill("d",2),drill("e",1,{minutes:18}),drill("f",1,{key:"b"})];
+assert.deepEqual(alternatives(rows,0,pool,30).map(r=>r.id),["d"]);
+assert.deepEqual(alternatives(rows,0,pool,30,()=>false),[]);
+assert.equal(liveAdvice(rows,0,[{...visit(1),score:3}],5).change,2);
+assert.equal(liveAdvice(rows,0,[visit(1)],4).change,null);
+assert.equal(liveAdvice(rows,0,[visit(1)],1).change,2);
+assert.equal(liveAdvice([rows[0],rows[2],rows[1]],0,[{...visit(1),score:10}],5).change,2);
+assert.equal(liveAdvice(rows,2,[],1).change,null);
+assert.ok(!renderRoute({rows:[drill("<script>",1)],pool,limit:30,mode:"return"}).includes("<script>"));
+const sessions=[];
+for(let i=0;i<4;i++){
+  const cycle=cycleStep(sessions);
+  assert.equal(cycle.index,i);
+  if(i===3) assert.deepEqual(cycle.baseline,["a","b","c"]);
+  const s={smartSessionMeta:{cycle,sequence:rows},endedAt:visit(5-i).createdAt,smartOutcomes:rows.map(r=>({id:r.id,summary:"Skipped"}))};
+  sessions.push(s);
+  assert.equal(cycleStep(sessions).index,i);
+  s.smartOutcomes.forEach(x=>x.summary="Recorded");
+}
+assert.equal(cycleStep(sessions).index,0);
+console.log("OK return, cycle, plateau, competition, caps, swaps, live adaptation");

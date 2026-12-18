@@ -100,3 +100,25 @@ export function scoreMixedStrategyRoutine({routine, stats, strategy, days, under
 
 
 
+
+// Decisions apply to today's suggestions. A skipped drill on one surface
+// should not suppress a recommendation made elsewhere.
+export function latestDecision(rows, routineId, source, day, dayKey) {
+  return rows.findLast(row => row?.routineId != null && String(row.routineId) === String(routineId)
+    && (!source || row.source === source) && !row.toggledOffAt && row.createdAt
+    && dayKey(row.createdAt) === day);
+}
+
+export function completeRecommendation(rows, log, history, dayKey) {
+  const decision = latestDecision(rows, log.routineId, null, dayKey(log.createdAt), dayKey);
+  if (decision?.action !== "accepted" || Date.parse(decision.createdAt) > Date.parse(log.createdAt)) return;
+  const previous = history.findLast(item => item.routineId === log.routineId &&
+    item.scoring === log.scoring && (item.sessionType === "pressure") === (log.sessionType === "pressure")
+    && Number.isFinite(item.normalizedScore) && Date.parse(item.createdAt) <= Date.parse(decision.createdAt));
+  const score = Number.isFinite(log.normalizedScore) ? log.normalizedScore : null;
+  Object.assign(decision, {
+    action:"completed", completedAt:log.createdAt, logId:log.id,
+    scoreAfterRecommendation:score,
+    improvementAfterRecommendation:previous && score !== null ? score - previous.normalizedScore : null
+  });
+}

@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Snooker Practice Log 5.9.15</title>
+  <title>Snooker Practice Log 5.12.0</title>
   <meta name="theme-color" content="#102b22" id="themeColorMeta" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 
-  <script src="early-theme.js?v=5.9.15"></script>
-  <link rel="manifest" href="manifest.json?v=5.9.15" />
-  <link rel="stylesheet" href="styles.css?v=5.9.15" />
-  <link rel="icon" href="icon.svg?v=5.9.15" type="image/svg+xml" />
+  <script src="early-theme.js?v=5.12.0"></script>
+  <link rel="manifest" href="manifest.json?v=5.12.0" />
+  <link rel="stylesheet" href="styles.css?v=5.12.0" />
+  <link rel="icon" href="icon.svg?v=5.12.0" type="image/svg+xml" />
 </head>
 <body>
   <header class="app-header">
     <div>
       <h1>Snooker Practice Log</h1>
-      <p>5.9.15 · Build 2026-05-30 18:35 CEST — Smart Builder Render Helper Hotfix</p>
+      <p>5.12.0 · Build 2026-12-18 15:34 UTC — Smart Builder 2.0</p>
     </div>
     <button id="installBtn" class="secondary hidden">Install App</button>
   </header>
@@ -108,6 +108,18 @@
 
           <div class="grid three">
             <div>
+              <label for="smartProgramme">Training focus</label>
+              <select id="smartProgramme">
+                <option value="auto">Auto · check for a long break</option>
+                <option value="standard">Standard session</option>
+                <option value="return">Return assessment</option>
+                <option value="plateau">Plateau practice</option>
+                <option value="cycle">Four-session training cycle</option>
+                <option value="match">Competition rehearsal</option>
+              </select>
+              <p class="helper-text">Auto suggests a return assessment after 60 days away when goal and template are automatic. Competition switches to a lighter session in the last day.</p>
+            </div>
+            <div>
               <label>Session goal <button type="button" class="stat-help" data-action="field-help" data-help-key="adaptiveSessionGoal">?</button></label>
               <select id="adaptiveGoal">
                 <option value="auto">Auto</option>
@@ -137,6 +149,7 @@
             <div>
               <label>Session length</label>
               <select id="adaptiveDuration">
+                <option value="30">30 min</option>
                 <option value="45">45 min</option>
                 <option value="60" selected>60 min</option>
                 <option value="75">75 min</option>
@@ -225,7 +238,7 @@
                 <input id="smartBuilderEtuConstraints" type="checkbox" />
                 Legacy ETU caps disabled
               </label>
-              <p class="muted small" style="margin-top:4px;">v5.9.15: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
+              <p class="muted small" style="margin-top:4px;">v5.12.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
               <label style="margin-top:10px;display:block;">Same-day exposure guard</label>
               <select id="smartBuilderSameDayGuard">
                 <option value="allow">Allow repeats today</option>
@@ -238,7 +251,7 @@
 
           <div id="periodizationOutput" class="analytics-note"></div>
           <div class="row primary-action-row">
-            <button id="generateAdaptiveSessionBtn" type="button" class="primary-start-btn" data-action="build-smart-session" onclick="window.SnookerSmartSessionBuild && window.SnookerSmartSessionBuild(event)">Build Smart Session</button>
+            <button id="generateAdaptiveSessionBtn" type="button" class="primary-start-btn" data-action="build-smart-session">Build Smart Session</button>
             <button id="loadAdaptiveSessionBtn" type="button" class="secondary">Load into Plan Builder</button>
             <button id="saveStartAdaptiveSessionBtn" type="button" class="primary-start-btn" data-action="save-start-smart-session">Save &amp; Start Focus V2</button>
           </div>
@@ -1865,7 +1878,7 @@
     <span>Local-first PWA. No account. No backend. Export JSON backups regularly.</span>
   </footer>
 
-  <script type="module" src="app.js?v=5.9.15.3"></script>
+  <script type="module" src="app.js?v=5.12.0"></script>
 </body>
 
 
