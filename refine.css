@@ -1,0 +1,19 @@
+/* Shared surfaces: restrained contrast and comfortable mobile reading. */
+#snooker { --shadow: 0 8px 26px rgba(20,55,42,.055); }
+#snooker[data-theme=dark] { --shadow: 0 8px 26px rgba(0,0,0,.18); }
+#snooker main .card { border-radius: 20px; box-shadow: var(--shadow); }
+#snooker main .card h2 { letter-spacing: -.025em; line-height: 1.25; }
+#snooker main .card p { line-height: 1.5; }
+#snooker main .card label { line-height: 1.4; }
+#snooker main :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea) { border-color: var(--line); transition: border-color .16s ease, box-shadow .16s ease; }
+#snooker main :is(input,select,textarea):focus-visible { border-color: var(--accent); }
+#snooker main button:not(.stat-help) { transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
+#snooker main button:disabled { cursor: not-allowed; opacity: .65; }
+#snooker main :is(.muted,.helper-text) { line-height: 1.5; }
+#snooker main .ui-more { border-radius: 16px; }
+#snooker main .ui-more>summary { min-height: 44px; box-sizing: border-box; }
+#snooker main :is(table) { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#snooker main :is(th,td) { border-color: var(--line); }
+#snooker :is(.modal,.modal-card):not(#focusV2Modal):not(.focus-v2-modal-card) { color: var(--text); }
+#snooker :is(.modal-card):not(.focus-v2-modal-card) { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+@media (prefers-reduced-motion: reduce) { #snooker main :is(button,input,select,textarea) { transition: none; } }

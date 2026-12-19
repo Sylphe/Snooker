@@ -1,0 +1,22 @@
+#snooker .tool77{display:grid;place-items:center;min-width:40px;width:40px;height:40px;margin:0;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card)!important;color:var(--text)!important}
+#snooker .tool77 svg{width:20px;height:20px}
+#snooker .mobile-bottom-nav,#snooker .tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#snooker .pair77{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#snooker :is(.coachCard77,.next77) button{width:100%;margin:4px 0;white-space:normal;overflow-wrap:anywhere;min-height:48px}
+#snooker .coachCard77 small{color:var(--accent);font-weight:700;letter-spacing:.1em}
+#snooker .coachCard77 h2{margin:10px 0 16px}
+#snooker .more77 summary{padding:14px 6px;font-weight:600;cursor:pointer}
+#snooker .more77{margin:10px 0;border-block:1px solid var(--line)}
+#snooker #focusV2Modal #focusV2Body .preferences77{min-width:0;border:1px solid var(--line);border-radius:16px;margin:10px 0;padding:12px}
+#snooker #focusV2Modal #focusV2Body .preferences77 label{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px;color:var(--text)}
+#snooker #focusV2Modal #focusV2Body .preferences77 input{width:21px;height:21px;min-height:0;accent-color:var(--accent);margin:0}
+#snooker #focusV2Modal #focusV2Body .table-view.minimal77 :is(.flow-strip,.focus-v2-score-mini,.xp-pot,.xp-potting,.table-hint,.goal-track,.flow-pace){display:none!important}
+#snooker #focusV2Modal #focusV2Body .table-view.minimal77 .focus-v2-outcome{min-height:clamp(98px,20dvh,180px)!important}
+#snooker #focusV2Modal #focusV2Body .table-view.large77 :is(.focus-v2-outcome,.focus-v2-break-ball,.focus-v2-key,.commit){min-height:68px!important}
+#snooker .dots77{text-align:center;color:var(--accent);font-size:clamp(10px,3vw,16px);line-height:1.5}
+#snooker .remaining77{display:flex;align-items:center;gap:12px;margin:10px 0}
+#snooker .remaining77>*{min-width:0;flex:1}
+#snooker .remaining77 progress{accent-color:var(--accent)}
+@media(max-width:380px){#snooker .app-header h1{font-size:15px}#snooker .app-header{gap:4px;padding-inline:8px}#snooker .app-header .brand svg{width:24px}}
+#snooker .next77 small{display:block;color:var(--muted);text-align:center;margin:8px 0}
+#snooker #focusV2Modal #focusV2Body .shots77{font-size:26px;font-weight:600;opacity:.8}

@@ -1,4 +1,46 @@
-# Snooker Practice Log v7.0.0
+# Snooker Practice Log v7.7.0
+
+## 7.6 and 7.7 • Practice and scoring
+
+Practice, Library, Progress and Coach are the main destinations. Use the calendar in the header for Today and the sliders for Settings. Expand My practice for plans and benchmarks. Coach brings programmes, reports, experiments, journal, matches and profile together.
+
+In the scorer open the sliders and select Minimal for large shot buttons. Density, logging mode and preferences are remembered on this device. Choose vibration, optional miss tags and protection against rapid duplicate shot taps. Apply to all copies those three switches across drills. Table & saving controls hand, size, sounds, wake lock and save behaviour. Device features depend on browser support.
+
+For a clearance exercise select Clearance · track sets. With a single shared score you can type the number remaining or use Clear one. Saving keeps both counts. For split drills log each side individually. Full backups remain separate from device display preferences.
+
+## 7.4 and 7.5 • Player development
+
+Open Matches or Technical journal on Practice. Save a quick frame score, expand Standard details or Detailed analysis, and add a reflection. Drill suggestions use words from your review and active Library.
+
+Use Journal to link dated observations, filenames or video URLs and camera positions to a logged result. Experiments compare eligible scored sessions for one exercise. Averages describe the observations and cannot establish the cause of a change. Record a conclusion to finish. Profile holds your playing background and goals.
+
+Full backups include these records. AI practice reports have independent opt-ins for profile and all development history, including opponents and video references. Check the file before sharing. Footage stays external.
+
+## 7.3 Visual library
+
+In Library, open an exercise and choose Add diagram or Use template. Tap a colour and the bed, or drag balls in Move mode. Arrow and Rail take two taps. Use Target for a landing circle and Step for numbered shots. Save to display the layout in cards and pre-shot setup. Saved diagrams are reusable templates in the full backup.
+
+Visual exercises lets you preview a JSON drill before adding a new record. Download the example for an AI assistant. Coordinates use millimetres from the upper left with baulk at the bottom, x from 0 to 1778 and y from 0 to 3569. Include up to 100 items. Lines use kind shot or cushion and endpoints x,y and x2,y2. Steps use n from 1 to 99. Zones use r from 20 to 900. Scoring accepts raw, success_rate, highest_break or progressive_completion. Attempts means total units for progressive completion. Use a percentage target for success_rate and progressive_completion. Optional progression text describes when to advance. No AI service receives your data from this feature.
+
+## 7.1 and 7.2 combined release
+
+Save a current full backup before updating on the same site, browser and device. Open online once to install the new offline files. No historical corrections run automatically.
+
+### Interrupted sessions
+
+Practice → My practice → Sessions & times shows saved sessions and the remaining itinerary. If a reconstructed session lacks its own itinerary, the app checks the linked plan. The plan may have changed, so review inferred lists. Repeat starts the full sequence. Continue launches only the missing exercises in a new linked session. Mark complete hides the reminder and leaves saved scores alone. A partial set counts as a recorded drill. Old results without exercise positions cannot reliably distinguish repeated occurrences.
+
+Use End / pause from Setup, set scoring, review or the logging plan drawer. Pause and resume later saves your draft on this device. Finish early opens reflection for saved scores. Carry forward closes the session and leaves the remaining sequence available. With no saved scores, it pins a plan for later. Discard drops only unfinished input. The original position sequence is kept on new sessions. Suspicious gaps of ten minutes between interactions trigger a time check. Gaps do not prove inactivity. Timed entry uses measured elapsed time where available. Session details separates wall time, pauses and logged drill minutes. Review times there after finishing, including legacy values.
+
+### Scoring rules
+
+In Setup, choose Scoring rules. Select a metric, primary calculation and optional left/right observations. One observation can be a streak, break, distance, time, count or measured set. Enter each visit separately for averages. For percentages enter a successful or cleared count and total. Side difference is the absolute gap between the two side means. Streaks also allow successful shots and actual attempts. Each changed ruleset is stored as a new version. Custom results have their own Stats → Custom scores view and AI report fields. Standard scoring remains available, and older standard records keep their saved scoring codes. Legacy recommendations and charts do not all support custom metrics.
+
+### History and recovery
+
+Settings → Backup → Review history → Review scoring changes suggests remaining-ball conversions when a starting count is available. Verify the starting count, score and unit. Only checked rows appear in the confirmation. Converted rows retain their notes, use the new scoring method and are unrated until reviewed. Side-split history is kept separate when a conversion would require guessing. Acknowledging a warning hides it from the review queue without altering evidence. Use Correction history to reverse the latest change.
+
+Backup history keeps up to six local snapshots, including copies before imports and history edits and after session saves. Compare a file or a snapshot to see changes by record ID. A changed record may differ only in metadata. Restoring replaces the whole dataset after confirmation. Snapshots share the browser storage quota and can be lost when site data is cleared. They do not replace downloaded backups. An unfinished draft belongs to this device and is separate from completed history.
 
 ## 6.9 and 7.0 combined release
 

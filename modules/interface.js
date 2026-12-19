@@ -1,4 +1,5 @@
 const icons={
+coach77:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2.8 5.2L8 16l2.8-5.2Z"/>',
 practice:'<path d="M3 16 12 3l9 13q1 3-2 3H5q-3 0-2-3Z"/><circle cx="12" cy="10" r="1.2"/><circle cx="9.4" cy="14.7" r="1.2"/><circle cx="14.6" cy="14.7" r="1.2"/>',
 today:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>',
 templates:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
@@ -20,6 +21,7 @@ export function mountInterface(){
   for(const btn of document.querySelectorAll(".mobile-nav-btn")){
     btn.querySelector(".mobile-nav-icon").innerHTML=icon(btn.dataset.tab);
   }
+  for(const b of document.querySelectorAll(".tool77"))b.innerHTML=icon(b.dataset.tab);
   by("themeShortcut").innerHTML=icon("moon")+icon("sun");
   by("themeShortcut").onclick=()=>{
     const select=by("themeModeSelect");
@@ -132,7 +134,7 @@ function cueArt(){
 }
 export function todayHero(logs,minutes,hit,resume,next){
  const date=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
- const metrics=[["Minutes",Math.round(minutes)],["Drills",logs.length],["Target hit",hit==null?"—":Math.round(hit)+"%"]];
+ const metrics=[["Minutes",Math.round(minutes)],["Drills",new Set(logs.map(l=>l.routineId)).size],["Target hit",hit==null?"—":Math.round(hit)+"%"]];
  return `<div class="daily-hero">${cueArt()}<div class="hero-copy"><div>${date}</div><h2>Today’s practice</h2>
  <button type="button" data-action="open-today-panel">View log ${icon("arrow")}</button></div>
  <div class="hero-numbers">${metrics.map(([label,value])=>`<div><b>${value}</b><span>${label}</span></div>`).join("")}</div></div>

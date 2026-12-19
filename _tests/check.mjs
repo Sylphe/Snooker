@@ -1,3 +1,5 @@
+import "./diagram-data.mjs";
+import "./practice72.mjs";
 import "./coach.mjs";
 import "./health.mjs";
 import "./comeback.mjs";

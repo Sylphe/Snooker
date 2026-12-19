@@ -15,7 +15,7 @@ export function health(d){
    missing.get(l.sessionId).push(l);
   }
   if(!r)issues.push("Missing exercise");
-  else if(l.scoring!==r.scoring)changed.push(l);
+  else if(!l.measurement&&l.scoring!==r.scoring)changed.push(l);
   const score=Number(l.score),n=Number(l.effectiveAttempts||l.attempts);
   if(l.score==null||l.score===""||!Number.isFinite(score)||score<0)issues.push("Check score");
   if(l.scoring==="success_rate"&&(!Number.isInteger(n)||n<1||score>n||!Number.isInteger(score)))issues.push("Invalid shot count");
@@ -24,7 +24,7 @@ export function health(d){
   if(issues.length)review.push({l,issues});
   if(l.sessionId&&!sessions.has(l.sessionId))issues.push("Missing session");
   if(!l.sessionId)issues.push("No session ID");
-  if(r&&l.scoring!==r.scoring)issues.push("Different scoring method");
+  if(r&&!l.measurement&&l.scoring!==r.scoring)issues.push("Different scoring method");
   if(issues.length)flags.set(l.id,issues);
  }
  return {missing,duplicates,configs,review,changed,flags};

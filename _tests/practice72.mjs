@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import {calculate,compareHistory,itinerary,proposal} from "../modules/practice72.js";
+const a=[{side:"Left",value:3},{side:"Right",value:1}];
+for(const [rule,expected] of Object.entries({sum:4,max:3,mean:2,min:1,gap:2}))
+ assert.equal(calculate({rule,metric:"runs"},a).score,expected);
+assert.equal(calculate({rule:"accuracy",metric:"shots"},[{value:3,total:10}]).score,30);
+assert.equal(calculate({rule:"completion",metric:"clear"},[{value:14,total:15}]).score,93.33);
+assert.throws(()=>calculate({rule:"accuracy",metric:"shots"},[{value:3,total:1}]));
+assert.throws(()=>calculate({rule:"gap",metric:"runs"},a.slice(0,1)));
+assert.throws(()=>calculate({rule:"sum",metric:"visits"},[{value:-1}]));
+assert.equal(calculate({rule:"min",metric:"time"},[{value:13.6},{value:10}]).score,10);
+const legacy={id:"e",score:0,notes:"1 red left"};
+assert.equal(proposal(legacy,{totalUnits:15}).score,14);
+assert.equal(proposal({...legacy,notes:"23 errors"},{totalUnits:15}),null);
+assert.equal(proposal(legacy,{}),null);
+assert.equal(legacy.score,0);
+const d={logs:[{id:"l",sessionId:"s",routineId:"a",planId:"p"}],plans:[{id:"p",routineIds:["a","a","b"]}],sessions:[{id:"s"}],routines:[]};
+assert.deepEqual(itinerary(d,d.sessions[0]).pending.map(x=>x.id),["a","b"]);
+assert.equal(compareHistory(d,structuredClone(d))[0].edit,0);
+assert.equal(compareHistory(d,{...d,logs:[]})[0].remove,1);
+console.log("OK scoring rules, shot bounds, conversion suggestions, duplicate drills, backup comparison");

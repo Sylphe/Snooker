@@ -53,6 +53,7 @@ function card(r){
  ${editing?`<input type="checkbox" aria-label="Select ${a(r.name)}" data-pick="${a(r.id)}" ${selected.has(r.id)?"checked":""}>`:""}
  <button type="button" data-xp="detail" data-value="${a(r.id)}" class="xp-name"><small>${e(s)} · ${r.duration?fmt(r.duration)+" min":"Flexible"}</small><strong>${e(r.name)}</strong></button>
  <button class="xp-star" aria-label="Favourite ${a(r.name)}" aria-pressed="${star}" data-xp="star" data-value="${a(r.id)}">${star?"★":"☆"}</button></div>
+ ${view==="List"?"":api.diagramBlock(r,"card")}
  ${view==="List"?"":rows.length?trio([["Last "+Math.min(10,rows.length)+" avg",fmt(now.avg)],["Best",fmt(best)],["Target",api.target(r)]])+spark(rows.slice(0,14).reverse().map(score)):`<p class="xp-muted">${e(api.scoring(r.scoring))} · Target ${api.target(r)}</p>`}
  ${document.body.dataset.experience==="Detailed"?`<small>${e(api.scoring(r.scoring))} · ${rows.length} results · ${pct(now.rate)} hit</small>`:""}<div class="xp-row"><small>${last?txt(rows[0]):"Not practised"} ${trend==null?"":" · "+delta(now.avg,summary(r).prev.avg)}</small>${start(r)}</div></article>`;
 }
@@ -141,6 +142,7 @@ function detail(id){
  const m=metrics(rows),related=routines().filter(x=>!x.isDeleted&&x.id!==id&&skill(x)===skill(r));
  const historyRows=(r.targetHistory||[]).map(h=>`<p>${e(h.createdAt?txt(h):"Target")} · ${fmt(h.target)}</p>`).join("");
  sheet(`<div class="xp-row"><div><small>${e(s.skill)} · ${e(api.scoring(r.scoring))}</small><h2>${e(r.name)}</h2></div>${start(r)}</div>
+ ${api.diagramBlock(r)}
  ${chips("range",["7 days","30 days","90 days","All time"],range?range+" days":"All time")}
  ${trio([["Average",fmt(m.avg)],["Best",fmt(m.best)],["Target",api.target(r)]])}
  ${chart(rows.slice().reverse(),other.slice().reverse(),raw&&["success_rate","progressive_completion","score_per_minute"].includes(r.scoring)?null:s.goal)}
@@ -256,7 +258,7 @@ function mount(){
  const d=el("xpSheet");
  d.oncancel=ev=>{ev.preventDefault();close()};
  window.addEventListener("popstate",()=>{if(d.open){d.close();detailId=""}});
- d.addEventListener("click",ev=>{if(ev.target.closest("[data-action]"))close()},true);
+ d.addEventListener("click",ev=>{if(ev.target.closest("[data-action]")&&!ev.target.closest("[data-action=cb-diagram],[data-action=cb-positions]"))close()},true);
  let startY;
  d.addEventListener("touchstart",ev=>{startY=ev.target.closest(".xp-top")?ev.touches[0].clientY:null},{passive:true});
  d.addEventListener("touchend",ev=>{if(startY!=null&&ev.changedTouches[0].clientY-startY>90)close()});
@@ -313,6 +315,6 @@ function mount(){
  limit=k==="more"?limit+24:24;library();
  });
 }
-return {mount,library,dashboard,comparison,advanced:()=>tab==="Advanced",clear(){cache.clear();if(el("xpFilters"))el("xpFilters").innerHTML=""}};
+return {mount,detail,library,dashboard,comparison,advanced:()=>tab==="Advanced",clear(){cache.clear();if(el("xpFilters"))el("xpFilters").innerHTML=""}};
 }
 

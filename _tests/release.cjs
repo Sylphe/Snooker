@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{
   if(brokenUpgrade && path==="modules/app-core.js") return res.writeHead(503).end();
   let body=fs.readFileSync(path,"utf8");
   if(brokenUpgrade && path==="service-worker.js") body=body.replace("mobile-design","test-upgrade");
-  if(path==="modules/app-core.js") body+="\nwindow.fixture={setMode(mode){const routine=getFocusV2RoutineSafe();routine.sideMode=mode==='split'?'left_right':'none';setFocusV2InputModeSafe(mode==='split'?'numeric':mode);renderFocusV2ModalSafe()},get data(){return data},get ready(){return indexedDBReady && !indexedDBHydrating},smartSessionFallbackPlan,hasTargetEvidence,saveData,setPracticeMainTab,activateTab,renderAdaptiveSession,idbReplaceStores,invalidateLogsByRoutineCache};";
+  if(path==="modules/app-core.js") body+="\nwindow.fixture={historyPanel,setMode(mode){const routine=getFocusV2RoutineSafe();routine.sideMode=mode==='split'?'left_right':'none';setFocusV2InputModeSafe(mode==='split'?'numeric':mode);renderFocusV2ModalSafe()},get data(){return data},get ready(){return indexedDBReady && !indexedDBHydrating},smartSessionFallbackPlan,hasTargetEvidence,saveData,setPracticeMainTab,activateTab,renderAdaptiveSession,idbReplaceStores,invalidateLogsByRoutineCache};";
   res.writeHead(200,{"content-type":type,"cache-control":"no-store"}).end(body);
 });
 async function run(){
@@ -53,8 +53,8 @@ async function run(){
       await page.locator("#themeShortcut").click();
       await snap("dark");
       await page.locator("#themeShortcut").click();
-      for(const tab of ["today","templates","stats","data","practice"]){
-        await page.locator(".mobile-nav-btn[data-tab="+tab+"]").click();
+      for(const tab of ["today","templates","stats","coach77","data","practice"]){
+        await page.locator((["today","data"].includes(tab)?".tool77":".mobile-nav-btn")+"[data-tab="+tab+"]").click();
         if(tab!=="practice")await snap(tab);
       }
       for(const kind of ["smart","pressure","regular"]){
@@ -136,10 +136,10 @@ async function run(){
       await page.screenshot({path:"../../summary.png"});
       await reload();
       assert.equal(await page.evaluate(()=>fixture.data.logs.length),2);
-      await page.locator(".mobile-nav-btn[data-tab=today]").click();
+      await page.locator(".tool77[data-tab=today]").click();
       await snap("timeline");
       assert.doesNotMatch(await page.locator("#todaySummary").innerText(),/L 0 \+ R 0/);
-      await page.locator('.mobile-nav-btn[data-tab=data]').click();
+      await page.locator('.tool77[data-tab=data]').click();
       await page.selectOption('#data [data-flow=behavior]','Continuous');
       await page.selectOption('#data [data-flow=theme]','Club');
       await page.locator('.mobile-nav-btn[data-tab=practice]').click();
@@ -180,7 +180,7 @@ async function run(){
       await press('[data-action=focus-v2-open-reflection]');
       await press('[data-action=focus-v2-save-reflection]');
       await page.waitForSelector('#focusV2Modal',{state:'hidden',timeout:3000});
-      await page.locator(".mobile-nav-btn[data-tab=data]").click();
+      await page.locator(".tool77[data-tab=data]").click();
       await page.selectOption('#data [data-flow=behavior]','Session');
       await page.selectOption('#data [data-flow=theme]','Blackout');
       await page.selectOption('#data [data-flow=inputs]','Numeric');
@@ -358,6 +358,99 @@ async function run(){
       await page.locator("#importJsonInput").setInputFiles({name:"test.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))});
       await page.waitForFunction(()=>!document.querySelector("#importJsonInput").value);
       console.log(messages.at(-1));
+    }
+    const old=structuredClone(backup);
+    old.routines[0].scoring="progressive_completion";old.routines[0].totalUnits=15;
+    old.logs=[1,5].map((n,i)=>({...old.logs[0],id:"remaining"+i,score:0,normalizedScore:0,notes:n+" reds left",scoring:"points"}));
+    old.sessions[0].logIds=old.logs.map(l=>l.id);
+    await restore(old);await reload();
+    if(process.argv.includes("--clearance")){
+      await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("regular")});
+      await page.selectOption("#freeRoutineSelect",old.routines[0].id);
+      await page.click("#startFreeSessionBtn");
+      await page.click('[data-action=cb-track][data-value=Clearance]');
+      await page.fill('[data-setfield=left]',"4");await page.locator('[data-setfield=left]').blur();
+      assert.equal(await page.locator(".score68 strong").innerText(),"11 / 15");
+      await page.click('[data-action=cb-saveset][data-value=again]');
+      await page.waitForFunction(()=>fixture.data.logs.at(-1)?.setDetail?.remaining===4,null,{timeout:3500});
+      assert.equal(Number(await page.evaluate(()=>fixture.data.logs.at(-1).score)),11);
+      assert.deepEqual(errors,[]);console.log("OK 4 remaining, 11 cleared, original input retained");return;
+    }
+
+    await page.evaluate(()=>fixture.historyPanel());
+    await page.locator("[data-action=cb-v-suggest]").click();
+    assert.equal(await page.locator(".use72:checked").count(),0);
+    for(const box of await page.locator(".use72").all())await box.check();
+    await page.locator("[data-action=cb-batch]").click();
+    await page.waitForFunction(()=>fixture.data.healthAudit.length===1,null,{timeout:3500});
+    assert.deepEqual(await page.evaluate(()=>fixture.data.logs.map(l=>l.score).sort()),[10,14]);
+    await reload();await page.evaluate(()=>fixture.historyPanel());
+    await page.locator("[data-action=cb-reverse]").first().evaluate(b=>b.closest("details").open=true);
+    await page.locator("[data-action=cb-reverse]").click();
+    await page.waitForFunction(()=>!fixture.data.healthAudit.length,null,{timeout:3500});
+    assert.deepEqual(await page.evaluate(()=>fixture.data.logs.map(l=>[l.score,l.scoring])),[[0,"points"],[0,"points"]]);
+    await page.locator("#cbSheet [data-action=cb-close]").click();
+    console.log("OK synthetic bulk conversion and undo across reload");
+    {
+      const source=structuredClone(backup);
+      await restore(source);await reload();
+      const lib=()=>page.evaluate(()=>fixture.activateTab("templates"));
+      await lib();
+      const tap=s=>page.locator(s).first().tap();
+      await tap("[data-action=cb-visual]");
+      await tap("#sample73");
+      await tap("#add73");
+      await tap("#xpSheet [data-action=cb-diagram]");
+      await tap("[data-mode=red]");
+      const rect=await page.locator(".designer-board svg").boundingBox();await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height*.36);
+      await tap(".designer-dialog [data-action=mirror]");
+      await tap(".designer-dialog [data-action=rotate]");
+      await tap(".designer-dialog [data-action=save]");
+      await page.waitForSelector("#xpSheet .visual73");
+      await tap("#xpSheet [data-action=cb-positions]");await tap("#copies73 button");await page.waitForSelector(".designer-dialog [data-index='21']");await tap(".designer-dialog [data-action=close]");const saved=await page.evaluate(()=>fixture.data);await restore(saved);await reload();
+      await reload();await lib();
+      const final=await page.evaluate(()=>fixture.data);
+      const drill=final.routines.find(r=>r.name.startsWith("Stop the white"));
+      assert.equal(final.practice72.diagrams[drill.id].items.length,8);
+      assert.equal(final.practice72.diagrams[drill.id].items[1].x,1439);
+      assert.equal(final.routines.length,source.routines.length+1);
+      assert.deepEqual(final.logs.map(l=>[l.id,l.score]),source.logs.map(l=>[l.id,l.score]));
+      assert.deepEqual(errors,[]);console.log("OK visual exercise, touch, mirror, restore, scores",final.logs.length);
+    }
+    if(process.argv.includes("--development")){
+      const source=structuredClone(backup);
+      await restore(source);await reload();
+      await page.evaluate(()=>fixture.activateTab("practice"));
+      const lab=page.locator("#lab75"), view=k=>lab.locator("[data-view="+k+"]").click(),field=k=>lab.locator("[name="+k+"]"),fill=async values=>{for(const [k,v] of Object.entries(values))await field(k).fill(v)};
+      await page.locator("[data-action=cb-match]").first().click();
+      await fill({opponent:"Test opponent",won:"3",lost:"1",highestBreak:"42"});
+      
+      for(const summary of await lab.locator("summary").all())await summary.click();
+      await fill({safety:"Strong",visits:"15, 42",focus:"Long potting"});
+      await lab.locator("form button[type=submit]").first().click();
+      await lab.getByText("Test opponent").first().waitFor();
+      await view("journal");await fill({notes:"Test alignment",video:"clip.mp4",camera:"behind"});
+      await field("logId").selectOption({index:1});
+      await lab.locator("form button[type=submit]").click();
+      await view("experiments");await fill({name:"Pause",change:"Wait one beat"});
+      await field("routine").selectOption({index:1});
+      await lab.locator("#experiment-new button").click();
+      await fill({conclusion:"Retest"});await lab.locator("[data-finish] button").click();
+      await view("profile");await fill({hand:"Left"});await lab.locator("form button").click();
+      await lab.locator(".report75").click();
+      for(const opt of [false,true]){
+       if(opt){await page.check("#reportProfile");await page.check("#reportDevelopment")}
+       const down=page.waitForEvent("download",{timeout:5000});await page.click("[data-action=cb-download]");
+       const report=JSON.parse(fs.readFileSync(await (await down).path(),"utf8"));
+       assert.equal(!!report.development,opt);assert.equal(!!report.playerProfile,opt);
+       if(opt){assert.equal(report.development.matches[0].result,"Win");assert.equal(report.playerProfile.hand,"Left");assert.equal(report.development.journal[0].video,"clip.mp4");assert.equal(report.development.experiments[0].conclusion,"Retest")}
+      }
+      await reload();const saved=await page.evaluate(()=>fixture.data);await restore(saved);await reload();
+      await context.setOffline(true);await reload();
+      const final=await page.evaluate(()=>fixture.data);
+      assert.deepEqual(final.practice72.player,saved.practice72.player);
+      assert.deepEqual(final.logs.map(l=>[l.id,l.score]),source.logs.map(l=>[l.id,l.score]));
+      assert.deepEqual(errors,[]);console.log("OK matches, journal, experiments, profile, report privacy, restore, offline, scores",final.logs.length);return;
     }
     const practiceHistory=days=> {
       const logs=days.map((age,i)=>({...backup.logs[0],id:"sample"+i,sessionId:"session"+i,createdAt:new Date(Date.now()-age*86400000).toISOString(),normalizedScore:70}));
