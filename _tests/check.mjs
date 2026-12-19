@@ -1,3 +1,5 @@
+import "./coach.mjs";
+import "./health.mjs";
 import "./comeback.mjs";
 import "./smart-plan.mjs";
 import "./forecast.mjs";

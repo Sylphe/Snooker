@@ -23,7 +23,7 @@ function summary(r){
  const key=api.signature();
  if(key!==stamp){stamp=key;cache.clear()}
  if(cache.has(r.id))return cache.get(r.id);
- const rows=[...(group()[r.id]||[])].sort(recentFirst);
+ const rows=(group()[r.id]||[]).filter(l=>!l.scoring||l.scoring===r.scoring).sort(recentFirst);
  const now=metrics(rows.slice(0,10)),prev=metrics(rows.slice(10,20));
  const best=rows.length?Math.max(...rows.map(score)):null;
  const trend=rows.length>=20?now.avg-prev.avg:null;
@@ -59,6 +59,7 @@ function card(r){
 const filters={};
 const sets={
  All:()=>true,Favourites:r=>api.starred(r.id),Recent:(r,s)=>s.last>=offset(29),
+ Benchmarks:r=>api.benchmark(r.id),Frequent:r=>api.frequent(r.id),
  "Needs attention":(r,s)=>s.rows.slice(0,10).filter(l=>l.performance==="Fail").length>=3&&s.now.rate<50,
  Improving:(r,s)=>s.trend>0,Neglected:(r,s)=>s.last&&s.last<offset(29),
  "Close to target":(r,s)=>s.rows.length>=3&&s.goal>0&&mean(s.rows.slice(0,10).map(norm))>=.9*s.goal&&mean(s.rows.slice(0,10).map(norm))<s.goal,
@@ -147,7 +148,7 @@ function detail(id){
  ${comparison(rows)}
  <details open><summary>Setup & objectives</summary>${api.setup(r)||e(r.description||"No setup notes yet.")}<p>${e(r.folder||"Unfiled")} · ${e(r.subfolder||"General")}</p></details>
  <details><summary>Target history</summary>${historyRows||"No previous targets."}</details>
- <details><summary>Previous results · ${rows.length}</summary>${rows.slice(0,100).map(l=>`<p>${txt(l)} · ${fmt(score(l))} · ${e(l.performance||"")} ${e(l.notes||"")}</p>`).join("")}${rows.length>100?"Showing latest 100.":""}</details>
+ <details><summary>Previous results · ${rows.length}</summary>${rows.slice(0,100).map(l=>`<p>${txt(l)} · ${fmt(score(l))} · ${e(l.performance||"")} ${e(l.notes||"")}</p>${api.setRecap(l)}`).join("")}${rows.length>100?"Showing latest 100.":""}</details>
  <details><summary>Related exercises</summary>${related.map(x=>button("detail",x.id,e(x.name))).join("")||"No other drills for this skill."}</details>
  ${r.isDeleted?button("restore",id,"Restore exercise"):api.manage(r)}`);
 }
@@ -231,7 +232,7 @@ function dashboard(){
  }
  }
  host.innerHTML=`<div class="xp-row"><h2>Statistics</h2>${tab!=="Advanced"?field("period","",["7 days","30 days","90 days","365 days"],period+" days"):""}</div>
- ${chips("tab",["Overview","Skills","Progress","Insights","Advanced"],tab)}${html}${tab!=="Advanced"&&tab!=="Overview"&&!current.length?"<p>No results in this period.</p>":""}`;
+ ${chips("tab",["Overview","Skills","Progress","Insights","Advanced"],tab)}${api.warning?.()||""}${html}${tab!=="Advanced"&&tab!=="Overview"&&!current.length?"<p>No results in this period.</p>":""}`;
 }
 
 function mount(){

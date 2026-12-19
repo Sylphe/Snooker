@@ -1,4 +1,56 @@
-# Snooker Practice Log v6.4.0
+# Snooker Practice Log v7.0.0
+
+## 6.9 and 7.0 combined release
+
+Finish any open session and save a current full backup on your usual device before updating. Keep the same URL and browser profile. Check Club readiness online after installing the update. Open Practice → Regular → My practice after finishing any active session.
+
+### Personal practice
+
+Benchmarks suggests familiar routines and fills gaps from visit frequency. Choose & reorder sets the sequence. Start all repeats that sequence. My plans lets you pin favourites. Repeat uses the last recorded plan's stored sequence or, for missing session records, the distinct drills actually logged. Check the sequence if you skipped drills. Library → Frequent uses at least three visits rather than counting individual shots.
+
+Table profiles store usual conditions per registered table. Future Focus results store a snapshot when that table is selected. Skill recovery uses each drill's current primary skill, matching scoring methods and regular results. It averages equally across qualifying drills, comparing up to ten earlier and five new visits. Each drill needs two visits per period and a positive baseline. Unclassified zero scores are excluded from the new benchmark, recovery and follow-up views. Changed setups can still affect comparisons.
+
+### Coaching files
+
+Open Coach to record an objective and technical observations. Under Export report, choose the date range and opt into the coaching brief to share your active exercise list, table profiles, goals and follow-ups for sessions in range. Review the file before sharing. The app does not contact an AI service. A full backup is still required for restoration.
+
+Ask your coach to return just a JSON object following coaching.template and coaching.request in the report. An example file is also available under Plan template. The format is snooker-coach/1. All sessions need a name, experiment, followUp and drills. Every drill needs an exact active routineId, matching scoring code, whole minutes, instruction and text target. Import checks the file and previews the entire programme before adding new plans. It does not update saved targets or scores.
+
+Launch the session from Coach or My plans. The timer starts with logging and planned minutes are guides. Use the session summary or Coaching history for a follow-up. Earlier results are context, not proof that the coaching suggestion caused a change. Personal feedback stays in full backups and is optional in coaching reports.
+
+## 6.7 and 6.8 combined release
+
+Export a full backup on your usual device before updating. Keep the same URL and browser profile. Open Settings → Backup → Review history. Store another safety backup before repairs. Finish active sessions and close other tabs first.
+
+History health scans for conflicting shot settings, impossible counts, unclassified zeros, rating conflicts, missing session records, scoring changes and similar names. Similar names include archived exercises and never merge automatically. A flag is a request for review. The two percentages describe checks passed, not overall certainty. Unclassified zeros remain scored unless explicitly moved to unscored practice. The main Stats score summaries and Library filter impossible success counts and positive ratings attached to zero against a positive target. Some legacy tools and saved reviews still reflect original history. Library exercise summaries use the current scoring method.
+
+Confirm actual shots only when known. A rebuilt session uses the first and last saved result timestamps and has no inferred reflection. Re-rating uses the historical target. Unscored entries retain the original in full backups. Correction history permits undo in reverse order while the affected records still match. Backups include the audit trail and original values. AI reports include quality flags, set details and unscored entries linked to selected scored sessions. Standalone unscored practice is available in History health and full backups.
+
+Open an eligible exercise in regular practice and choose Track sets on Setup. Set size and planned sets are editable. Potting and safety allow individual shots or totals. Select a side for shared left/right shots. Safety counts Safe as successful. Breaks retains each visit, including zeros. Clearance counts units removed, visits, errors and best break. Save & next set continues the drill. Save & review opens the usual session controls. Open Previous results from the Library for individual sets. Legacy logging remains available for other scoring methods and per-side denominators. Practice without scoring records a status and moves on without inventing a score.
+
+## 6.5 and 6.6 combined release
+
+Keep the same site address and browser profile. Export a full backup before updating. Check Club readiness online after installing the update.
+
+### At the table
+
+Open Setup & check-in before logging. All fields are optional. The first exercise allows a session check-in until the first result is saved. Variation, distance, side and difficulty belong to the exercise position. Revisit setup when the shot changes. A miss can be tagged with a common error. These tags reflect player observations.
+
+Choose Settings → Interface → At the table → Quick controls → Thumb mode. This adds a pause shortcut, enlarges shot buttons and offers direct score selection for numeric success-rate drills of up to ten attempts without a side split. Select the total, then save. Use the existing Scoring hand and After saving settings to customize the controls.
+
+Use Dictate note in reflection on browsers with speech recognition. The browser may process voice remotely. Only the transcript is stored by this app. If unsupported, use keyboard dictation or type.
+
+### AI practice report
+
+Open Settings → Backup → AI practice report or use the session summary. Choose a period and a question. The report uses local calendar dates. Last session uses the most recent result's session ID, falling back to that result alone for ungrouped history. Since return appears after practice resumes following a gap of at least 60 days.
+
+This JSON is for analysis only. It cannot replace a full backup. Check the warnings and review exercise names, setup labels, descriptions, target profiles and optional notes before sharing. Only checked reports include reflection notes and session tags. Session ratings and structured context are included by default. Target profile histories can extend outside the selected period. No report is sent to AI automatically.
+
+New Focus results include measured elapsed milliseconds and the basis used for logged minutes. Planned minutes remain available for untimed guided sets. Wall-clock intervals can include interruptions unless paused. Legacy entries may lack timing or context. Compare matching scoring rules and exercise setups. A single successful shot is not a session success rate.
+
+### Navigation
+
+Library keeps Exercises, Plans, Console, Tables and Skills in the same order. Stats → Advanced groups Overview, Insights, Predictions and Coaching above More analysis. Use Date & exercise for filters.
 
 ## Returning to the table in 6.4
 

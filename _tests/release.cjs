@@ -239,10 +239,31 @@ async function run(){
       await xp("collection","Archived");await xp("detail");await xp("restore");await xp("collection","All");
       assert.equal(await page.evaluate(()=>fixture.data.logs.length),96);
       await page.setViewportSize({width:320,height:680});await snap("narrowlibrary");
+      await page.locator('#templates .templates-main-nav [data-action=open-library-plans]').click();
+      await snap("allPlans");
+      for(const section of ["routine-studio","tables","skills","exercises"]){
+        await page.locator('.templates-main-nav:visible [data-templates-tab="'+section+'"]').click({timeout:3000});
+        await snap("lib"+section);
+      }
       assert.equal(await page.evaluate(()=>new Set(Array.from(document.querySelectorAll(".templates-main-nav button")).filter(b=>b.offsetHeight).map(b=>b.offsetTop)).size),1);
       await page.setViewportSize({width:390,height:844});
       await page.locator('.mobile-nav-btn[data-tab=stats]').click();
       await snap("overview");
+      await xp("tab","Advanced");
+      await snap("advanced");
+      await page.locator("#statsInsightsBtn").click();
+      await snap("deepInsights");
+      await page.locator("#statsOutput").evaluate(el=>el.scrollIntoView());
+      await page.screenshot({path:"../../lower.png"});
+      for(const mode of ["Coaching","Trends","Graphs","Routines","Pressure","Research"]){
+        await page.locator(".stats-internal-nav .ui-more").evaluate(el=>el.open=true);
+        await page.locator("#stats"+mode+"Btn").click({timeout:3000});
+        await snap("advanced"+mode);
+        await page.locator("#statsOutput").evaluate(el=>el.scrollIntoView());
+        await page.screenshot({path:"../../below"+mode+".png"});
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+      }
+      await xp("tab","Overview");
       for(const name of ["Skills","Progress","Insights","Overview"]){
         await xp("tab",name);await snap("xp"+name);
       }
@@ -415,7 +436,19 @@ async function run(){
     await click64('[data-action=cb-preview]');
     assert.equal(await page.locator(".cb-list>div").count(),9);
     await click64('#cbSheet [data-action=cb-start]');
+    await click64(".session-details summary");
+    await page.selectOption("[data-field=energy]","4");
+    await page.fill("[data-field=variation]","Straight red");
     await click64('#focusV2Modal [data-state=logging]');
+    await click64('[data-action=focus-v2-toggle-settings]');
+    await click64('.focus-v2-settings-panel .flow-options summary');
+    await page.selectOption('#focusV2Body [data-flow=reach]',"Thumb mode");
+    await click64('[data-action=focus-v2-toggle-settings]');
+    await page.evaluate(()=>fixture.setMode("numeric"));
+    await click64('[data-action=cb-total][data-value="10"]');
+    assert.equal(await page.locator('.readout strong').innerText(),"10");
+    await click64('.clock-row [data-key=Clear]');
+    await page.evaluate(()=>fixture.setMode("success-failure"));
     await click64('[data-outcome=miss]');
     await click64('.cb-tags [data-value=Pace]');
     assert.equal(await page.evaluate(()=>fixture.data.logs.at(-1).mistakeTag),"Pace");
@@ -424,7 +457,7 @@ async function run(){
     await page.selectOption("#cbAdd",{index:1});
     await click64('[data-action=cb-add]');
     assert.equal(await page.locator(".flow-plan>div").count(),10);
-    await click64('[data-action=cb-pause]');
+    await click64('.flow-plan [data-action=cb-pause]');
     await reload();
     await page.evaluate(()=>fixture.activateTab("practice"));
     await click64('#resumePractice');
@@ -440,6 +473,24 @@ async function run(){
     await page.waitForSelector("#sessionSummary .cb-end",{timeout:3000});
     assert.match(await page.locator(".cb-end").innerText(),/Pace/);
     assert.equal(await page.evaluate(()=>fixture.data.logs.length),6);
+    await click64('#sessionSummary [data-action=cb-report]');
+    await page.selectOption("#reportPeriod","Entire history");
+    assert.match(await page.locator("#reportCount").innerText(),/6 results/);
+    await page.selectOption("#reportPeriod","Custom dates");
+    assert.match(await page.locator("#reportCount").innerText(),/1 result/);
+    await page.selectOption("#reportPeriod","Last session");
+    const reviewDownload=page.waitForEvent("download",{timeout:4500});
+    if(process.env.TEST_CHANNEL==="msedge")await page.screenshot({path:"../../ai-report.png"});
+    await click64('[data-action=cb-download]');
+    const report=JSON.parse(require("fs").readFileSync(await (await reviewDownload).path(),"utf8"));
+    assert.equal(report.results.length,1);
+    assert.equal(report.periodBests[0].score,0);
+    assert.equal(report.results[0].setup.variation,"Straight red");
+    assert.equal(report.results[0].context.energy,"4");
+    assert.equal(report.results[0].mistakeTag,"Pace");
+    assert.ok(report.results[0].elapsedMs>=0);
+    assert.equal(report.sessions[0].reflection.note,undefined);
+    await click64('#cbSheet [data-action=cb-close]');
     console.log("OK comeback after 210 days, tag, pause, recovery and finish");
     await restore(practiceHistory([4,3,2,1,0]));
     await reload();

@@ -1,5 +1,5 @@
-import {successSessions, sessionEvidence, betaPosterior, RETURN_GAP_DAYS} from "./bayesian.js?v=6.4.0";
-import {escapeHtml} from "./utils.js?v=6.4.0";
+import {successSessions, sessionEvidence, betaPosterior, RETURN_GAP_DAYS} from "./bayesian.js?v=7.0.0";
+import {escapeHtml} from "./utils.js?v=7.0.0";
 
 const DAY = 86400000;
 const rate = rows => rows.reduce((n,r)=>n+r.score,0) / rows.reduce((n,r)=>n+r.attempts,0);

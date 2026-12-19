@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Snooker Practice Log 6.4.0</title>
+  <title>Snooker Practice Log 7.0.0</title>
   <meta name="theme-color" content="#102b22" id="themeColorMeta" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 
-  <script src="early-theme.js?v=6.4.0"></script>
-  <link rel="manifest" href="manifest.json?v=6.4.0" />
-  <link rel="stylesheet" href="styles.css?v=6.4.0" />
-  <link rel="stylesheet" href="interface.css?v=6.4.0" />
-  <link rel="icon" href="icon.svg?v=6.4.0" type="image/svg+xml" />
+  <script src="early-theme.js?v=7.0.0"></script>
+  <link rel="manifest" href="manifest.json?v=7.0.0" />
+  <link rel="stylesheet" href="styles.css?v=7.0.0" />
+  <link rel="stylesheet" href="interface.css?v=7.0.0" />
+  <link rel="icon" href="icon.svg?v=7.0.0" type="image/svg+xml" />
 </head>
 <body id="snooker">
   <header class="app-header">
@@ -239,7 +239,7 @@
                 <input id="smartBuilderEtuConstraints" type="checkbox" />
                 Legacy ETU caps disabled
               </label>
-              <p class="muted small" style="margin-top:4px;">v6.4.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
+              <p class="muted small" style="margin-top:4px;">v7.0.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
               <label style="margin-top:10px;display:block;">Same-day exposure guard</label>
               <select id="smartBuilderSameDayGuard">
                 <option value="allow">Allow repeats today</option>
@@ -812,8 +812,8 @@
 
       <div class="templates-tab-panel hidden" data-templates-panel="skills">
         <div class="card skill-manager-card">
-          <h2>Skill Tag Manager</h2>
-          <p class="muted">Manage the controlled vocabulary used by exercise primary skills, secondary tags, transfer tags, recommendations, and analytics. The app stores stable IDs to avoid duplicates.</p>
+          <h2>Skills</h2>
+          <p class="muted">Organize drills by primary skill and supporting skills.</p>
           <input id="skillEditId" type="hidden" />
           <div class="grid two">
             <div>
@@ -880,8 +880,8 @@
 
       <div class="templates-tab-panel hidden" data-templates-panel="routine-studio">
         <div class="card routine-studio-lite-card">
-          <div class="routine-console-titlebar"><div><h2>Routine Management Console</h2><p class="muted small">Mobile-safe studio by default. Use the desktop version for full-screen spreadsheet editing; the selected routine editor opens below the grid.</p></div><div class="routine-console-title-actions"><button id="routineConsoleDesktopToggle" type="button" class="secondary routine-console-desktop-open" data-action="routine-console-desktop-open">Desktop version</button><button type="button" class="secondary routine-console-desktop-close" data-action="routine-console-desktop-close">Back to app</button></div></div>
-          <div class="routine-console-compact-intro"><span class="routine-console-mode-pill">Desktop governance console</span><span class="muted small">Schema, packs, grid, graphs, validation and metadata editing.</span><details><summary>About</summary><p class="muted small">Load the app routine database, scan parameters, relationships, tags and weights, edit routine metadata, validate schema quality, and prepare routine packs without compiling anything.</p></details></div>
+          <div class="routine-console-titlebar"><div><h2>Exercise console</h2><p class="muted small">Review exercise details, edit drills and manage packs.</p></div><div class="routine-console-title-actions"><button id="routineConsoleDesktopToggle" type="button" class="secondary routine-console-desktop-open" data-action="routine-console-desktop-open">Desktop version</button><button type="button" class="secondary routine-console-desktop-close" data-action="routine-console-desktop-close">Back to app</button></div></div>
+          <div class="routine-console-compact-intro"><span class="routine-console-mode-pill">Desktop tools</span><span class="muted small">Schema, packs, grid, graphs, validation and metadata editing.</span><details><summary>About</summary><p class="muted small">Load the app routine database, scan parameters, relationships, tags and weights, edit routine metadata, validate schema quality, and prepare routine packs without compiling anything.</p></details></div>
           <div id="routineStudioSummary" class="analytics-note routine-summary-compact">Routine Console will load the routine schema audit here.</div>
           <div id="routineConsoleOverview" class="routine-console-overview"></div>
           <div id="routineSemanticReadinessDashboard" class="routine-semantic-readiness-dashboard"></div>
@@ -1175,8 +1175,8 @@
 
       <div class="templates-tab-panel hidden" data-templates-panel="tables">
       <div class="card" id="tableDatabasePanel">
-        <h2>Table/Venue Database</h2>
-        <p class="muted">Create and edit table names. Historical logs use a stable table ID, so renaming a table keeps stats linked to the same actual table.</p>
+        <h2>Tables</h2>
+        <p class="muted">Rename a table without losing its practice history.</p>
         <div class="grid two">
           <div><label>Table name</label><input id="tableNameInput" placeholder="e.g. Riley – Home table" /></div>
           <div><label>Table type / venue</label><input id="tableTypeInput" placeholder="e.g. Home, Club, Match table" /></div>
@@ -1215,7 +1215,7 @@
 
       <div class="plans-tab-panel active" data-plans-panel="daily">
         <div class="card">
-          <h2>Create daily training plan</h2>
+          <h2>Daily training plan</h2>
           <label>Plan name</label>
           <input id="planName" placeholder="e.g. Tuesday 60 min — Break-building focus" />
 
@@ -1315,7 +1315,7 @@
     <section id="stats" class="panel">
       <div class="card">
         <h2>Stats</h2><div id="weekChart"></div>
-        <p class="muted">Stats are organized as a progressive workflow: Core first, Coaching for decisions, Advanced for analysis, and Research isolated for experimental diagnostics.</p>
+        
         <div class="stats-subtabs stats-internal-nav stats-hub-nav" role="tablist" aria-label="Stats sections">
           <div class="stats-nav-group" aria-label="Core stats">
             <span class="stats-nav-label">Core</span>
@@ -1456,7 +1456,7 @@
         </div>
         
         <div class="card nested" id="phaseOneInsightsPanel">
-          <h3>Phase 1 Training Insights <button type="button" class="stat-help" data-action="field-help" data-help-key="phaseOneInsights">?</button></h3>
+          <h3>Training insights <button type="button" class="stat-help" data-action="field-help" data-help-key="phaseOneInsights">?</button></h3>
           <p class="muted">Expected vs actual performance, session peak window, and context effects.</p>
           <div id="phaseOneInsightsOutput"></div>
         </div>
@@ -1586,6 +1586,8 @@
       </div>
 
       <div class="data-tab-panel hidden" data-data-panel="import-export">
+        <div class="card"><h2>History health</h2><p class="muted">Check scores, exercise settings and session links. Review each change before applying it.</p><button data-action="cb-health" type="button">Review history</button></div>
+        <div class="card"><h2>Practice analysis</h2><p class="muted">Choose a period and a coaching question. Download a separate report for AI review.</p><button type="button" data-action="cb-report">AI practice report</button></div>
         <div class="data-subnav" aria-label="Import/export subsections">
           <button type="button" class="data-subnav-btn active-subtab" disabled>Data & backups</button>
         </div>
@@ -1738,7 +1740,7 @@
         </div>
       </div>
     </section>
-    <footer>Snooker Practice Log · 6.4.0 · Build 2026-12-18 22:17 UTC</footer>
+    <footer>Snooker Practice Log · 7.0.0 · Build 2026-12-19 13:41 UTC</footer>
   </main>
 
 
@@ -1880,7 +1882,7 @@
     <span>Local-first PWA. No account. No backend. Export JSON backups regularly.</span>
   </footer>
 
-  <script type="module" src="app.js?v=6.4.0"></script>
+  <script type="module" src="app.js?v=7.0.0"></script>
 </body>
 
 

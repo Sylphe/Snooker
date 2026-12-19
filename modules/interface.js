@@ -86,8 +86,27 @@ export function mountInterface(){
   studio.children[2].textContent="Console";
   studio.children[3].textContent="Tables";
   studio.children[4].textContent="Skills";
+  const heading=el("#plans .templates-hub-card h2");
+  heading.textContent=el("#templates .templates-hub-card h2").textContent;
+  const newExercise=document.createElement("button");
+  newExercise.type="button";newExercise.className="plans-create";newExercise.textContent="＋ New";
+  newExercise.onclick=()=>{el("#plans [data-templates-tab=exercises]").click();if(!by("uiExerciseEditor").open)el("#templates .xp-create").click()};
+  heading.append(newExercise);
+  const plansNav=studio.cloneNode(true);
+  plansNav.setAttribute("aria-label","Library sections");
+  for(const button of plansNav.children){
+    const current=button.dataset.action==="open-library-plans";
+    button.classList.toggle("active-subtab",current);
+    button.setAttribute("aria-selected",String(current));
+    if(!current)button.dataset.action="library-section";
+  }
+  el("#plans .library-quick-nav").replaceWith(plansNav);
   const stats=el(".stats-internal-nav");
-  const other=advanced(stats.parentElement,"More analysis",[...stats.querySelectorAll(".stats-nav-group")].slice(2));
+  const groupsInStats=stats.querySelectorAll(".stats-nav-group");
+  groupsInStats[0].append(by("statsCoachingBtn"));
+  groupsInStats[0].setAttribute("aria-label","Analysis sections");
+  groupsInStats[1].remove();
+  const other=advanced(stats.parentElement,"More analysis",[...stats.querySelectorAll(".stats-nav-group")].slice(1));
   stats.after(other);
   stats.append(other);
   for(const field of document.querySelectorAll("select[id],input[id],textarea[id]")){
