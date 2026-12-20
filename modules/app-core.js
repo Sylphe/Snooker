@@ -1,34 +1,36 @@
-import {installBrowse87} from "./browse87.js?v=8.7.0";
-import {openTable84} from "./tables84.js?v=8.7.0";
-import {load84,put84,measure84,export84} from "./pockets84.js?v=8.7.0";
-import {challenge83} from "./challenge83.js?v=8.7.0";
-import {kind82,init82,render82,action82,detail82} from "./scoring82.js?v=8.7.0";
-import {installVoiceScore84} from "./logging84.js?v=8.7.0";
-import {readUpdates} from "./update81.js?v=8.7.0";
-import {merge81,stageBook,step81} from "./library81.js?v=8.7.0";
-import {openReview} from "./review81.js?v=8.7.0";
-import {openMedia} from "./media81.js?v=8.7.0";
-import {openRoute} from "./session78.js?v=8.7.0";
-import {openScratch} from "./scratch78.js?v=8.7.0";
-import {readBundle,sampleBundle} from "./exchange79.js?v=8.7.0";
-import {baseline79} from "./experiments.js?v=8.7.0";
-import {prefs77,panel77,install77} from "./preferences77.js?v=8.7.0";
-import {development} from "./development.js?v=8.7.0";
-import {cleanDiagram,readExercise} from "./diagram-data.js?v=8.7.0";
-import {board,canonical} from "./table.js?v=8.7.0";
-import {openDesigner} from "./designer.js?v=8.7.0";
-import {measurements,rules,calculate,itinerary,proposal,compareHistory,snapshots} from "./practice72.js?v=8.7.0";
-import {FORMAT,readProgramme,frequency,coachingTemplate,recommendBenchmarks} from "./coach.js?v=8.7.0";
-import {health,recoverSession,trackerType,summarizeSet} from "./health.js?v=8.7.0";
-import {returnWindow,recovery,assessment} from "./comeback.js?v=8.7.0";
-import {experience} from "./experience.js?v=8.7.0";
-import {mountInterface, icon, todayHero, weekChart} from "./interface.js?v=8.7.0";
-import { cycleStep, chooseMode, evidenceFor, compose, alternatives, fits, totalMinutes, renderRoute, liveAdvice, outcomeText, modes as programmeNames } from "./smart-plan.js?v=8.7.0";
-import { renderDrillForecasts } from "./forecast.js?v=8.7.0";
-import { latestDecision, completeRecommendation } from "./recommendations.js?v=8.7.0";
-import { createAnalysisPass, createRenderQueue } from "./performance.js?v=8.7.0";
-import { createRoutineIndex, dailyLoad, localDateKey, mergeHistory, mergeById } from "./history.js?v=8.7.0";
-import { validateBackupShape } from "./backup.js?v=8.7.0";
+import {page88,setup88,review88,preferences88} from "./practice88.js?v=8.8.0";
+import {score88,bindScore88} from "./score88.js?v=8.8.0";
+import {installBrowse87,enhanceHome88} from "./browse87.js?v=8.8.0";
+import {openTable84} from "./tables84.js?v=8.8.0";
+import {load84,put84,measure84,export84} from "./pockets84.js?v=8.8.0";
+import {challenge83} from "./challenge83.js?v=8.8.0";
+import {kind82,init82,render82,action82,detail82} from "./scoring82.js?v=8.8.0";
+import {installVoiceScore84} from "./logging84.js?v=8.8.0";
+import {readUpdates} from "./update81.js?v=8.8.0";
+import {merge81,stageBook,step81} from "./library81.js?v=8.8.0";
+import {openReview} from "./review81.js?v=8.8.0";
+import {openMedia} from "./media81.js?v=8.8.0";
+import {openRoute} from "./session78.js?v=8.8.0";
+import {openScratch} from "./scratch78.js?v=8.8.0";
+import {readBundle,sampleBundle} from "./exchange79.js?v=8.8.0";
+import {baseline79} from "./experiments.js?v=8.8.0";
+import {prefs77,panel77,install77} from "./preferences77.js?v=8.8.0";
+import {development} from "./development.js?v=8.8.0";
+import {cleanDiagram,readExercise} from "./diagram-data.js?v=8.8.0";
+import {board,canonical} from "./table.js?v=8.8.0";
+import {openDesigner} from "./designer.js?v=8.8.0";
+import {measurements,rules,calculate,itinerary,proposal,compareHistory,snapshots} from "./practice72.js?v=8.8.0";
+import {FORMAT,readProgramme,frequency,coachingTemplate,recommendBenchmarks} from "./coach.js?v=8.8.0";
+import {health,recoverSession,trackerType,summarizeSet} from "./health.js?v=8.8.0";
+import {returnWindow,recovery,assessment} from "./comeback.js?v=8.8.0";
+import {experience} from "./experience.js?v=8.8.0";
+import {mountInterface, icon, todayHero, weekChart} from "./interface.js?v=8.8.0";
+import { cycleStep, chooseMode, evidenceFor, compose, alternatives, fits, totalMinutes, renderRoute, liveAdvice, outcomeText, modes as programmeNames } from "./smart-plan.js?v=8.8.0";
+import { renderDrillForecasts } from "./forecast.js?v=8.8.0";
+import { latestDecision, completeRecommendation } from "./recommendations.js?v=8.8.0";
+import { createAnalysisPass, createRenderQueue } from "./performance.js?v=8.8.0";
+import { createRoutineIndex, dailyLoad, localDateKey, mergeHistory, mergeById } from "./history.js?v=8.8.0";
+import { validateBackupShape } from "./backup.js?v=8.8.0";
 
 const analysisPass = createAnalysisPass();
 const routineIndex = createRoutineIndex();
@@ -39,8 +41,8 @@ const STORAGE_KEY = "snookerPracticePWA.v3";
 const OLD_KEYS = ["snookerPracticePWA.v1", "snookerPracticePWA.v2"];
 const QUICK_RESUME_COLLAPSED_KEY = "snookerQuickResumeCollapsed";
 const SMART_RECOMMENDATION_MODE_KEY = "snookerSmartRecommendationMode";
-import { APP_VERSION, APP_BUILD_TIMESTAMP } from "./version.js?v=8.7.0";
-import { smoothEvidence, shrinkageWeight, shrinkTowardPrior, thompsonRecommendationSample, kalmanCurrentFormEstimate, bayesianChangePointEstimate } from "./inference.js?v=8.7.0";
+import { APP_VERSION, APP_BUILD_TIMESTAMP } from "./version.js?v=8.8.0";
+import { smoothEvidence, shrinkageWeight, shrinkTowardPrior, thompsonRecommendationSample, kalmanCurrentFormEstimate, bayesianChangePointEstimate } from "./inference.js?v=8.8.0";
 import {
   uuid,
   structuredCloneSafe,
@@ -57,7 +59,7 @@ import {
   sortedBy,
   safeMax,
   safeMin
-} from "./utils.js?v=8.7.0";
+} from "./utils.js?v=8.8.0";
 import {
   THEME_MODE_KEY,
   SESSION_FOCUS_MODE_KEY,
@@ -76,7 +78,7 @@ import {
   getRawStoredThemeMode,
   resolveThemeMode,
   applyThemeToDocument
-} from "./settings.js?v=8.7.0";
+} from "./settings.js?v=8.8.0";
 import {
   avg,
   stdDev,
@@ -99,7 +101,7 @@ import {
   recommendedAllocationFocus,
   computePredictorContributions,
   predictorRecommendationLabel
-} from "./analytics.js?v=8.7.0";
+} from "./analytics.js?v=8.8.0";
 import {
   betaPosterior, supportsPrior, RETURN_GAP_DAYS,
   BAYESIAN_DECAY_HALF_LIFE_DAYS,
@@ -110,7 +112,7 @@ import {
   bayesianAdvice,
   bayesianRecommendationSignal,
   bayesianActionPolicy
-} from "./bayesian.js?v=8.7.0";
+} from "./bayesian.js?v=8.8.0";
 import {
   makeTimerState,
   elapsedMsFromState,
@@ -119,7 +121,7 @@ import {
   readActiveSessionDraft,
   writeActiveSessionDraft,
   clearActiveSessionDraft
-} from "./session.js?v=8.7.0";
+} from "./session.js?v=8.8.0";
 import {
   createPressureSession,
   recordPressureEvent,
@@ -127,7 +129,7 @@ import {
   calculatePressureScore,
   pressureSummary,
   pressureLevelLabel
-} from "./pressure.js?v=8.7.0";
+} from "./pressure.js?v=8.8.0";
 import {
   recommendationMode,
   isRecommendationEligible,
@@ -139,7 +141,7 @@ import {
   adaptiveActionForState,
   scoreAdaptivePriority,
   scoreMixedStrategyRoutine
-} from "./recommendations.js?v=8.7.0";
+} from "./recommendations.js?v=8.8.0";
 import {
   INDEXEDDB_LOG_STORE,
   INDEXEDDB_SESSION_STORE,
@@ -153,7 +155,7 @@ import {
   idbPut,
   idbPutBundle,
   idbDelete
-} from "./store.js?v=8.7.0";
+} from "./store.js?v=8.8.0";
 
 
 
@@ -635,7 +637,7 @@ async function bootstrapIndexedDBStorage() {
     scheduleIndexedDBSync("bootstrap memory migration sync", true);
     saveCoreData("bootstrap memory migration core save");
   }
-  setTimeout(() => { repairBundledNolanMetadataSilently?.(); }, 500);
+  // Bundled metadata is available through explicit imports only.
   // Calculate statistics when the corresponding panel requests them.
   safeRenderAll("bootstrap renderAll");
 }
@@ -3862,7 +3864,7 @@ function migrateData(d) {
     routinePackVersion: r.routinePackVersion || r.packVersion || "",
     ...routineSetupMetaFromRoutine(r),
     metadataVersion: Number(r.metadataVersion || 1),
-    isCatalogueRoutine: !!(r.isCatalogueRoutine || r.canonicalId || r.catalogueId),
+    isCatalogueRoutine: r.isCatalogueRoutine ?? !!(r.canonicalId || r.catalogueId),
     isDeleted: !!r.isDeleted,
     deletedAt: r.deletedAt || "",
     sideMode: normalizeSideMode(r.sideMode || r.sideSplitMode || r.sideSplit || "none"),
@@ -4342,23 +4344,6 @@ function repairRoutineMetadataFromPack(pack, options={}) {
     });
   }
   return changed;
-}
-async function repairBundledNolanMetadataSilently() {
-  try {
-    if (!Array.isArray(data.routines) || !data.routines.some(r => String(r.routinePackSource || r.catalogueSource || "").toLowerCase().includes("nolan"))) return 0;
-    const response = await fetch("./routine-packs/nolan-benchmark-pack-v1.json", {cache:"no-store"});
-    if (!response.ok) return 0;
-    const pack = await response.json();
-    const changed = repairRoutineMetadataFromPack(pack, {sourceName: pack.packMeta?.name || "Nolan Benchmark Pack v1", sourceVersion: pack.packMeta?.version || "1.0.0"});
-    if (changed) {
-      saveData({render:"all", immediateIDB:true});
-      console.info(`Repaired setup-card metadata for ${changed} Nolan exercise${changed === 1 ? "" : "s"}.`);
-    }
-    return changed;
-  } catch(e) {
-    logAppError?.(e, "repairBundledNolanMetadataSilently");
-    return 0;
-  }
 }
 function benchmarkSourceLabel(routine={}) {
   return String(routine.benchmarkSource || routine.routinePackSource || "").trim();
@@ -5573,15 +5558,15 @@ const FOCUS_V2_INTENSITY_MODES = Object.freeze({ MINIMAL: "minimal", STANDARD: "
 const FOCUS_V2_INTENSITY_STORAGE_KEY = "snookerFocusModeV2IntensityMode";
 // Table preferences are local to this device. Session records remain portable.
 const flowFields = {
- behavior:["After saving",["Guided","Continuous","Session"]],
+ behavior:["After saving",["Session","Guided","Continuous"]],timer88:["Start timer",["auto","manual"]],
  theme:["Table theme",["App theme","Club","Blackout","Daylight"]],
- inputs:["Scoring controls",["Automatic","Numeric"]],
+ inputs:["Scoring controls",["Numeric","Automatic"]],
  reach:["Quick controls",["Standard","Thumb mode"]],
  history:["Recent attempts",["Show","Hide"]],
  hand:["Scoring hand",["Right","Left"]],
  size:["Table text",["Standard","Large"]],
  awake:["Keep screen awake",["On","Off"]],
- sound:["Save sound",["Off","On"]]
+ sound:["Save sound",["Off","On","Vibrate"]]
 };
 function flowRead(key,fallback){
  try { return JSON.parse(localStorage.getItem("snooker.flow."+key)) ?? fallback; } catch { return fallback; }
@@ -5590,10 +5575,10 @@ function flowWrite(key,value){
  try { if(value==null)localStorage.removeItem("snooker.flow."+key);else localStorage.setItem("snooker.flow."+key,JSON.stringify(value)); } catch {}
 }
 const flowPrefs=Object.fromEntries(Object.entries(flowFields).map(([k,[,choices]])=>{
- const v=flowRead(k,null); return [k,choices.includes(v)?v:choices[0]];
+ const v=flowRead(["inputs","behavior"].includes(k)?k+"88":k,null); return [k,choices.includes(v)?v:choices[0]];
 }));
 function flowForm(){
- return '<div class="flow-form">'+Object.entries(flowFields).map(([k,[label,choices]])=>
+ return '<div class="flow-form">'+Object.entries(flowFields).filter(([k])=>["theme","size"].includes(k)).map(([k,[label,choices]])=>
  `<label>${label}<select data-flow="${k}">${choices.map(v=>`<option ${v===flowPrefs[k]?"selected":""}>${v}</option>`).join("")}</select></label>`).join("")+'</div>';
 }
 let flowWake=null,flowRequest=false,flowAudio=null,flowBusy=false,flowLastSave=0;
@@ -5612,6 +5597,7 @@ async function flowPower(){
 }
 function flowTone(){
  try{
+  if(flowPrefs.sound==="Vibrate")return navigator.vibrate?.(25);
   if(flowPrefs.sound!=="On"||!flowAudio)return;
   const t=flowAudio.currentTime, o=flowAudio.createOscillator(), gain=flowAudio.createGain();
   o.frequency.value=740;gain.gain.setValueAtTime(.055,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.14);
@@ -5642,7 +5628,7 @@ function flowSetup(){
    }else $("weekChart").innerHTML=weekChart(data.logs||[]);
  });
  const panel=document.querySelector('[data-data-panel="settings"]');
- panel.insertAdjacentHTML("afterbegin",`<label class="flow-search">Search settings<input type="search" placeholder="Theme, scoring, vibration…" id="flowSearch"></label><details class="card flow-options" open><summary>At the table</summary>${flowForm()}${xpGestureSettings()}<p class="muted">Guided opens a review. Continuous resets for another attempt. Session moves to the next planned drill. Shot buttons save immediately.</p></details>`);
+ panel.insertAdjacentHTML("afterbegin",`<label class="flow-search">Search settings<input type="search" placeholder="Theme, scoring, vibration…" id="flowSearch"></label><details class="card flow-options"><summary>At the table</summary><p>Open the gear in any exercise for practice preferences.</p></details>`);
  $("flowSearch").oninput=e=>{
   const q=e.target.value.trim().toLowerCase();
   for(const card of panel.querySelectorAll(":scope > .card")){
@@ -5661,7 +5647,11 @@ function flowSetup(){
   }
   const k=e.target.dataset.flow;
   if(!Object.hasOwn(flowFields,k))return;
-  flowPrefs[k]=e.target.value;flowWrite(k,flowPrefs[k]);
+  if(k==="inputs"&&flowVisible()&&(focusV2Draft.dirty88||focusV2Draft.tracker||focusV2Draft.measure||focusV2Draft.special82?.shots||focusV2Draft.currentBreak)){
+    e.target.value=flowPrefs.inputs;return alert("Save or finish the current entry before changing scoring controls.");
+  }
+  flowPrefs[k]=e.target.value;flowWrite(["inputs","behavior"].includes(k)?k+"88":k,flowPrefs[k]);
+  if(k==="inputs"&&flowVisible())focusV2Draft.inputMode=liveMode88(getFocusV2RoutineSafe());
   document.querySelectorAll('[data-flow="'+k+'"]').forEach(el=>el.value=flowPrefs[k]);
   if(flowVisible()){
    const expanded=$("focusV2Body").querySelector("details.flow-options[open]");
@@ -5675,10 +5665,10 @@ function flowSetup(){
  document.addEventListener("visibilitychange",flowPower);
  window.addEventListener("pageshow",flowPower);
 }
-const flowDraftKeys=["split87","special82","askTag","lastTouch72","gap72","measure","tracker","loggingStartedAt","timerAutostartDelayEndsAt","lastBall","score","leftScore","rightScore","averageBreak","lowestBreak","attempt","timeMinutes","currentBreak","incrementalValue","timerStartedAt","timerElapsedBeforeStartMs","flowTimerBase","activeEntryField","inputMode","tableId","manual"];
+const flowDraftKeys=["dirty88","preview81","split87","special82","askTag","lastTouch72","gap72","measure","tracker","loggingStartedAt","timerAutostartDelayEndsAt","lastBall","score","leftScore","rightScore","averageBreak","lowestBreak","attempt","timeMinutes","currentBreak","incrementalValue","timerStartedAt","timerElapsedBeforeStartMs","flowTimerBase","activeEntryField","inputMode","tableId","manual"];
 window.addEventListener("pagehide",()=>flowCheckpoint());
 function flowCheckpoint(){
- if(!activeSession||flowBusy||focusV2Draft.state!=="logging")return;
+ if(!activeSession||flowBusy||!focusV2Draft.loggingStartedAt||(!focusV2Draft.dirty88&&focusV2Draft.state!=="logging"))return;
  const d=focusV2Draft;
  flowWrite("entry",{session:activeSession.id,index:activeSession.index,routine:d.routineId,count:activeSession.completedLogs?.length||0,values:Object.fromEntries(flowDraftKeys.map(k=>[k,d[k]]))});
 }
@@ -6203,12 +6193,13 @@ function endMenu(){
  const s=activeSession;if(!s)return;
  const route=itinerary(data,{...s,originalIds:s.routineIds});
  const hasResults=s.completedLogs.length||data.unscored?.some(x=>x.sessionId===s.id&&x.resultStatus!=="Not started");
- cbSheet("Practice options",`<div class="personal70 end87"><p><b>${htmlText(s.planName)}</b><br>${route.done} of ${route.ids.length} recorded. Saved scores stay in History.</p>
+ cbSheet("Session options",`<div class="personal70 end87"><p><b>${htmlText(s.planName)}</b><br>${route.done} of ${route.ids.length} recorded. Saved scores stay in History.</p>
  ${vbtn("later","Pause & leave · resume later","","primary")}
+ ${cbButton("unrated","Skip drill or stop without scoring")}
  ${vbtn("discard",hasResults?"Finish now · keep results":"Discard empty session")}
  ${s.completedLogs.length?vbtn("finish","Finish with optional ratings"):""}
  <details><summary>More options</summary>
- ${cbButton("unrated","Leave current drill without scoring")}
+
  <label>Unfinished drill<select id="status82"><option value="Not started">Not started</option><option value="Abandoned">Abandoned after starting</option></select></label>
  <label>Reason (optional)<input id="stop72" maxlength="160" placeholder="Why did you stop?"></label>
  ${route.pending.length?vbtn("carry","Keep remaining drills for next time"):""}</details></div>`);
@@ -6407,7 +6398,7 @@ async function vAction(a,id){
   const ack=vSettings().ack||[];
   if(vSave({ack:ack.includes(id)?ack.filter(x=>x!==id):[...ack,id]}))historyPanel();return;
  }
- case "metric":return metricSetup(getFocusV2RoutineSafe());
+ case "metric":focusV2Draft.settingsOpen=false;renderFocusV2ModalSafe();return metricSetup(getFocusV2RoutineSafe());
  case "begin":return beginMetric();
  default:return measureAction(a,id);
  }
@@ -6440,7 +6431,7 @@ function setLaunch(r){
  const kind=trackerType(r),conflict=r.scoring==="success_rate"&&!r.shotsPerSet&&+r.attemptsPerSession>0&&+r.attempts>0&&+r.attempts!==+r.attemptsPerSession;
  return '<div class="start68">'+(conflict?'<p>Check shot count · exercise '+Number(r.attempts)+' vs session '+Number(r.attemptsPerSession)+'. Confirm the set size below or review History health.</p>':"")+
  (kind&&(!routineUsesSideSplit(r)||kind!=="Breaks"&&getRoutineAttemptMode(r)==="shared")?cbButton("track",kind+" · track sets","secondary",kind):"")+
- vbtn("metric","Scoring rules")+vbtn("end","End / pause")+cbButton("unrated","No score · abandoned or not started")+'</div>';
+ vbtn("metric","Additional scoring rules")+'</div>';
 }
 function setView(r){
  const t=focusV2Draft.tracker,b=cbButton,v=t.events,breaks=t.kind==="Breaks",clear=t.kind==="Clearance",safety=t.kind==="Safety";
@@ -6487,27 +6478,29 @@ document.addEventListener("change",e=>{
 });
 async function setAction(action,value){
  const d=focusV2Draft,s=activeSession,r=getFocusV2RoutineSafe();
- if(!s||flowBusy||s.pausedAt)return;
+ if(!s||flowBusy||s.pausedAt&&action!=="unrated")return;
  if(historyLocked||storageReadOnlyMode)return showTransientNotice("Storage is unavailable. Keep this score open.","warn");
  if(action==="unrated"){
   if(!value){
-    pSheet("Leave this exercise",'<p>No score will be saved. Any earlier results stay in your history.</p>'+cbButton("unrated","Abandoned · started but stopped","secondary","Abandoned")+cbButton("unrated","Not started · skip","secondary","Not started")+cbButton("unrated","Practised without scoring","secondary","Practice only"));return;
+    pSheet("Skip this drill",'<p>Unsaved input will be cleared. Earlier results stay in History.</p><label>Reason (optional)<input id="skipReason88" maxlength="160" placeholder="Why stop this drill?"></label>' +cbButton("unrated","Abandoned · started but stopped","secondary","Abandoned")+cbButton("unrated","Not started · skip","secondary","Not started")+cbButton("unrated","Practised without scoring","secondary","Practice only"));return;
   }
   const status=["Abandoned","Not started","Practice only"].includes(value)?value:null;
   $("cbSheet")?.close();
   if(!status)return;
+  if(s.pausedAt){s.pausedMs=(s.pausedMs||0)+Date.now()-s.pausedAt;s.pausedAt=0;s.resumeClock=false}
   if(status==="Not started"&&s.index===s.routineIds.length-1&&!s.completedLogs.length&&!data.unscored?.some(x=>x.sessionId===s.id&&x.resultStatus!=="Not started")){
    await completeSession();closeFocusV2TestSafe();return;
   }
-  const row={id:uuid(),createdAt:new Date().toISOString(),sessionId:s.id,routineId:r.id,routineName:r.name,resultStatus:status,exerciseOrder:s.index+1};
+  const row={id:uuid(),createdAt:new Date().toISOString(),reason:$("skipReason88")?.value.trim()||"",sessionId:s.id,routineId:r.id,routineName:r.name,resultStatus:status,exerciseOrder:s.index+1};
   (data.unscored??=[]).push(row);
   if(!saveCoreData("unscored practice")){data.unscored.pop();return showTransientNotice("Could not save practice.","warn")}
   (s.unscoredIds??=[]).push(row.id);flowWrite("entry",null);persistActiveSession();
   if(s.index<s.routineIds.length-1)return focusV2GoToNextExerciseSafe();
-  if(s.completedLogs.length)return focusV2OpenPostSessionReflectionSafe();
+  if(s.completedLogs.length)return finishNow87();
   await completeSession();closeFocusV2TestSafe();return showTransientNotice("Saved in History health · Unscored practice");
  }
  if(action==="track"){
+  d.settingsOpen=false;
   const total=Math.max(1,Number(value==="Clearance"?r.totalUnits:r.shotsPerSet||r.attempts)||focusV2DefaultAttemptsSafe(r));
   d.tracker={kind:value,total,split:routineUsesSideSplit(r),sides:[],side:"Left",sets:r.setsPerSession||1,left:total,actual:total,events:[],visits:1,errors:0,best:0};
   return setFocusV2StateSafe(FOCUS_V2_STATES.LOGGING);
@@ -7044,7 +7037,6 @@ function flowPlan(setup=false){
   return `<div class="${i===index?"current":""}"><b>${i+1}</b><span>${htmlText(r?.name||"Drill")}</span>${!setup&&i>index+1?cbButton("move","↑ Next","secondary",i):"<small>"+htmlText(status)+"</small>"}</div>`;
  }).join("");
  const tools=setup?"":`<section class="cb-tools"><label>Add an exercise<select id="cbAdd"><option value="">Choose from Library</option>${activeRoutines().map(r=>`<option value="${attrText(r.id)}">${htmlText(r.name)}</option>`).join("")}</select></label>${cbButton("add","Add")}</section>
- <section class="cb-tools">${vbtn("end","End practice")}${cbButton("pause","Pause session")}${index<s.routineIds.length-1?cbButton("skip","Skip drill"):s.completedLogs.length?cbButton("finish","Finish session"):""}</section>
  <button type="button" data-action="flow-plan">Back to scoring</button>`;
  return `<div class="flow-plan"><h2>${htmlText(s.planName||"Practice")}</h2>${pCue()}${cbButton("route78","Adjust session & time","primary")}${rows}${tools}</div>`;
 }
@@ -7066,6 +7058,7 @@ function cbPlanEdit(action,value){
  }
  s.plannedRoutineIds=[...s.routineIds];
  persistActiveSession();renderFocusV2ModalSafe();
+ if($("cbSheet")?.open)cbSheet("Session plan",flowPlan());
 }
 async function cbSkip(finish=false){
  const s=activeSession;
@@ -7203,7 +7196,7 @@ function focusV2SetIntensityModeSafe(mode) {
   focusV2SyncInputDraftSafe();
   focusV2Draft.intensityMode = mode;
   flowWrite("density77."+focusV2Draft.routineId,mode);
-  // Keep density changes local to the current exercise.
+  focusV2WriteIntensityModeSafe(mode);
   focusV2Draft.message = `Focus density set to ${focusV2IntensityLabelSafe(mode)}.`;
   renderFocusV2ModalSafe();
 }
@@ -7240,7 +7233,9 @@ function renderFocusV2IntensityRailSafe() {
 function toggleFocusV2SettingsSafe() {
   focusV2SyncInputDraftSafe();
   focusV2Draft.planOpen=false;
+  if(focusV2Draft.state==="reflection")focusV2SyncReflectionInputsSafe();
   focusV2Draft.settingsOpen = !focusV2Draft.settingsOpen;
+  $("focusV2Body").scrollTop=0;
   renderFocusV2ModalSafe();
 }
 function renderFocusV2SettingsPanelSafe() {
@@ -7386,7 +7381,7 @@ function renderFocusV2ContinuousFlowSafe(compact = false) {
   return `<div class="focus-v2-flow-strip ${compact ? "compact" : ""} ${enabled ? "active" : "manual"}"><span><b>${enabled ? "Continuous flow" : "Manual review"}</b><small>${htmlText(action)}</small></span><span><b>${htmlText(last)}</b><small>last</small></span><span><b>${numText(attempts)}</b><small>next attempt</small></span><span><b>${numText(saved)}</b><small>saved</small></span><span><b>${numText(elapsed)}</b><small>min</small></span></div>`;
 }
 function focusV2PrepareNextAttemptSafe(options = {}) {
-  focusV2Draft.special82=null;
+  focusV2Draft.dirty88=false;focusV2Draft.special82=null;
   focusV2Draft.lastBall=null;
   focusV2Draft.attempt = focusV2DefaultAttemptsSafe(getFocusV2RoutineSafe());
   focusV2Draft.score = "";
@@ -7697,7 +7692,7 @@ function openFocusV2TestSafe() {
   focusV2Draft = {
     state: FOCUS_V2_STATES.PRE,
     inputMode: FOCUS_V2_INPUT_MODES.NUMERIC,
-    intensityMode: flowRead("density77."+routine.id,focusV2ReadIntensityModeSafe()),
+    intensityMode: focusV2ReadIntensityModeSafe(),
     routineId: routine.id,
     tableId,
     attempt: focusV2DefaultAttemptsSafe(routine),
@@ -7740,14 +7735,16 @@ function openFocusV2TestSafe() {
   };
   focusV2ApplySessionMemorySafe(routine);
   flowSync(routine);
-  focusV2Draft.inputMode="numeric";
+  focusV2Draft.inputMode=liveMode88(routine);
   if(focusV2Draft.inputMode==="break-building")focusV2Draft.activeEntryField="break";
   flowRestore();
   if(focusV2Draft.tracker||focusV2Draft.measure)focusV2Draft.state="logging";
+  if(activeSession?.screen87&&["review","pre-shot"].includes(activeSession.screen87))focusV2Draft.state=activeSession.screen87;
   if(activeSession?.pausedAt){focusV2Draft.state=activeSession.screen87||"logging";focusV2PauseTimerSafe()}
   if(activeSession?.screen87==="review"&&focusV2Draft.savedCount&&focusV2Draft.state==="pre-shot")focusV2Draft.state="review";
   focusV2PersistSessionMemorySafe(routine);
   renderFocusV2ModalSafe();
+  if(history.state?.closedPractice88)history.replaceState({practice88:true},"");else if(!history.state?.practice88)history.pushState({practice88:true},"");
   $("focusV2Modal")?.classList?.remove("hidden");
   document.body?.classList?.add("focus-v2-active");
   flowPower();
@@ -7756,18 +7753,22 @@ function closeFocusV2TestSafe() {
   if(dictation){dictation.abort();dictation=null}
   focusV2StopTimerTickerSafe();
   $("focusV2Modal")?.classList?.add("hidden");
+  if(history.state?.practice88)history.replaceState({closedPractice88:true},"");
   document.body?.classList?.remove("focus-v2-active");
   flowPower();
   if (activeSession) {renderPracticeTodayCommand();refreshResumeCards();}
 }
 function setFocusV2StateSafe(state) {
   if (!Object.values(FOCUS_V2_STATES).includes(state)) state = FOCUS_V2_STATES.PRE;
+  if(focusV2Draft.state==="logging"){focusV2SyncInputDraftSafe();flowCheckpoint()}
+  focusV2Draft.settingsOpen=false;
+  const firstLog=!focusV2Draft.loggingStartedAt;
   focusV2Draft.state = state;
   if(activeSession){activeSession.screen87=state;persistActiveSession();}
-  if (state === FOCUS_V2_STATES.LOGGING && !focusV2Draft.loggingStartedAt) focusV2Draft.loggingStartedAt = Date.now();
+  if(state==="logging"&&firstLog)focusV2Draft.loggingStartedAt=Date.now();
   if (state === FOCUS_V2_STATES.LOGGING && (focusV2Draft.inputMode || FOCUS_V2_INPUT_MODES.NUMERIC) === FOCUS_V2_INPUT_MODES.BREAK) focusV2Draft.activeEntryField = "break";
   if (state === FOCUS_V2_STATES.LOGGING) focusV2EnsureSideEntryFieldSafe(getFocusV2RoutineSafe());
-  if (state === FOCUS_V2_STATES.LOGGING) {if(!focusV2TimerElapsedMsSafe()&&!focusV2Draft.timerStartedAt&&!activeSession?.pausedAt)focusV2StartTimerSafe();else focusV2MaybeAutoStartTimerSafe();}
+  if(state==="logging"&&firstLog&&flowPrefs.timer88==="auto"&&!activeSession?.pausedAt)focusV2StartTimerSafe();
   renderFocusV2ModalSafe();
 }
 function setFocusV2InputModeSafe(mode) {
@@ -7915,22 +7916,6 @@ function renderFocusV2ModeRailSafe() {
 function renderFocusV2MetricCardSafe(label, value, sub = "") {
   return `<div class="focus-v2-metric"><span>${htmlText(label)}</span><strong>${htmlText(value === null || value === undefined || value === "" ? "—" : value)}</strong>${sub ? `<small>${htmlText(sub)}</small>` : ""}</div>`;
 }
-function renderFocusV2PreShotSafe(routine, stats) {
-  const mode = focusV2InputModeLabelSafe(focusV2Draft.inputMode || focusV2InferInputModeSafe(routine));
-  const attempts = focusV2DefaultAttemptsSafe(routine);
-  if (!Number(focusV2Draft.attempt || 0)) focusV2Draft.attempt = attempts;
-  return `<section class="focus-v2-pane focus-v2-pre focus-v2-pre-compressed focus-v2-pre-single-screen">
-    <div class="focus-v2-pre-identity"><span>${htmlText(focusV2ExercisePrefixSafe())} · ${numText(focusV2Draft.attempt || attempts)} attempts · ${htmlText(mode)}</span><h2>${htmlText(routine?.name || "Routine")}</h2><p>${htmlText(routine?.folder || "Unfiled")} / ${htmlText(routine?.subfolder || "General")}</p></div>
-    ${focusV2Draft.message?.includes("· Next drill")?`<div class="flow-next">${htmlText(focusV2Draft.message)}</div>`:""}
-    ${routine?.description ? `<p class="drill-note">${htmlText(routine.description)}</p>` : ""}
-    ${pCue()}${diagramBlock(routine,"practice")}
-    <div class="actions87">${vbtn("end","End / pause")}${cbButton("unrated","Skip drill")}</div>
-    <details class="flow-options"><summary>More scoring options &amp; history</summary>${setLaunch(routine)}${practiceDetails()}${cbSetup(routine)}${renderFocusV2PreShotSummarySafe(stats)}</details>
-    ${activeSession?.type==="plan"?`<details class="flow-options"><summary>Session plan · ${activeSession.routineIds.reduce((n,id,i)=>n+Number(activeSession.minutes78?.[i]||activeSession.guide?.drills?.[i]?.minutes||activeSession.returnPlan?.steps[i]||routineById(id)?.duration||0),0)} min</summary>${flowPlan(true)}</details>`:""}
-    <div class="focus-v2-pre-controls"><label class="focus-v2-table-select-card compact" for="focusV2TableSelect"><span>Table</span><select id="focusV2TableSelect" class="focus-v2-table-select">${focusV2TableOptionsSafe(focusV2Draft.tableId)}</select></label></div>
-    <div class="focus-v2-thumb-dock"><button type="button" class="primary focus-v2-primary focus-v2-full" data-action="focus-v2-state" data-state="${FOCUS_V2_STATES.LOGGING}">Start exercise &amp; timer</button></div>
-  </section>`;
-}
 function renderFocusV2NumpadSafe() {
   const keys = ["7","8","9","4","5","6","1","2","3",".","0","⌫"];
   return `<div class="focus-v2-numpad" aria-label="Numeric score pad">${keys.map(k => `<button type="button" class="focus-v2-key ${k === "Clear" ? "wide" : ""}" data-action="focus-v2-key" data-key="${attrText(k)}" ${k==="⌫"?'aria-label="Backspace"':""}>${htmlText(k)}</button>`).join("")}</div>`;
@@ -8045,16 +8030,111 @@ function renderFocusV2LoggingSafe(routine, stats) {
     ${count?button("state","Review shots",'class="commit" data-state="review"'):button("save-draft",(flowPrefs.behavior==="Continuous"?"Save & repeat ":flowPrefs.behavior==="Session"&&pos.left?"Save & next ":"Save score ")+line("M5 12l5 5L20 7"),'class="commit"')}
   </section>`;
 }
-function renderFocusV2ReviewSafe(routine, stats) {
-  const shots=["success-failure","time-attack"].includes(focusV2Draft.inputMode)?focusShots(routine,focusV2Draft.inputMode):[];
-  const last = shots.length ? shots.filter(l=>Number(l.score)>0).length+" of "+shots.length+" made" : focusV2Draft.lastSavedScore === null || focusV2Draft.lastSavedScore === undefined ? "No score saved yet." : `Score: ${focusV2Draft.lastSavedScore}`;
-  const type = focusV2InferHudTypeSafe(routine);
-  const pos = focusV2PlanPositionSafe();
-  const hasNextExercise = activeSession?.type === "plan" && Number(activeSession?.index || 0) < Number(activeSession?.routineIds?.length || 0) - 1;
-  const latest=flowSavedRows(routine).at(-1);
-  const next = hasNextExercise ? "Next exercise" : (type === "break" ? "Repeat break attempt" : type === "attempt" ? "Next pressure attempt" : "Repeat attempt");
-  return `<section class="focus-v2-pane focus-v2-review">${vbtn("end","End / pause")}${cbTagStrip()}${smartReviewNote()}<div class="focus-v2-review-card"><span>${htmlText(focusV2ExercisePrefixSafe())}</span><h2>${htmlText(last)}</h2><p>${htmlText(focusV2Draft.message || "Attempt saved in Focus Mode v2.")}</p><small>${numText(focusV2Draft.savedCount || 0)} entr${Number(focusV2Draft.savedCount || 0) === 1 ? "y" : "ies"} this session${pos.left?" · "+numText(pos.left)+" remaining":""}${focusV2Draft.tableId?" · "+htmlText(focusV2SelectedTableNameSafe()):""}</small></div><div class="focus-v2-rating-card">${hasNextExercise?'<div class="quick84"><button type="button" class="secondary" data-action="focus-v2-repeat-attempt">Repeat this drill</button><button type="button" class="secondary" data-action="cb-route78">Change next drill</button></div>':""}${latest?`<strong>Saved · ${numText(latest.timeMinutes)} min</strong><small>${numText(latest.effectiveAttempts||latest.attempts)} attempts${blankSafeNumber(latest.averageBreak)!==null?" · Average "+numText(latest.averageBreak):""}${blankSafeNumber(latest.lowestBreak)!==null?" · Lowest "+numText(latest.lowestBreak):""}</small>`:"<small>No entry saved for this drill.</small>"}</div><div class="focus-v2-thumb-dock"><button type="button" class="primary focus-v2-primary" data-action="focus-v2-next-or-repeat">${htmlText(next)}</button><button type="button" class="secondary" data-action="focus-v2-open-reflection">Finish & reflect</button><button type="button" class="secondary" data-action="finish87">Finish now</button></div></section>`;
+function nav88(r,stats,host){
+ const d=focusV2Draft,s=activeSession,state=d.state;
+ const pos=focusV2PlanPositionSafe(),plan=s.type==="plan",left=plan&&pos.left>0;
+ const title=r.name,subtitle=plan?(s.planName||"Plan").split(/\s+[·—]/)[0].slice(0,22)+" · "+pos.index+"/"+pos.total:"Single exercise";
+ const button=(a,label,cls="primary",extra="")=>`<button type="button" class="${cls}" data-action="${a}" ${extra}>${label}</button>`;
+ const book=stageBook(vSettings(),r.id),stage=book?.stages[auto81(r,book)],diagram=stage?.diagram||position73(r.id);
+ const preview=button("preview88",`${diagram?'<span class="mini88">'+board(diagram,true)+'</span>':""}<span>Table setup<small>${htmlText(stage?.label?.replace(/^\s*\d+:\d+\s*[|·–-]?\s*/,"")||"Diagram & instructions")}</small></span><b>›</b>`,"preview88");
+ const minutes=s.minutes78?.[s.index]||s.guide?.drills?.[s.index]?.minutes||s.returnPlan?.steps?.[s.index]||s.smartSessionMeta?.sequence?.[s.index]?.minutes||r.duration;
+ const current=l=>l.routineId===r.id&&(!l.exerciseOrder||l.exerciseOrder===s.index+1);
+ const logs=s.completedLogs.filter(current).reverse(),other=s.completedLogs.filter(l=>!current(l)).reverse();
+ const prev=stats.logs.filter(l=>l.sessionId!==s.id);
+ const density=d.intensityMode||"standard";
+ const special=kind82(r);
+ let content="",action="",live=false;
+ if(d.settingsOpen){
+   const scroll=host.scrollTop,advanced=host.querySelector(".prefs88 details")?.open;
+   const options=flowForm()+xpGestureSettings()+setLaunch(r);
+   host.innerHTML=page88({title:"Practice preferences",subtitle:"At the table",settings:true,content:preferences88(d,flowPrefs,options)});
+   if(advanced)host.querySelector(".prefs88 details").open=true;
+   host.scrollTop=scroll;return;
+ }
+ if(state==="reflection"){
+   host.innerHTML='<div class="focus-v2-shell"><button class="secondary" data-action="focus-v2-state" data-state="review">‹ Review</button>'+renderFocusV2PostSessionReflectionSafe()+'</div>';return;
+ }
+ if(state==="pre-shot"){
+   const details=pCue()+practiceDetails();
+   content=setup88(r,d,minutes,preview,focusV2TableOptionsSafe(d.tableId),details);
+   action=button("focus-v2-state",d.loggingStartedAt?"Return to log":flowPrefs.timer88==="manual"?"Open log":"Start exercise","primary",'data-state="logging"');
+ }else if(state==="review"){
+   content=review88({logs,other,routine:r,best:prev.length?Math.max(...prev.map(focusV2NumberFromLogSafe)):null,active:!logs.length||!!d.dirty88});
+   action=d.dirty88||!logs.length?button("focus-v2-state","Return to log","primary",'data-state="logging"'):left?button("focus-v2-next-or-repeat","Next exercise →"):button("finish87","Finish now");
+ }else{
+   const split=focusV2UsesSideSplitSafe(r),canSplit=r.scoring==="success_rate"&&routineUsesSideSplit(r);
+   const breaks=special!=="black"&&(r.scoring==="highest_break"||r.scoring==="break_target_consistency"||r.trackHighestBreak);
+   const perSide=getRoutineAttemptMode(r)==="per_side";
+   live=!!(d.tracker||d.measure||d.inputMode!=="numeric"||d.special82?.shots);
+   const layout=density==="minimal"?button("preview88","View setup","compact88"):preview;
+   content=layout;
+   if(live){
+     const markup=d.tracker?setView(r):d.measure?measureView(r,d.measure):special&&!d.special82?.manual?render82(r,d):renderFocusV2LoggingSafe(r,stats);
+     const section=document.createElement("div");section.innerHTML=markup;
+     section.querySelectorAll('.table-view>header,.live81,[data-action=cb-v-end],[data-action=cb-pause],[data-action=cb-unrated],#focusV2Title,[data-action=close-focus-v2-test]').forEach(x=>x.remove());
+     content+=section.innerHTML;
+   }else{
+     content+=score88({routine:r,d,stats,split,kind:special,canSplit,breaks,clock:focusV2TimerClockSafe(),density,htmlText,attrText,goal:stats.target,perSide});
+     const text=flowPrefs.behavior==="Continuous"?"Save & repeat":flowPrefs.behavior==="Guided"?"Save & review":left?"Save & next →":"Save & finish";
+     action=button("focus-v2-save-draft",text,"primary commit");
+   }
+ }
+ const oldScroll=host.scrollTop;
+ host.innerHTML=page88({title,subtitle,state,content,action,plan});
+ if(host.dataset.step88!==state||host.dataset.id88!==r.id)host.scrollTop=0;else host.scrollTop=oldScroll;
+ host.dataset.step88=state;host.dataset.id88=r.id;
+ if(host.querySelector(".score88"))bindScore88(host,d);
 }
+function showSetup88(){
+ const r=getFocusV2RoutineSafe(),book=stageBook(vSettings(),r.id);
+ const dlg=document.createElement("dialog");dlg.className="diagram88";dlg.setAttribute("aria-label","Table setup");
+ dlg.innerHTML=`<header><b>Table setup</b><button type="button" aria-label="Close preview">Done</button></header><h2>${htmlText(r.name)}</h2>
+ ${book?picker81(r,book,"live",auto81(r,book)):diagramBlock(r,"card")}
+ ${[["Setup",r.setupDescription],["Exercise",r.description],["Scoring",r.scoringRuleText]].filter(([,v])=>v).map(([k,v])=>'<h3>'+k+'</h3><p>'+htmlText(v)+'</p>').join("")}`;
+ document.body.append(dlg);dlg.querySelector("header button").onclick=()=>dlg.close();
+ dlg.onclose=()=>{dlg.remove();if(flowVisible())renderFocusV2ModalSafe()};
+ let origin;dlg.ontouchstart=e=>origin=e.touches[0];dlg.ontouchend=e=>{
+  if(!origin)return;const dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5&&book){
+   const i=auto81(r,book)+(dx<0?1:-1);dlg.querySelectorAll('[data-stage81=pick]')[i]?.click();
+  }
+ };
+ dlg.showModal();
+}
+if(window.visualViewport){
+ const adjustKeyboard88=()=>{
+  const vv=window.visualViewport,field=document.activeElement;
+  const keyboard=field?.closest("#focusV2Body")&&field.matches("input,textarea")&&vv.height<innerHeight-100;
+  document.documentElement.style.setProperty("--screen88",keyboard?vv.height+"px":"100dvh");
+  if(keyboard)requestAnimationFrame(()=>field.scrollIntoView({block:"center"}));
+ };
+ window.visualViewport.addEventListener("resize",adjustKeyboard88);
+ document.addEventListener("focusin",adjustKeyboard88);
+}
+function liveMode88(r){
+ if(flowPrefs.inputs!=="Automatic")return "numeric";
+ return kind82(r)||r.scoring==="highest_break"?"break-building":r.scoring==="success_rate"&&!routineUsesSideSplit(r)?"success-failure":"numeric";
+}
+function back88(){
+ const dlg=document.querySelector("dialog[open]:last-of-type")||document.querySelector("dialog[open]");
+ if(dlg){dlg.close();return}
+ if(!$("logEditModal")?.classList.contains("hidden"))return closeLogEditModal();
+ if(focusV2Draft.settingsOpen)return toggleFocusV2SettingsSafe();
+ if(focusV2Draft.state==="reflection")return setFocusV2StateSafe("review");
+ if(activeSession?.pausedAt)return closeFocusV2TestSafe();
+ endMenu();
+}
+window.addEventListener("popstate",()=>{
+ if(!flowVisible()||!activeSession||history.state?.practice88)return;
+ history.pushState({practice88:true},"");back88();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&flowVisible()&&!document.querySelector("dialog[open]")){
+  e.preventDefault();back88();
+ }
+});
+
+
 function renderFocusV2ModalSafe() {
   if(dictation){dictation.abort();dictation=null}
   const host = $("focusV2Body");
@@ -8070,41 +8150,11 @@ function renderFocusV2ModalSafe() {
     host.innerHTML='<section class="cb-paused"><small>ON A BREAK</small><h1 id="focusV2Title">Session paused</h1><p>Your timer is stopped and your current entry is kept.</p>'+cbButton("pause","Resume practice","primary")+vbtn("end","End practice")+'<button data-action="close-focus-v2-test">Close for now</button></section>';
     return;
   }
-  if(state==="logging"&&(focusV2Draft.special82?.shots||focusV2Draft.inputMode!=="numeric")&&!focusV2Draft.measure&&!focusV2Draft.tracker&&!focusV2Draft.special82?.manual&&kind82(routine)){host.innerHTML=render82(routine,focusV2Draft);return}
-  if(state==="logging"&&focusV2Draft.measure){host.innerHTML=measureView(routine,focusV2Draft.measure);return}
-  if(state==="logging"&&focusV2Draft.tracker){host.innerHTML=setView(routine);return}
-  const copy = focusV2StateCopySafe(state);
   const rows=data.logs;
   const cached=focusV2Draft.flowStats;
   const stats=cached?.rows===rows && cached.length===rows.length && cached.id===routine.id ? cached.value : focusV2StatsSafe(routine);
   focusV2Draft.flowStats={rows,length:rows.length,id:routine.id,value:stats};
-  if(state!==FOCUS_V2_STATES.LOGGING){focusV2Draft.planOpen=false;focusV2Draft.infoOpen=false}
-  if (state === FOCUS_V2_STATES.LOGGING) {
-    const previous = host.querySelector(".readout strong");
-    const oldSettings = host.querySelector(".focus-v2-settings-panel");
-    const width = host.querySelector(".goal-track i")?.style.width;
-    const scroll = host.scrollTop;
-    const focused = document.activeElement;
-    const key = host.contains(focused) && focused.closest("button")?.outerHTML;
-    host.innerHTML = renderFocusV2LoggingSafe(routine, stats);
-    if (key) Array.from(host.querySelectorAll("button")).find(b=>b.outerHTML===key)?.focus({preventScroll:true});
-    host.scrollTop = previous && !!oldSettings === !!focusV2Draft.settingsOpen ? scroll : 0;
-    const current = host.querySelector(".readout strong");
-    if (previous && current && previous.textContent !== current.textContent && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      current.animate([{transform:"scale(.93)"},{transform:"scale(1)"}],{duration:140});
-      const bar = host.querySelector(".goal-track i");
-      if (width && bar) bar.animate([{width},{width:bar.style.width}],{duration:200});
-    }
-    return;
-  }
-  host.scrollTop = 0;
-  let body = "";
-  if (state === FOCUS_V2_STATES.PRE) body = renderFocusV2PreShotSafe(routine, stats);
-
-  else if (state === FOCUS_V2_STATES.REVIEW) body = renderFocusV2ReviewSafe(routine, stats);
-  else body = renderFocusV2PostSessionReflectionSafe();
-  const contextBar = state === FOCUS_V2_STATES.PRE || state === FOCUS_V2_STATES.LOGGING ? "" : `<div class="focus-v2-current"><span>${htmlText(copy.eyebrow)}</span><strong>${htmlText(focusV2ExercisePrefixSafe())} · ${htmlText(routine?.name || "Routine")}</strong><em>${htmlText(routine?.folder || "Unfiled")} / ${htmlText(routine?.subfolder || "General")}</em></div>`;
-  host.innerHTML = `<div class="focus-v2-shell ${focusV2IntensityClassSafe()}"><header class="focus-v2-header"><div><p class="focus-v2-kicker">At the table</p><h1 id="focusV2Title">${htmlText(copy.title)}</h1><p>${htmlText(copy.body)}</p></div><div class="focus-v2-header-actions"><button type="button" class="focus-v2-gear" data-action="focus-v2-toggle-settings" aria-label="Scoring settings">⚙</button><button type="button" class="modal-close focus-v2-close" data-action="close-focus-v2-test">×</button></div></header>${renderFocusV2SettingsPanelSafe()}${renderFocusV2ProgressSafe()}${contextBar}${renderFocusV2MicroFeedbackSafe()}${body}</div>`;
+  return nav88(routine,stats,host);
 }
 function focusV2CurrentScoreValueSafe() {
   const mode = focusV2Draft.inputMode || FOCUS_V2_INPUT_MODES.NUMERIC;
@@ -8122,7 +8172,7 @@ function focusV2SyncInputDraftSafe() {
 document.addEventListener("input", event => {
   const el = event.target.closest?.("#focusV2Body [data-quick87]");
   if (!el) return;
-  focusV2Draft[el.dataset.quick87] = el.value;
+  focusV2Draft.dirty88=true;focusV2Draft[el.dataset.quick87] = el.value;
   const clock=$("focusV2Body").querySelector(".clock-row time");
   if(clock)clock.textContent=focusV2TimerClockSafe();
   const readout=$("focusV2Body").querySelector(".readout strong");
@@ -8327,6 +8377,10 @@ async function flowSave(options) {
     score=String(Math.max(left,right));
     options.special82={kind:"blue",sideBest:{left,right},side:right>left?"right":"left",best:+score};
   }
+  if(focusV2Draft.inputMode==="numeric"&&flowPrefs.timer88==="manual"&&!focusV2TimerElapsedMsSafe()&&!Number(focusV2Draft.timeMinutes)){
+    const input=$("focusV2Body").querySelector("[data-s88-edit-time]");input?.click();
+    return showTransientNotice("Enter minutes or start the timer.","warn");
+  }
   const isSideSplit = options.special82?.kind!=="blue" && focusV2UsesSideSplitSafe(routine);
   if (isSideSplit) {
     if (!focusV2SideScoreInputsPresentSafe()) { showTransientNotice("Enter both left and right scores first.", "warn"); return; }
@@ -8346,6 +8400,7 @@ async function flowSave(options) {
   if (focusV2Draft.lowestBreak !== "" && focusV2Draft.lowestBreak != null && Number(focusV2Draft.lowestBreak) > Number(score)) return showTransientNotice("Lowest break cannot exceed highest break.", "warn");
   if(isSideSplit&&[focusV2Draft.leftScore,focusV2Draft.rightScore].some(v=>!Number.isInteger(+v)||+v<0||(routine.scoring==="success_rate"&&+v>attempts)))return showTransientNotice("Check both side scores.","warn");
   if(avgBreakValue!==""&&(avgBreakValue>Number(score)||avgBreakValue<Number(focusV2Draft.lowestBreak||0)))return showTransientNotice("Average must fall between lowest and highest.","warn");
+  if(focusV2Draft.timeMinutes==="0")return showTransientNotice("Enter positive minutes or clear for the timer.","warn");
   if(Number(focusV2Draft.timeMinutes)>MAX_SINGLE_DRILL_MINUTES)return showTransientNotice("Check the entered duration.","warn");
   const entry = { special82:options.special82, breakEnd:options.breakEnd||"",mode: focusV2Draft.inputMode, score, averageBreak: avgBreakValue, averageBreakPerAttempt: avgBreakValue, lowestBreak: focusV2Draft.lowestBreak ?? "", leftSideScore: focusV2Draft.leftScore || "", rightSideScore: focusV2Draft.rightScore || "", combinedScore: isSideSplit ? focusV2SideCombinedScoreSafe() : "", attempt: attempts, attemptsPlanned: attempts, manualTime: focusV2Draft.timeMinutes !== "" && focusV2Draft.timeMinutes != null, timeMinutes: focusV2Draft.timeMinutes !== "" && focusV2Draft.timeMinutes != null ? focusV2Draft.timeMinutes : focusV2ElapsedMinutesSafe(), successCount: Number(focusV2Draft.successCount || 0), missCount: Number(focusV2Draft.missCount || 0), currentBreak: Number(focusV2Draft.currentBreak || 0) };
   const numericScore = Number(score || 0);
@@ -8374,14 +8429,21 @@ async function flowSave(options) {
   setFocusV2MicroFeedbackSafe(feedbackKind, options.message || feedbackText);
   if (focusV2Draft.tableId) { try { rememberTableId?.(focusV2Draft.tableId, ""); } catch (_) {} }
   focusV2PersistSessionMemorySafe(routine);
+  focusV2Draft.dirty88=false;
+  if(manual&&flowPrefs.behavior==="Session"&&!advance&&recorded){
+    await finishNow87();showTransientNotice("Saved · "+score,"ok",{label:"Edit",handler:()=>openLogEditModal(recorded.id)});return;
+  }
   if(advance){
     focusV2GoToNextExerciseSafe();
+    if(recorded)showTransientNotice("Saved · "+score,"ok",{label:"Undo",handler:()=>deleteLog(recorded.id)});
+
     focusV2Draft.message="Saved "+score+" · Next drill";
     setFocusV2MicroFeedbackSafe("save",focusV2Draft.message);
     renderFocusV2ModalSafe();
     return;
   }
   if (shouldReview) {
+    focusV2PauseTimerSafe();
     focusV2Draft.lastFlowAction = Number.isFinite(numericScore) && numericScore > previousBest ? "Review: new best" : "Review: target or benchmark reached";
     focusV2Draft.state = FOCUS_V2_STATES.REVIEW;
     if(activeSession){activeSession.screen87="review";persistActiveSession();}
@@ -8409,6 +8471,7 @@ function repeatFocusV2AttemptSafe(options = {}) {
   focusV2PrepareNextAttemptSafe({ action: focusV2IsNumericDefaultModeSafe() ? "Repeat highest-score entry" : "Manual repeat · next attempt ready" });
   focusV2Draft.message = "Ready for the next attempt.";
   setFocusV2MicroFeedbackSafe("ready", "Next attempt ready");
+  focusV2Draft.loggingStartedAt=0;
   setFocusV2StateSafe(FOCUS_V2_STATES.LOGGING);
 }
 function focusV2GoToNextExerciseSafe() {
@@ -11051,7 +11114,7 @@ function applySmartBuilderTemplateConstraintsSafe(ranked, template, etuContext, 
       if (benchmarkDiscount) constraintsApplied.push("Benchmark influence discounted outside benchmark-prep mode");
       const recommendationAudit = {
         ...currentAudit,
-        version:"8.7.0",
+        version:"8.8.0",
         templateModifier:roundSmartAuditNumber(c.modifier),
         benchmarkDiscountModifier:roundSmartAuditNumber(benchmarkDiscount),
         benchmarkModifier:roundSmartAuditNumber(Number(currentAudit.benchmarkModifier || 0) + benchmarkDiscount),
@@ -12105,8 +12168,8 @@ function smartBuilderRecommendationSanityLayerSafe(plan = {}) {
     const selectedKeys = rows.map(r => smartBuilderCanonicalStateKeySafe(r.state)).filter(Boolean);
     if (new Set(selectedKeys).size < selectedKeys.length) findings.push({severity:"risk", code:"duplicate_canonical_routine", label:"Duplicate routine lineage", detail:"The same canonical routine appears more than once."});
     const label = findings.some(f=>f.severity==="risk") ? "Risk flags" : findings.length ? "Watch flags" : "Passed";
-    return {version:"8.7.0", label, status:findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed", findings};
-  } catch (_) { return {version:"8.7.0", label:"Sanity unavailable", status:"watch", findings:[]}; }
+    return {version:"8.8.0", label, status:findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed", findings};
+  } catch (_) { return {version:"8.8.0", label:"Sanity unavailable", status:"watch", findings:[]}; }
 }
 function renderSmartBuilderRecommendationSanitySafe(plan) {
   try {
@@ -12134,8 +12197,8 @@ function smartBuilderContradictionEngineSafe(plan = {}) {
     }
     const status = findings.some(f=>f.severity==="critical") ? "critical" : findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed";
     const label = status === "passed" ? "No contradictions" : status === "watch" ? "Watch contradictions" : status === "risk" ? "Risk contradictions" : "Critical contradiction";
-    return {version:"8.7.0", status, label, findings, metrics:{benchmarkDensity:benchmarkRows.length/Math.max(1, rows.length), pressureDensity:pressureRows.length/Math.max(1, rows.length), highRiskDensity:highRiskRows.length/Math.max(1, rows.length)}};
-  } catch (_) { return {version:"8.7.0", status:"watch", label:"Contradiction engine unavailable", findings:[], metrics:{}}; }
+    return {version:"8.8.0", status, label, findings, metrics:{benchmarkDensity:benchmarkRows.length/Math.max(1, rows.length), pressureDensity:pressureRows.length/Math.max(1, rows.length), highRiskDensity:highRiskRows.length/Math.max(1, rows.length)}};
+  } catch (_) { return {version:"8.8.0", status:"watch", label:"Contradiction engine unavailable", findings:[], metrics:{}}; }
 }
 function renderSmartBuilderContradictionEngineSafe(plan) {
   try {
@@ -13749,7 +13812,7 @@ function smartBuilderPlanCacheKeySafe(goal, duration, strictness, phaseInfo, ses
     const routines = activeRoutines?.() || [];
     const lastLog = logs.length ? logs[logs.length - 1] : null;
     return JSON.stringify({
-      v:"8.7.0",
+      v:"8.8.0",
       day:localDateKey(),
       revision:data.updatedAt || "",
       goal,
@@ -14132,7 +14195,7 @@ function saveSmartSessionPlanSafe({start=false} = {}) {
     source: "smart_session_builder",
     smartSessionMeta: {
       programme:smartRoute.mode, cycle:smartRoute.cycle, sequence:captureRoute(),
-      version: "8.7.0",
+      version: "8.8.0",
       generatedAt: now,
       effectiveGoal: plan?.effectiveGoal || $("adaptiveGoal")?.value || "auto",
       targetMinutes: Number(plan?.targetMinutes || $("adaptiveDuration")?.value || 0) || "",
@@ -17693,7 +17756,7 @@ function openLogEditModal(id) {
   modal.classList.remove("hidden");
   document.body?.classList?.add("modal-open");
   bindModalFocusTrap(modal);
-  setTimeout(() => body.querySelector("input,select,textarea")?.focus(), 80);
+  setTimeout(() => body.querySelector(".edit-score:not([readonly]),.edit-left-side-score")?.focus(), 80);
 }
 let activeModalFocusTrap = null;
 function bindModalFocusTrap(modal) {
@@ -17738,8 +17801,7 @@ async function saveEditedLogFromModal() {
   if (modal) modal.dataset.saving = "1";
   if (btn) btn.disabled = true;
   try {
-    await saveEditedLog(id, form);
-    closeLogEditModal();
+    if(await saveEditedLog(id, form)===true)closeLogEditModal();
   } finally {
     if (modal) modal.dataset.saving = "";
     if (btn) btn.disabled = false;
@@ -17905,6 +17967,7 @@ async function saveEditedLog(id, formEl) {
   const persisted = await persistLogDelta(l, "saveEditedLog log put");
   if (!persisted && !indexedDBUnavailable) notifyUser("Edited log saved locally, but IndexedDB sync is pending.", "warn");
   saveData({render:"logEdit", idbSync:"skip", allowReadOnlyCleanup:true});
+  return true;
 }
 function makeRoutineSnapshotFromLog(l) {
   return {
@@ -17979,7 +18042,7 @@ function renderPracticeTodayCommandNow() {
   const hit = targetHitRate(logs);
   const resume = normalizePersistedSessionDraft(getPersistedActiveSession());
   const nextRoutine = resume ? routineById(resume.routineIds?.[resume.index]) : null;
-  box.innerHTML=todayHero(logs,totalTime,hit,resume,htmlText(nextRoutine?.name||"Session"))+home77(resume,logs)+cbHome(resume)+(resume?"":flowQuick()+'<details class="more77"><summary>My practice · plans & benchmarks</summary>'+personalHome()+'</details>');
+  box.innerHTML=todayHero(logs,totalTime,hit,resume,htmlText(nextRoutine?.name||"Session"))+home77(resume,logs)+cbHome(resume)+(resume?"":'<details class="more77"><summary>My practice · plans & benchmarks</summary>'+personalHome()+'</details>');
   if(!resume){
     const jumps=document.createElement("div");jumps.className="jump87";
     for(const [key,label] of [["freeRoutineSelect","Find exercise"],["planSelect","Find plan"]]){
@@ -17989,6 +18052,7 @@ function renderPracticeTodayCommandNow() {
     }
     box.querySelector(".daily-hero")?.after(jumps);
   }
+  enhanceHome88(box,resume);
   if ($("resumePractice")) {
     $("resumeSessionCard")?.classList.add("hidden");
     $("resumePractice").onclick = resumePersistedSession;
@@ -21103,7 +21167,7 @@ function enrichLogReferences(log) {
   const r = routineById(log.routineId);
   if (r) {
     log.routineNameSnapshot = log.routineNameSnapshot || log.routineName || r.name;
-    log.routineName = r.name;
+    log.routineName ||= r.name;
     log.category = log.category || r.category || "uncategorized";
     log.folder = log.folder || r.folder || "Unfiled";
     log.subfolder = log.subfolder || r.subfolder || "General";
@@ -21111,7 +21175,7 @@ function enrichLogReferences(log) {
   const p = planById(log.planId || log.sessionPlanId);
   if (p) {
     log.planNameSnapshot = log.planNameSnapshot || log.sessionName || p.name;
-    log.sessionName = p.name;
+    log.sessionName ||= p.name;
   }
   return log;
 }
@@ -25344,7 +25408,12 @@ function handleDelegatedUIAction(event) {
     case "cb-ready": return cbReady();
     case "cb-progress": return cbSheet("Recovery",cbCompare(comeback()?.cut||0,activeRoutines().map(r=>r.id)));
     case "cb-close": return $("cbSheet").close();
-    case "flow-plan": focusV2Draft.infoOpen=false;focusV2Draft.planOpen=!focusV2Draft.planOpen;focusV2Draft.settingsOpen=false;return renderFocusV2ModalSafe();
+    case "preview88":return showSetup88();
+    case "edit88": return openLogEditModal(id);
+    case "plan88":case "flow-plan":
+      if($("cbSheet")?.open)return $("cbSheet").close();
+      return cbSheet("Session plan",flowPlan());
+
     case "flow-edit": return openLogEditModal(id);
     case "flow-star": {
       const stars=new Set(flowRead("stars",[]));

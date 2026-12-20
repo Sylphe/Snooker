@@ -1,4 +1,4 @@
-import {challenge83} from "./challenge83.js?v=8.7.0";
+import {challenge83} from "./challenge83.js?v=8.8.0";
 // Shared, offline catalogue and training analysis.
 export function experience(api){
 const {el,esc:e,attr:a,logs,routines,byId,skill,hit,day,group,read,write}=api;
@@ -63,6 +63,8 @@ function card(r){
  ${document.body.dataset.experience==="Detailed"?`<small>${e(api.scoring(r.scoring))} · ${rows.length} results · ${pct(now.rate)} hit</small>`:""}<div class="xp-row"><small>${last?txt(rows[0]):"Not practised"} ${trend==null?"":" · "+delta(now.avg,summary(r).prev.avg)}</small>${start(r)}</div></article>`;
 }
 const filters={};
+const skillFilters=new Set();
+let skillSheetOpen=false;
 const sets={
  All:()=>true,Favourites:r=>api.starred(r.id),Recent:(r,s)=>s.last>=offset(29),
  Benchmarks:r=>api.benchmark(r.id),Frequent:r=>api.frequent(r.id),
@@ -83,13 +85,14 @@ function library(){
  const menu=el("xpFilters");
  for(const id of selected)if(!byId(id)||!!byId(id).isDeleted!==(coll==="Archived"))selected.delete(id);
  if(menu&&!menu.childElementCount){
-  menu.innerHTML=Object.entries(props).map(([k,f])=>{const values=[...new Set(all.map(f).filter(Boolean).map(String))].sort();return values.length?field(k,k[0].toUpperCase()+k.slice(1),["Any",...values],filters[k]||"Any"):""}).join("")+field("length","Duration",["Any","Under 10 min","10–30 min","Over 30 min"],filters.length)+field("level","Target hit rate",["Any","Under 50%","50% or more"],filters.level);
+  menu.innerHTML=Object.entries(props).filter(([k])=>k!=="skill").map(([k,f])=>{const values=[...new Set(all.map(f).filter(Boolean).map(String))].sort();return values.length?field(k,k[0].toUpperCase()+k.slice(1),["Any",...values],filters[k]||"Any"):""}).join("")+field("length","Duration",["Any","Under 10 min","10–30 min","Over 30 min"],filters.length)+field("level","Target hit rate",["Any","Under 50%","50% or more"],filters.level);
  }
  const rows=pool.filter(r=>{
   if(q&&!([r.name,r.folder,r.subfolder,r.category,r.description,skill(r),api.source(r),api.scoring(r.scoring)].join(" ").toLowerCase().includes(q)))return false;
   const s=summary(r);
   if(!sets[coll](r,s))return false;
-  for(const [k,f] of Object.entries(props))if(filters[k]&&filters[k]!=="Any"&&String(f(r))!==filters[k])return false;
+  if(skillFilters.size&&!skillFilters.has(String(skill(r))))return false;
+  for(const [k,f] of Object.entries(props))if(k!=="skill"&&filters[k]&&filters[k]!=="Any"&&String(f(r))!==filters[k])return false;
   if(filters.length&&filters.length!=="Any"&&!(filters.length==="Under 10 min"?r.duration>0&&r.duration<10:filters.length==="Over 30 min"?r.duration>30:r.duration>=10&&r.duration<=30))return false;
   return !filters.level||filters.level==="Any"||s.now.rate!=null&&(filters.level==="Under 50%"?s.now.rate<50:s.now.rate>=50);
  });
@@ -99,8 +102,11 @@ function library(){
  for(const r of all)counts.set(skill(r),(counts.get(skill(r))||0)+1);
  const first=rows.reduce((best,r)=>summary(r).last&&(!best||recentFirst(summary(r).rows[0],summary(best).rows[0])<0)?r:best,null);
  target.innerHTML=`<div class="xp-library folder-group">
- ${chips("collection",Object.keys(sets),coll)}
- ${!q&&coll==="All"&&!editing?`<div class="xp-chips xp-skills">${[...counts].map(([k,n])=>button("skill",k,e(k)+" · "+n,"",filters.skill===k)).join("")}</div>`:""}
+ ${chips("collection",["All","Favourites","Recent"],coll)}
+ <details class="xp-more-collections"><summary>More collections</summary>${chips("collection",Object.keys(sets).slice(3),coll)}</details>
+ <details class="xp-skill-sheet" ${skillSheetOpen?"open":""}><summary>Skills ${skillFilters.size?"· "+skillFilters.size:""}</summary><div class="xp-chips">${[...counts].map(([k,n])=>button("skill",k,e(k)+" · "+n,"",skillFilters.has(String(k)))).join("")}</div><button type="button" class="skillDone88">Done</button></details>
+ ${skillFilters.size?`<div class="xp-chips" aria-label="Active skill filters">${[...skillFilters].map(k=>button("skill",k,e(k)+" ×")).join("")}</div>`:""}
+ 
  ${first&&!q&&!editing&&coll==="All"&&rows.includes(first)?`<div class="xp-resume"><div><small>CONTINUE PRACTISING</small><b>${e(first.name)}</b></div>${start(first)}</div>`:""}
  <div class="xp-row xp-tools"><strong>${rows.length} drill${rows.length===1?"":"s"}</strong><select aria-label="Sort exercises" data-xp-field="order">${opts(["Suggested","Name","Latest","Most practised","Hit rate","Improvement","Priority"],order)}</select>${button("view","",view==="List"?"Cards":"List")}${button("select","",editing?"Done":"Select")}</div>
  ${editing?`<div class="xp-bulk"><b>${selected.size} selected</b>${coll==="Archived"?"":button("bulk","plan","Start session")+button("bulk","move","Move")+button("bulk","skill","Set skill")}${button("bulk",coll==="Archived"?"restore":"archive",coll==="Archived"?"Restore":"Archive")}</div>`:""}
@@ -318,12 +324,18 @@ function mount(){
  if(k==="star"){api.star(v);library();return}
  if(k==="collection"){coll=v;editing=false;selected.clear()}
  if(k==="select"){editing=!editing;selected.clear()}
- if(k==="skill"){filters.skill=filters.skill===v?"Any":v;el("xpFilters").querySelector('[data-xp-field="skill"]').value=filters.skill}
+ if(k==="skill"){skillSheetOpen=!!b.closest(".xp-skill-sheet");if(skillFilters.has(v))skillFilters.delete(v);else skillFilters.add(v)}
  if(k==="view"){view=view==="Cards"?"List":"Cards";write("view",view)}
- if(k==="reset"){coll="All";el("exerciseSearch").value="";for(const f in filters)filters[f]="Any";el("xpFilters").innerHTML="";for(const id of ["exerciseFolderFilter","exerciseImportSourceFilter","exerciseTypeFilter"])el(id).selectedIndex=0}
+ if(k==="reset"){skillFilters.clear();coll="All";el("exerciseSearch").value="";for(const f in filters)filters[f]="Any";el("xpFilters").innerHTML="";for(const id of ["exerciseFolderFilter","exerciseImportSourceFilter","exerciseTypeFilter"])el(id).selectedIndex=0}
  limit=k==="more"?limit+24:24;library();
  });
 }
+document.addEventListener("click",event=>{
+ const sheet=event.target.closest(".xp-skill-sheet");
+ if(!sheet)return;
+ if(event.target.closest("summary"))skillSheetOpen=!sheet.open;
+ if(event.target.closest(".skillDone88"))sheet.open=skillSheetOpen=false;
+});
 return {mount,detail,library,dashboard,comparison,advanced:()=>tab==="Advanced",clear(){cache.clear();if(el("xpFilters"))el("xpFilters").innerHTML=""}};
 }
 

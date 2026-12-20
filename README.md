@@ -1,4 +1,10 @@
-# Snooker Practice Log v8.7.0
+# Snooker Practice Log v8.8.0
+
+Practice now uses Setup, Log and Review. Tap the clock to correct elapsed time. Use Session options to pause, skip or end practice. Open the settings icon to choose the display density and input method. Library supports multiple skill filters and recent items.
+
+Deploy at the existing site URL. Keep browser storage intact. No backup import is required. Existing exercise metadata and saved log names are preserved on startup.
+
+## Previous release v8.7.0
 
 ## 8.7 · Quick logging
 

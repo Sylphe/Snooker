@@ -103,6 +103,14 @@ export function mountInterface(){
     if(!current)button.dataset.action="library-section";
   }
   el("#plans .library-quick-nav").replaceWith(plansNav);
+  for(const nav of [studio,plansNav]){
+    const more=document.createElement("details");more.className="navMore88";
+    more.innerHTML="<summary>More</summary><div></div>";
+    for(const node of [...nav.children])if(["routine-studio","skills"].includes(node.dataset.templatesTab))more.lastChild.append(node);
+    nav.append(more);
+    more.addEventListener("click",ev=>{if(ev.target.closest("button"))more.open=false});
+    document.addEventListener("click",ev=>{if(!more.contains(ev.target))more.open=false});
+  }
   const stats=el(".stats-internal-nav");
   const groupsInStats=stats.querySelectorAll(".stats-nav-group");
   groupsInStats[0].append(by("statsCoachingBtn"));

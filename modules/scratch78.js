@@ -1,4 +1,4 @@
-import {escapeHtml, uuid} from './utils.js?v=8.7.0';
+import {escapeHtml, uuid} from './utils.js?v=8.8.0';
 
 export function openScratch({entries = [], save, convert}) {
   const existing = document.getElementById('scratch78');

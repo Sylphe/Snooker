@@ -1,4 +1,5 @@
 export function installBrowse87({getData}) {
+  dataSource=getData;
   for (const [id, kind, label] of [['planSelect','plans','plan'], ['freeRoutineSelect','routines','exercise']]) {
     const select = document.getElementById(id);
     if (!select || select.dataset.browse87) continue;
@@ -32,3 +33,19 @@ export function installBrowse87({getData}) {
     input.addEventListener('input', render); select.addEventListener('change', update); new MutationObserver(() => { update(); if (!panel.hidden) render(); }).observe(select, {childList:true, subtree:true}); update();
   }
 }
+let dataSource=()=>({});
+export function enhanceHome88(box,resume){
+  if(!box||resume)return;
+  const data=dataSource(), host=document.createElement('section');
+  host.className='home88-recent';
+  const groups=[['Recent plans','planSelect','startSessionBtn',data.plans||[],(data.sessions||[]).slice().reverse().map(x=>x.planId)],['Recent exercises','freeRoutineSelect','startFreeSessionBtn',data.routines||[],(data.logs||[]).slice().reverse().map(x=>x.routineId)]];
+  for(const [title,selectId,startId,items,ids] of groups){
+    const unique=[...new Set(ids.filter(Boolean).map(String))].map(id=>items.find(x=>String(x.id)===id&&!x.isDeleted)).filter(Boolean).slice(0,3);
+    if(!unique.length)continue;
+    const group=document.createElement('div'),heading=document.createElement('h3');heading.textContent=title;group.append(heading);
+    for(const item of unique){const b=document.createElement('button');b.type='button';b.textContent='▶ '+item.name;b.onclick=()=>{const select=document.getElementById(selectId);if(!select||![...select.options].some(o=>o.value===String(item.id)))return;select.value=String(item.id);select.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById(startId)?.click()};group.append(b)}
+    host.append(group);
+  }
+  if(host.childElementCount)(box.querySelector('.jump87')||box.querySelector('.daily-hero'))?.after(host);
+}
+
