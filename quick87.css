@@ -1,0 +1,34 @@
+.quick87-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;width:100%;text-align:left}
+.quick87-fields label{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem;font-weight:600}
+.quick87-fields input{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:1.15rem;padding:.7rem;border:1px solid #879a91;border-radius:.6rem;background:#fff;color:#10271d}
+.quick87-fields input:focus{outline:3px solid #79d8ae;outline-offset:1px}
+#snooker #focusV2Body .table-view.manual87{display:flex;flex-direction:column;justify-content:flex-start;gap:16px;min-height:100%;height:auto;overflow:visible}
+#snooker #focusV2Body .manual87 .shot-controls{display:block;width:100%;flex:none;min-height:0}
+#snooker #focusV2Body .manual87 .quick87-fields{align-items:end;gap:16px 12px;padding:14px;border:1px solid #789e9245;border-radius:20px;background:#769e9012}
+#snooker #focusV2Body .manual87 .quick87-fields label{font-size:14px;line-height:1.35;color:inherit;text-transform:none;letter-spacing:0}
+#snooker #focusV2Body .manual87 .quick87-fields input{height:56px;min-height:56px;font-size:23px;font-weight:600;line-height:1.2;padding:10px 12px;color:inherit;border:1px solid #8da49e88;border-radius:13px;background:#7dafa116}
+#snooker #focusV2Body .manual87 .quick87-fields label:has([data-quick87=timeMinutes]){grid-column:1/-1}
+#snooker #focusV2Body .manual87 .clock-row{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#snooker #focusV2Body .manual87 .clock-row time{cursor:pointer;border-bottom:1px dashed currentColor;font-size:24px;padding:7px;line-height:1.3}
+#snooker #focusV2Body .manual87 .commit{margin-top:auto;position:sticky;bottom:0}
+#snooker #focusV2Body .manual87 .table-tools{justify-content:center;gap:16px}
+#snooker #focusV2Body .actions87,.scale87{display:flex;justify-content:space-between;gap:10px}
+#snooker #focusV2Body .actions87 button,#snooker #focusV2Body .manual87 .quick87-fields button{font-size:14px;min-height:44px;flex:1;padding:8px;border-radius:12px}
+#snooker #focusV2Body .manual87 .quick87-fields button{grid-column:1/-1}
+#snooker #focusV2Body .scale87{font-size:13px;padding:6px 0}
+#snooker #focusV2Body .focus-v2-reflection-grid.ratings{display:grid;grid-template-columns:1fr;gap:16px}
+.moreRatings87 summary{padding:14px 0;cursor:pointer}
+#snooker #focusV2Body .focus-v2-pre-identity{padding:18px;border-radius:20px}
+#snooker #focusV2Body .focus-v2-pre-identity h2{font-size:24px;line-height:1.15}
+#snooker #focusV2Body .drill-note{font-size:15px;line-height:1.45}
+#snooker #focusV2Body .focus-v2-rating-tile{min-height:44px;font-size:16px}
+#snooker #focusV2Body .focus-v2-rating-tile.active{background:#98eed1!important;color:#08342b!important;box-shadow:inset 0 0 0 2px #14856b}
+#snooker #focusV2Body .focus-v2-review .focus-v2-thumb-dock{display:grid;grid-template-columns:1fr 1fr}
+#snooker #focusV2Body .focus-v2-review .focus-v2-thumb-dock [data-action=finish87]{grid-column:1/-1}
+#snooker #focusV2Body .focus-v2-review [data-action=cb-v-end]{min-height:44px}
+#snooker #focusV2Body .focus-v2-reflection select{min-height:44px;font-size:16px}
+#snooker #focusV2Body .focus-v2-reflection{padding-bottom:100px}
+.end87 summary{padding:14px 0}
+.end87 button{width:100%;min-height:48px}
+.end87 details[open]{display:grid;gap:10px}
+#snooker #focusV2Body .track68 .setfields input{display:block;min-height:46px;font-size:18px}

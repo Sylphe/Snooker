@@ -1,4 +1,4 @@
-import {describe84} from "./pockets84.js?v=8.4.0";
+import {describe84} from "./pockets84.js?v=8.7.0";
 export function openTable84({table, save, media = {}, saveMedia, measure, exportTable}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'table84';

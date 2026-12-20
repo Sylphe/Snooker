@@ -46,10 +46,10 @@ export function mountInterface(){
   by("startPressureSessionBtn").innerHTML="Start pressure drill "+icon("arrow");
   by("generateAdaptiveSessionBtn").innerHTML="Build Smart Session "+icon("arrow");
   by("saveStartAdaptiveSessionBtn").innerHTML=icon("play")+"Save & start";
-  by("startSessionV1FallbackBtn").textContent="Open plan in classic scorer";
-  by("startFreeSessionV1FallbackBtn").textContent="Open exercise in classic scorer";
-  by("focusModeV2TestBtn").textContent="Preview scoring screen";
-  advanced(regular,"More practice options",[by("repeatLastExerciseBtn"),by("startFreeSessionV1FallbackBtn"),by("startSessionV1FallbackBtn"),by("focusModeV2TestBtn"),by("resetSessionBtn")]);
+
+
+
+  advanced(regular,"More practice options",[by("repeatLastExerciseBtn")]);
   regular.after(by("quickResumeBanner"));
   const builder=by("smartSessionBuilderPanel");
   const groups=Array.from(builder.querySelectorAll(":scope > .grid"));
@@ -136,7 +136,7 @@ export function todayHero(logs,minutes,hit,resume,next){
  const date=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
  const metrics=[["Minutes",Math.round(minutes)],["Drills",new Set(logs.map(l=>l.routineId)).size],["Target hit",hit==null?"—":Math.round(hit)+"%"]];
  return `<div class="daily-hero">${cueArt()}<div class="hero-copy"><div>${date}</div><h2>Today’s practice</h2>
- <button type="button" data-action="open-today-panel">View log ${icon("arrow")}</button></div>
+ <button type="button" data-action="open-today-panel">Saved results ${icon("arrow")}</button></div>
  <div class="hero-numbers">${metrics.map(([label,value])=>`<div><b>${value}</b><span>${label}</span></div>`).join("")}</div></div>
  ${resume?`<button id="resumePractice" class="resume-line">Resume · ${next} ${icon("arrow")}</button>`:""}`;
 }

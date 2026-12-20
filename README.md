@@ -1,10 +1,18 @@
-# Snooker Practice Log v8.4.0
+# Snooker Practice Log v8.7.0
+
+## 8.7 · Quick logging
+
+Use Find exercise or Find plan to start. Search plans by exercise or title. Start exercise & timer starts timing immediately. Enter one result at the end of a block. Enter makes and attempts, or a highest break with optional average and lowest. Tap the clock to correct minutes. Use Split by side for optional left and right results.
+
+Use End / pause to leave a draft, end while keeping saved results, or discard an empty session. A confirmed zero counts as a result. Choose Skip drill for an unplayed or abandoned block. Finish now bypasses reflection.
+
+Deploy the app to its existing URL. Keep the same origin and browser profile for local data. No data restore is required. The 8.5 and 8.6 coaching content is separate.
 
 ## 8.3 and 8.4
 
 Progress shows personal challenge separately from setup difficulty. The rate is the mean of within-visit hit rates over up to ten comparable visits. A neutral half-hit visit moderates small samples. Levels 1 to 5 use the adjusted cutoffs 85%, 65%, 40% and 20%. At least three visits at the current target are required. The estimate does not change any score or target.
 
-Live practice supports speech entry for numeric scores and breaks where the browser supports speech recognition. Check the transcribed number before applying it to the draft. The phone may use a network speech service. After ten minutes of inactivity the logger asks whether to exclude the gap. Blue cannon logs include each side's best run as well as the overall best.
+Live practice supports speech entry for numeric scores and breaks where the browser supports speech recognition. Check the transcribed number before applying it to the draft. The phone may use a network speech service. After a long gap the logger asks you to check the duration. Blue cannon logs include each side's best run as well as the overall best.
 
 In Library → Tables choose Edit. Attach camera or gallery photos and record an audio note. The practice backup carries written details and geometry. Original attachments remain in local browser storage on that device. Use Export ZIP for each table to keep a separate copy. Review audio, photo metadata and notes before sharing. The AI notes field accepts a JSON object with brand and notes strings. Review the draft, then save. No AI service receives the files automatically.
 
@@ -466,3 +474,4 @@ Focus Mode v2 now prioritizes a single dominant score surface in the logging sta
 - Disables ETU caps/trimming/warnings globally; duration remains the hard cap.
 - Penalizes exact routine repeats over a 2-3 day freshness window.
 - Lightly penalizes same-family/domain repetition and boosts linked alternatives.
+

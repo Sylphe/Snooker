@@ -1,5 +1,5 @@
-import {readProgramme} from "./coach.js?v=8.4.0";
-import {readExercise} from "./diagram-data.js?v=8.4.0";
+import {readProgramme} from "./coach.js?v=8.7.0";
+import {readExercise} from "./diagram-data.js?v=8.7.0";
 
 const modes=new Set(["raw","success_rate","highest_break","progressive_completion"]);
 const require=(ok,message)=>{if(!ok)throw Error(message)};

@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Snooker Practice Log 8.4.0</title>
+  <title>Snooker Practice Log 8.7.0</title>
   <meta name="theme-color" content="#102b22" id="themeColorMeta" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 
-  <script src="early-theme.js?v=8.4.0"></script>
+  <script src="early-theme.js?v=8.7.0"></script>
   <link rel="manifest" href="manifest.json?v=8.1.0" />
-  <link rel="stylesheet" href="styles.css?v=8.4.0" />
-  <link rel="stylesheet" href="interface.css?v=8.4.0" />
-  <link rel="icon" href="icon.svg?v=8.4.0" type="image/svg+xml" />
-  <link rel="stylesheet" href="refine.css?v=8.4.0" />
-  <link rel="stylesheet" href="scorer.css?v=8.4.0" />
-  <link rel="stylesheet" href="practice77.css?v=8.4.0" />
-<link rel="stylesheet" href="modules/session78.css?v=8.4.0"><link rel="stylesheet" href="coach79.css?v=8.4.0">
-<link rel="stylesheet" href="modules/review81.css?v=8.4.0"><link rel="stylesheet" href="stages81.css?v=8.4.0">
-<link rel="stylesheet" href="modules/scoring82.css?v=8.4.0"><link rel="apple-touch-icon" href="rack84-192.png">
-<link rel="stylesheet" href="modules/tables84.css?v=8.4.0"><link rel="stylesheet" href="modules/ui84.css?v=8.4.0">
+  <link rel="stylesheet" href="styles.css?v=8.7.0" />
+  <link rel="stylesheet" href="interface.css?v=8.7.0" />
+  <link rel="icon" href="icon.svg?v=8.7.0" type="image/svg+xml" />
+  <link rel="stylesheet" href="refine.css?v=8.7.0" />
+  <link rel="stylesheet" href="scorer.css?v=8.7.0" />
+  <link rel="stylesheet" href="practice77.css?v=8.7.0" />
+<link rel="stylesheet" href="modules/session78.css?v=8.7.0"><link rel="stylesheet" href="coach79.css?v=8.7.0">
+<link rel="stylesheet" href="modules/review81.css?v=8.7.0"><link rel="stylesheet" href="stages81.css?v=8.7.0">
+<link rel="stylesheet" href="modules/scoring82.css?v=8.7.0"><link rel="apple-touch-icon" href="rack84-192.png">
+<link rel="stylesheet" href="modules/tables84.css?v=8.7.0"><link rel="stylesheet" href="modules/ui84.css?v=8.7.0">
+<link rel="stylesheet" href="browse87.css?v=8.7.0"><link rel="stylesheet" href="quick87.css?v=8.7.0">
 </head>
 <body id="snooker">
   <header class="app-header">
@@ -76,7 +77,7 @@
           </div>
           <div class="row primary-action-row">
             <button id="startSessionBtn" class="success primary-start-btn">Start Plan Session</button>
-            <button id="startSessionV1FallbackBtn" class="secondary focus-v1-fallback-btn" type="button" title="Fallback to the previous Focus Mode screen if v2 is unstable">Fallback to v1</button>
+
           </div>
         </div>
 
@@ -89,10 +90,10 @@
           </div>
           <div class="row">
             <button id="startFreeSessionBtn" class="success primary-start-btn">Start Free Training</button>
-            <button id="startFreeSessionV1FallbackBtn" class="secondary focus-v1-fallback-btn" type="button" title="Fallback to the previous Focus Mode screen if v2 is unstable">Fallback to v1</button>
+
             <button id="repeatLastExerciseBtn" class="secondary">Repeat Last Exercise</button>
-            <button id="focusModeV2TestBtn" class="secondary focus-v2-test-btn" type="button" data-action="open-focus-v2-test">Focus Mode v2 Test</button>
-            <button id="resetSessionBtn" class="secondary">Reset Active Session</button>
+
+
           </div>
         </div>
 
@@ -245,7 +246,7 @@
                 <input id="smartBuilderEtuConstraints" type="checkbox" />
                 Legacy ETU caps disabled
               </label>
-              <p class="muted small" style="margin-top:4px;">v8.4.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
+              <p class="muted small" style="margin-top:4px;">v8.7.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
               <label style="margin-top:10px;display:block;">Same-day exposure guard</label>
               <select id="smartBuilderSameDayGuard">
                 <option value="allow">Allow repeats today</option>
@@ -357,111 +358,6 @@
         </div>
       </div>
 
-      <div id="activeSession" class="card hidden">
-        <div class="session-top">
-          <div>
-            <h2 id="currentRoutineName">Routine</h2>
-            <p id="currentRoutineMeta"></p>
-          </div>
-          <div>
-            <div class="timer" id="timerDisplay">00:00</div>
-            <p class="timer-sub" id="timerState">timer stopped</p>
-          </div>
-        </div>
-
-        <div id="routineDescriptionBox" class="description-box hidden"></div>
-
-        <div id="livePerformanceCard" class="live-performance-card"></div>
-
-        <div class="row focus-timer-action-row">
-          <button id="timerStartBtn" class="secondary focus-control-start" title="Start timer">Start</button>
-          <button id="timerPauseBtn" class="secondary focus-control-pause">Pause</button>
-          <button id="timerResetBtn" class="secondary focus-control-reset" title="Reset timer">Reset</button>
-          <button id="toggleFocusModeBtn" class="secondary focus-control-exit" type="button" title="Exit focus mode">Exit</button>
-        </div>
-
-        <div id="scoreInputs" class="score-grid"></div>
-
-        <div id="quickScoreControls" class="quick-score hidden"></div>
-
-        <div id="sessionExtraFields" class="session-extra-fields">
-        <div id="focusVenueBlock" class="focus-venue-block">
-          <label>Training venue / table</label>
-          <select id="sessionVenueTable">
-            <option value="">Not specified</option>
-            <option value="Home table">Home table</option>
-            <option value="Club table 1">Club table 1</option>
-            <option value="Club table 2">Club table 2</option>
-            <option value="Club table 3">Club table 3</option>
-            <option value="Club table 4">Club table 4</option>
-            <option value="Other">Other / custom</option>
-          </select>
-        </div>
-<div class="session-focus-optional">
-        <label>Training intervention</label>
-        <select id="sessionIntervention">
-          <option value="">None</option>
-          <option value="new_cue">New cue</option>
-          <option value="new_stance">New stance</option>
-          <option value="aiming_method">New aiming method</option>
-          <option value="coaching_lesson">Coaching lesson</option>
-          <option value="pre_shot_routine">New pre-shot routine</option>
-          <option value="table_change">Table change</option>
-          <option value="equipment_change">Equipment change</option>
-          <option value="custom">Custom</option>
-        </select>
-        <label>Intervention note</label>
-        <input id="sessionInterventionNote" placeholder="Optional: what changed?" />
-        </div>
-
-        <div class="focus-quality-block">
-          <label>Session quality rating (1–5)</label>
-          <select id="sessionRating">
-            <option value="">Select rating</option>
-            <option value="1">1 - Very low quality</option>
-            <option value="2">2 - Low quality</option>
-            <option value="3">3 - Average</option>
-            <option value="4">4 - Good</option>
-            <option value="5">5 - Excellent</option>
-          </select>
-          <div class="quality-tile-row" aria-label="Session quality quick rating">
-            <button type="button" class="secondary quality-tile" data-action="set-session-rating" data-rating="1">1</button>
-            <button type="button" class="secondary quality-tile" data-action="set-session-rating" data-rating="2">2</button>
-            <button type="button" class="secondary quality-tile" data-action="set-session-rating" data-rating="3">3</button>
-            <button type="button" class="secondary quality-tile" data-action="set-session-rating" data-rating="4">4</button>
-            <button type="button" class="secondary quality-tile" data-action="set-session-rating" data-rating="5">5</button>
-          </div>
-        </div>
-
-        <div class="session-focus-optional">
-        <label>Session tags</label>
-        <input id="sessionTags" list="tagSuggestions" placeholder="e.g. focused, fatigue, bad_table, good_rhythm" />
-        <datalist id="tagSuggestions"></datalist>
-
-        <label>Notes</label>
-        <textarea id="practiceNotes" rows="3" placeholder="Optional: cueing, rhythm, focus issue, table condition..."></textarea>
-        </div>
-
-        </div>
-
-        <div class="row sticky-log-actions primary-action-row">
-          <button id="saveNextBtn">Save</button>
-          <button id="skipBtn" class="secondary">Skip</button>
-          <button id="endFreeSessionBtn" class="danger hidden">End Free Training</button>
-        </div>
-      </div>
-
-      <div id="freeNextCard" class="card hidden">
-        <h2>Free training</h2>
-        <p>Routine saved. Choose the next exercise or end today’s free training session.</p>
-        <label>Next routine</label>
-        <select id="nextFreeRoutineSelect"></select>
-        <div class="row">
-          <button id="continueFreeBtn">Start Selected Routine</button>
-          <button id="endFreeFromNextBtn" class="danger">End Training Session</button>
-        </div>
-      </div>
-
       <div id="sessionSummary" class="card hidden"></div>
     </section>
 
@@ -474,7 +370,7 @@
           <div id="todayResumeSessionBox"></div>
           <div class="row" id="todayResumeActions">
             <button id="todayResumeSessionBtn">Resume Session</button>
-            <button id="todayDiscardSessionBtn" class="secondary">Discard</button>
+            <button id="todayDiscardSessionBtn" class="secondary">End options</button>
           </div>
         </div>
         <div id="todaySummary"></div>
@@ -810,8 +706,8 @@
           <button id="upgradeLegacyRoutinesBtn" class="secondary" type="button" data-action="upgrade-legacy-routines">Apply safe legacy upgrade</button>
         </div>
         <div id="legacyRoutineAuditOutput" class="insight-box hidden"></div>
-        <button class="primary" type="button" data-action="cb-update81">Update existing drills</button>
-        <button class="secondary" type="button" data-action="cb-visual">Visual exercises · Import JSON</button>
+        <details class="import87"><summary>Import or update exercises</summary><button class="primary" type="button" data-action="cb-update81">Update existing drills</button>
+        <button class="secondary" type="button" data-action="cb-visual">Visual exercises · Import JSON</button></details>
         <div id="routineList" class="list grouped"></div>
       </div>
       </div>
@@ -1507,20 +1403,8 @@
                 <option value="contrast">High contrast</option>
               </select>
             </div>
-            <div>
-              <label>Full-screen session mode</label>
-              <select id="sessionFocusModeSelect">
-                <option value="on">On</option>
-                <option value="off">Off</option>
-              </select>
-            </div>
-            <div>
-              <label>One-tap quick-log buttons</label>
-              <select id="quickLogAutoAdvanceSelect">
-                <option value="on">Show auto-save macros</option>
-                <option value="off">Manual save only</option>
-              </select>
-            </div>
+            
+            
             <div>
               <label>Display density</label>
               <select id="displayDensitySelect">
@@ -1529,53 +1413,7 @@
                 <option value="very-compact">Very compact</option>
               </select>
             </div>
-            <div>
-              <label>Insight language</label>
-              <select id="insightLanguageSelect">
-                <option value="friendly">Friendly</option>
-                <option value="analytical">Analytical</option>
-              </select>
-              <p class="muted tiny">Friendly uses coaching language; Analytical keeps the technical model names.</p>
-            </div>
-            <div>
-              <label>Vibration feedback</label>
-              <select id="hapticFeedbackSelect">
-                <option value="on">Enabled</option>
-                <option value="off">Disabled</option>
-              </select>
-              <p class="muted tiny">Controls vibration feedback for supported devices, including Focus Mode v2 micro-feedback.</p>
-            </div>
-
-          </div>
-        </div>
-        <div class="card settings-section-card timer-automation-card">
-          <h2>Timer automation</h2>
-          <p class="muted">Control whether the practice timer starts manually or automatically when a routine/exercise is loaded.</p>
-          <div class="grid two">
-            <div class="setting-box timer-autostart-setting">
-              <label>Timer start mode</label>
-              <select id="timerAutostartSelect">
-                <option value="manual">Manual</option>
-                <option value="auto">Automatic</option>
-              </select>
-              <p class="muted tiny">Automatic starts the exercise timer when a routine/exercise is loaded.</p>
-            </div>
-            <div class="setting-box timer-autostart-setting">
-              <label>Autostart delay</label>
-              <select id="timerAutostartDelaySelect">
-                <option value="0">0 seconds</option>
-                <option value="5">5 seconds</option>
-                <option value="10">10 seconds</option>
-                <option value="15">15 seconds</option>
-                <option value="20">20 seconds</option>
-                <option value="30">30 seconds</option>
-                <option value="45">45 seconds</option>
-                <option value="60">60 seconds</option>
-                <option value="90">90 seconds</option>
-                <option value="120">120 seconds</option>
-              </select>
-              <p class="muted tiny">During the delay, the timer counts down to 0, then starts counting up normally.</p>
-            </div>
+            
           </div>
         </div>
         <div class="card settings-section-card wake-lock-card">
@@ -1750,7 +1588,7 @@
         </div>
       </div>
     </section>
-    <footer>Snooker Practice Log · 8.4.0 · Build 2026-12-20 10:17 UTC</footer>
+    <footer>Snooker Practice Log · 8.7.0 · Build 2026-12-20 14:47 UTC</footer>
   </main>
 
 
@@ -1804,7 +1642,7 @@
 
         <div class="reflection-rating-grid">
           <div class="reflection-rating-card">
-            <label>Focus</label>
+            <label>Focus</label><small>1 · Distracted — 5 · Focused</small>
             <input id="reflectionFocusRating" type="hidden" />
             <div class="reflection-tile-row" role="radiogroup" aria-label="Focus rating">
               <button type="button" class="secondary reflection-rating-tile" data-action="set-reflection-rating" data-rating-key="focus" data-target="reflectionFocusRating" data-rating="1" aria-pressed="false">1</button>
@@ -1815,7 +1653,7 @@
             </div>
           </div>
           <div class="reflection-rating-card">
-            <label>Confidence</label>
+            <label>Confidence</label><small>1 · Unsure — 5 · Confident</small>
             <input id="reflectionConfidenceRating" type="hidden" />
             <div class="reflection-tile-row" role="radiogroup" aria-label="Confidence rating">
               <button type="button" class="secondary reflection-rating-tile" data-action="set-reflection-rating" data-rating-key="confidence" data-target="reflectionConfidenceRating" data-rating="1" aria-pressed="false">1</button>
@@ -1826,7 +1664,7 @@
             </div>
           </div>
           <div class="reflection-rating-card">
-            <label>Fatigue</label>
+            <label>Fatigue</label><small>1 · Fresh — 5 · Exhausted</small>
             <input id="reflectionFatigueRating" type="hidden" />
             <div class="reflection-tile-row" role="radiogroup" aria-label="Fatigue rating">
               <button type="button" class="secondary reflection-rating-tile" data-action="set-reflection-rating" data-rating-key="fatigue" data-target="reflectionFatigueRating" data-rating="1" aria-pressed="false">1</button>
@@ -1837,7 +1675,7 @@
             </div>
           </div>
           <div class="reflection-rating-card">
-            <label>Cueing</label>
+            <label>Cueing</label><small>1 · Inconsistent — 5 · Smooth</small>
             <input id="reflectionCueingRating" type="hidden" />
             <div class="reflection-tile-row" role="radiogroup" aria-label="Cueing rating">
               <button type="button" class="secondary reflection-rating-tile" data-action="set-reflection-rating" data-rating-key="cueing" data-target="reflectionCueingRating" data-rating="1" aria-pressed="false">1</button>
@@ -1848,7 +1686,7 @@
             </div>
           </div>
           <div class="reflection-rating-card">
-            <label>Mental sharpness</label>
+            <label>Mental sharpness</label><small>1 · Foggy — 5 · Sharp</small>
             <input id="reflectionMentalSharpnessRating" type="hidden" />
             <div class="reflection-tile-row" role="radiogroup" aria-label="Mental sharpness rating">
               <button type="button" class="secondary reflection-rating-tile" data-action="set-reflection-rating" data-rating-key="mentalSharpness" data-target="reflectionMentalSharpnessRating" data-rating="1" aria-pressed="false">1</button>
@@ -1892,7 +1730,7 @@
     <span>Local-first PWA. No account. No backend. Export JSON backups regularly.</span>
   </footer>
 
-  <script type="module" src="app.js?v=8.4.0"></script>
+  <script type="module" src="app.js?v=8.7.0"></script>
 </body>
 
 

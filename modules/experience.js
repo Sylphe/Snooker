@@ -1,4 +1,4 @@
-import {challenge83} from "./challenge83.js?v=8.4.0";
+import {challenge83} from "./challenge83.js?v=8.7.0";
 // Shared, offline catalogue and training analysis.
 export function experience(api){
 const {el,esc:e,attr:a,logs,routines,byId,skill,hit,day,group,read,write}=api;

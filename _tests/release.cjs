@@ -397,7 +397,7 @@ async function run(){
       const lib=()=>page.evaluate(()=>fixture.activateTab("templates"));
       await lib();
       const tap=s=>page.locator(s).first().tap();
-      await tap("[data-action=cb-visual]");
+      await tap(".import87 summary");await tap("[data-action=cb-visual]");
       await tap("#sample73");
       await tap("#add73");
       await tap("#xpSheet [data-action=cb-diagram]");
@@ -540,17 +540,17 @@ async function run(){
     assert.ok(plans[0].smartSessionMeta.estimatedMinutes<=30);
     const tap=async selector=>page.locator("#focusV2Modal "+selector+":visible").first().click();
     await tap('[data-state="logging"]');
-    await tap('[data-key="7"]');
+    await page.locator('[data-quick87="score"]').fill("7");
     await tap('[data-action="focus-v2-save-draft"]');
     await page.waitForSelector(".focus-v2-review");
     await tap('[data-action="focus-v2-next-or-repeat"]');
     await tap('[data-state="logging"]');
-    await tap('[data-key="6"]');
+    await page.locator('[data-quick87="score"]').fill("6");
     await tap('[data-action="focus-v2-save-draft"]');
     if(names.length===3){
       await tap('[data-action="focus-v2-next-or-repeat"]');
       await tap('[data-state="logging"]');
-      await tap('[data-key="5"]');
+      await page.locator('[data-quick87="score"]').fill("5");
       await tap('[data-action="focus-v2-save-draft"]');
     }
     await tap('[data-action="focus-v2-open-reflection"]');
@@ -588,7 +588,7 @@ async function run(){
     await click64('[data-action=cb-preview]');
     assert.equal(await page.locator(".cb-list>div").count(),9);
     await click64('#cbSheet [data-action=cb-start]');
-    await click64(".session-details summary");
+    await click64("details:has(> .session-details) > summary");await click64(".session-details summary");
     await page.selectOption("[data-field=energy]","4");
     await page.fill("[data-field=variation]","Straight red");
     await click64('#focusV2Modal [data-state=logging]');
@@ -597,10 +597,9 @@ async function run(){
     await page.selectOption('#focusV2Body [data-flow=reach]',"Thumb mode");
     await click64('[data-action=focus-v2-toggle-settings]');
     await page.evaluate(()=>fixture.setMode("numeric"));
-    await click64('[data-action=cb-total][data-value="10"]');
-    assert.equal(await page.locator('.readout strong').innerText(),"10");
-    await click64('.clock-row [data-key=Clear]');
-    await page.evaluate(()=>fixture.setMode("success-failure"));
+    await page.locator('[data-quick87=score]').fill("10");
+    assert.equal(await page.locator('[data-quick87=score]').inputValue(),"10");
+    await page.locator('[data-quick87=score]').clear();    await page.evaluate(()=>fixture.setMode("success-failure"));
     await click64('[data-outcome=miss]');
     await click64('.cb-tags [data-value=Pace]');
     assert.equal(await page.evaluate(()=>fixture.data.logs.at(-1).mistakeTag),"Pace");
@@ -613,7 +612,7 @@ async function run(){
     await reload();
     await page.evaluate(()=>fixture.activateTab("practice"));
     await click64('#resumePractice');
-    await click64('.cb-paused [data-action=cb-pause]');
+    assert.equal(await page.locator('.cb-paused').count(),0);
     await click64('.flow-title');
     await click64('[data-action=cb-skip]');
     await click64('.flow-confirm button[value=ok]');
@@ -751,12 +750,15 @@ async function run(){
     await page.evaluate(()=>{
       fixture.activateTab("practice");
       fixture.setPracticeMainTab("regular");
-      document.querySelector("#startFreeSessionV1FallbackBtn").click();
-      document.querySelector("#attemptsValue").value="10";
-      document.querySelector("#scoreValue").value="8";
-      document.querySelector("#saveNextBtn").click();
+      document.querySelector("#startFreeSessionBtn").click();
     });
-    await page.waitForSelector("#freeNextCard:not(.hidden)",{state:"attached"});
+    await page.locator('#focusV2Modal [data-state="logging"]:visible').first().click();
+    await page.locator('[data-quick87=attempt]').fill("10");
+    await page.locator('[data-quick87=score]').fill("8");
+    await page.locator('[data-quick87=timeMinutes]').fill("5");
+    await page.locator('[data-action=focus-v2-save-draft]').click();
+    await page.locator('[data-action=finish87]').click();
+    await page.waitForSelector("#focusV2Modal.hidden",{state:"attached"});
     await reload();
     assert.equal(await page.evaluate(()=>fixture.data.logs.at(-1).score),8);
     assert.deepEqual(errors,[]);
@@ -769,3 +771,4 @@ async function run(){
   } finally {await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
+
