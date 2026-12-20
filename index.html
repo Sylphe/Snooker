@@ -3,20 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Snooker Practice Log 7.7.0</title>
+  <title>Snooker Practice Log 8.2.0</title>
   <meta name="theme-color" content="#102b22" id="themeColorMeta" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 
-  <script src="early-theme.js?v=7.7.0"></script>
-  <link rel="manifest" href="manifest.json?v=7.7.0" />
-  <link rel="stylesheet" href="styles.css?v=7.7.0" />
-  <link rel="stylesheet" href="interface.css?v=7.7.0" />
-  <link rel="icon" href="icon.svg?v=7.7.0" type="image/svg+xml" />
-  <link rel="stylesheet" href="refine.css?v=7.7.0" />
-  <link rel="stylesheet" href="scorer.css?v=7.7.0" />
-  <link rel="stylesheet" href="practice77.css?v=7.7.0" />
+  <script src="early-theme.js?v=8.2.0"></script>
+  <link rel="manifest" href="manifest.json?v=8.1.0" />
+  <link rel="stylesheet" href="styles.css?v=8.2.0" />
+  <link rel="stylesheet" href="interface.css?v=8.2.0" />
+  <link rel="icon" href="icon.svg?v=8.2.0" type="image/svg+xml" />
+  <link rel="stylesheet" href="refine.css?v=8.2.0" />
+  <link rel="stylesheet" href="scorer.css?v=8.2.0" />
+  <link rel="stylesheet" href="practice77.css?v=8.2.0" />
+<link rel="stylesheet" href="modules/session78.css?v=8.2.0"><link rel="stylesheet" href="coach79.css?v=8.2.0">
+<link rel="stylesheet" href="modules/review81.css?v=8.2.0"><link rel="stylesheet" href="stages81.css?v=8.2.0">
+<link rel="stylesheet" href="modules/scoring82.css?v=8.2.0"><link rel="apple-touch-icon" href="icon-82-192.png">
 </head>
 <body id="snooker">
   <header class="app-header">
@@ -45,7 +48,7 @@
   <main>
 
     <section id="practice" class="panel active">
-      <div id="practiceTodayCommand"></div><div class="launch75"><button type="button" class="secondary" data-action="cb-match">Matches</button><button type="button" class="secondary" data-action="cb-journal">Technical journal</button></div>
+      <div id="practiceTodayCommand"></div><div class="launch75"><button type="button" class="secondary" data-action="cb-quick78">Quick practice</button><button type="button" class="secondary" data-action="cb-match">Matches</button><button type="button" class="secondary" data-action="cb-journal">Technical journal</button></div>
       <div class="card practice-hub-card">
         <h2>Practice</h2>
         <p class="muted">Choose between regular plan/free training, smart session generation, and pressure drills.</p>
@@ -241,7 +244,7 @@
                 <input id="smartBuilderEtuConstraints" type="checkbox" />
                 Legacy ETU caps disabled
               </label>
-              <p class="muted small" style="margin-top:4px;">v7.7.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
+              <p class="muted small" style="margin-top:4px;">v8.2.0: ETU caps are disabled. ETU now steers 2–3 day routine rotation and alternative selection; time limit remains the hard cap.</p>
               <label style="margin-top:10px;display:block;">Same-day exposure guard</label>
               <select id="smartBuilderSameDayGuard">
                 <option value="allow">Allow repeats today</option>
@@ -806,6 +809,7 @@
           <button id="upgradeLegacyRoutinesBtn" class="secondary" type="button" data-action="upgrade-legacy-routines">Apply safe legacy upgrade</button>
         </div>
         <div id="legacyRoutineAuditOutput" class="insight-box hidden"></div>
+        <button class="primary" type="button" data-action="cb-update81">Update existing drills</button>
         <button class="secondary" type="button" data-action="cb-visual">Visual exercises · Import JSON</button>
         <div id="routineList" class="list grouped"></div>
       </div>
@@ -1745,7 +1749,7 @@
         </div>
       </div>
     </section>
-    <footer>Snooker Practice Log · 7.7.0 · Build 2026-12-19 16:58 UTC</footer>
+    <footer>Snooker Practice Log · 8.2.0 · Build 2026-12-20 09:46 UTC</footer>
   </main>
 
 
@@ -1887,7 +1891,7 @@
     <span>Local-first PWA. No account. No backend. Export JSON backups regularly.</span>
   </footer>
 
-  <script type="module" src="app.js?v=7.7.0"></script>
+  <script type="module" src="app.js?v=8.2.0"></script>
 </body>
 
 

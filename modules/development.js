@@ -1,6 +1,6 @@
-import {matches} from "./matches.js?v=7.7.0";
-import {journal} from "./journal.js?v=7.7.0";
-import {experiments} from "./experiments.js?v=7.7.0";
+import {matches} from "./matches.js?v=8.2.0";
+import {journal} from "./journal.js?v=8.2.0";
+import {experiments} from "./experiments.js?v=8.2.0";
 
 const fields={experience:"Playing experience",hand:"Dominant hand",sight:"Sight alignment",practiceBreak:"Best practice break",matchBreak:"Best competitive break",range:"Typical break range",duration:"Preferred session length",availability:"Weekly availability",equipment:"Equipment",conditions:"Playing conditions",strengths:"Strengths",weaknesses:"Weaknesses",objectives:"Current coaching objectives",ambitions:"Long-term ambitions"};
 function profile({root,state,save}){

@@ -1,6 +1,6 @@
 const {chromium}=require("playwright");
 const fs=require("node:fs"),http=require("node:http"),assert=require("node:assert/strict");
-const types={js:"application/javascript",css:"text/css",html:"text/html",json:"application/json",svg:"image/svg+xml"};
+const types={js:"application/javascript",css:"text/css",html:"text/html",json:"application/json",svg:"image/svg+xml",png:"image/png"};
 let brokenUpgrade=false;
 if (process.argv.includes("--baseline")) process.chdir(process.env.BASELINE_DIR || "../../baseline-5.9.16");
 const server=http.createServer((req,res)=>{
@@ -451,6 +451,65 @@ async function run(){
       assert.deepEqual(final.practice72.player,saved.practice72.player);
       assert.deepEqual(final.logs.map(l=>[l.id,l.score]),source.logs.map(l=>[l.id,l.score]));
       assert.deepEqual(errors,[]);console.log("OK matches, journal, experiments, profile, report privacy, restore, offline, scores",final.logs.length);return;
+    }
+    if(process.argv.includes("--coaching")){
+      const source=structuredClone(backup);
+      await restore(source);await reload();
+      const click=s=>page.locator(s+":visible").first().click({timeout:4000}), data=()=>page.evaluate(()=>fixture.data);
+      await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("regular")});
+      await click("[data-action=cb-quick78]");
+      for(const [k,v] of Object.entries({name:"Bridge test",minutes:"15",attempts:"20",made:"11",notes:"Short bridge"}))await page.fill("#scratch78 [name="+k+"]",v);
+      
+      await click("#scratch78 button[type=submit]");
+      await click("[data-action=cb-quick78]");await click(".scratchConvert");await click(".scratchClose");
+      assert.equal((await data()).routines.length,source.routines.length+1);
+      await click(".mobile-nav-btn[data-tab=coach77]");await click("#coach77 [data-action=cb-report]");
+      for(const include of [false,true]){
+       if(include){await page.check("#bundle79");await page.check("#context79");await page.fill("#question79","Plan 45 minutes");await page.selectOption("#reportKind","Plan next practice")}
+       const down=page.waitForEvent("download",{timeout:5000});await click("[data-action=cb-download]");
+       const report=JSON.parse(fs.readFileSync(await (await down).path(),"utf8"));
+       assert.equal(!!report.quickPractice,include);assert.equal(!!report.responseExample,include);
+       if(include){
+        assert.equal(report.quickPractice[0].made,11);assert.ok(report.prompt.includes("45 minutes"));
+        await click("[data-action=cb-close]");await click("[data-action=cb-import79]");
+        const b=report.responseExample;const drill=b.programme.sessions[0].drills[0];
+        b.programme.sessions[0].drills=[drill,{...drill,minutes:20},{...drill,minutes:15}];
+        await page.locator("#file79").setInputFiles({name:"test.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(b))});
+        await page.waitForSelector("#accept79",{state:"attached",timeout:3500}).catch(async e=>{console.log(await page.innerText("#preview79"));throw e});
+        for(const v of ["advice","programme","ex0","trial0"])await page.check("#preview79 input[value="+v+"]");
+        await page.locator("#preview79").evaluate(el=>el.scrollIntoView({block:"start"}));
+        await click("#accept79");await page.waitForSelector("#cbSheet",{state:"hidden",timeout:3000}).catch(e=>{console.log(messages.at(-1));throw e});
+       }
+      }
+      const saved=await data();
+      assert.equal(saved.plans.length,source.plans.length+1);assert.equal(saved.routines.length,source.routines.length+2);
+      assert.equal(saved.practice72.player.experiments.length,1);assert.equal(saved.practice72.advice79.length,1);
+      assert.deepEqual(saved.routines.slice(0,source.routines.length).map(x=>x.target),source.routines.map(x=>x.target));
+      await click("[data-action=cb-import79]");
+      const target=saved.routines.find(r=>!r.isDeleted&&r.scoring==="success_rate"&&+r.target!==10&&(!+r.stretchTarget||+r.stretchTarget>=10));
+      assert.ok(target);
+      const adj={format:"snooker-coach/2",assessment:"Target test",targets:[{routineId:target.id,target:10}]};
+      await page.locator("#file79").setInputFiles({name:"target.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(adj))});
+      await page.check("#preview79 input[value=goal0]");await click("#accept79");await page.waitForSelector("#cbSheet",{state:"hidden",timeout:3500});
+      const revised=await data(),r=revised.routines.find(x=>x.id===target.id);
+      assert.equal(r.target,10);assert.ok(r.targetHistory.some(p=>p.target===10));
+      assert.equal(revised.practice72.advice79.length,1);
+      console.log("OK separate approved target update");
+      await restore(revised);await reload();await context.setOffline(true);await reload();
+      await click(".mobile-nav-btn[data-tab=coach77]");await click("#coach77 [data-action=cb-p-plan]");
+      await click("[data-action=cb-p-launch]");
+      await click("#focusV2Modal [data-state=logging]");await click(".flow-title");await click("[data-action=cb-route78]");
+      await page.fill("#budget78","15");await click("#fit78");
+      
+      assert.equal(await page.locator(".s78-budget strong").innerText(),"15 min");
+      await click(".s78-apply");await reload();await page.evaluate(()=>{fixture.activateTab("practice");fixture.setPracticeMainTab("regular")});
+      await click("#resumePractice");
+      if(await page.locator("#focusV2Modal [data-state=logging]:visible").count())await click("#focusV2Modal [data-state=logging]");
+      await click(".flow-title");await click("[data-action=cb-route78]");
+      assert.equal(await page.locator(".s78-budget strong").innerText(),"15 min");
+      console.log("OK revised route persisted offline");
+      assert.deepEqual((await data()).logs.map(l=>[l.id,l.score]),source.logs.map(l=>[l.id,l.score]));
+      assert.deepEqual(errors,[]);console.log("OK scratch, bundle, privacy, restore, scores");return;
     }
     const practiceHistory=days=> {
       const logs=days.map((age,i)=>({...backup.logs[0],id:"sample"+i,sessionId:"session"+i,createdAt:new Date(Date.now()-age*86400000).toISOString(),normalizedScore:70}));

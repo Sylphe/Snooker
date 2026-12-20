@@ -1,0 +1,31 @@
+#snooker #scratch78{width:min(94vw,540px);max-height:92dvh;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:18px}
+#scratch78::backdrop{background:#071811aa}
+#scratch78 .labRow,#scratch78 .labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}
+#scratch78 .labRow{grid-template-columns:1fr auto}
+#scratch78 .labCard,#preview79 article,.advice79 article{padding:14px;margin:12px 0;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+#snooker #scratch78 :is(input:not([type=checkbox]),textarea){display:block;width:100%;margin:6px 0 12px;min-width:0;min-height:44px;font-size:16px}
+#snooker #scratch78 label{min-width:0;display:block;font-size:13px;margin:8px 0}
+#snooker :is(#scratch78,#preview79) input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#snooker .session78{overflow-wrap:anywhere;box-sizing:border-box}
+#snooker .session78 .s78-fit{display:flex;align-items:center;gap:8px;margin:12px 0}
+#snooker .session78 .s78-fit input{display:block;width:94px;margin-top:6px}
+#snooker .session78 :is(button,input,select){min-height:44px;min-width:0}
+#snooker .session78 :is(header,footer){position:static;background:none;padding:0;color:inherit}
+#snooker .session78 .s78-controls button,#snooker .session78 .s78-add button,#snooker .session78 .s78-fit button,#snooker .session78 header button{width:auto;flex-shrink:0}
+#snooker .session78 .s78-add{flex-wrap:wrap}
+#snooker .session78 .s78-add select{flex-basis:160px}
+#snooker .launch75 button:first-child{grid-column:1/-1}
+#snooker .advice79 summary{cursor:pointer;padding:14px 0;font-weight:600}
+#snooker #cbSheet :is(#question79,#prompt79){width:100%;font-size:15px;min-height:96px}
+#snooker #cbSheet #preview79 article label{font-weight:700;display:flex;gap:10px;align-items:center}
+#snooker #cbSheet #preview79 article input{flex-shrink:0}
+#snooker .session78 .s78-replace select{max-width:100%;display:block;margin:6px 0}
+#snooker .session78 button.s78-apply{background:#afe4bf!important;color:#10271d!important}
+@media(max-width:380px){#snooker dialog.session78{padding:12px}#snooker #scratch78 .labGrid{grid-template-columns:minmax(0,1fr)}}
+#snooker #scratch78 button,#snooker dialog.session78 button{min-height:44px;font-size:14px;padding:10px 12px}
+#snooker #scratch78 button[type=submit]{width:100%;margin-top:8px}
+#snooker #scratch78 .labMuted{color:var(--muted);font-size:14px;line-height:1.45}
+#snooker #scratch78 .scratchClose,#snooker dialog.session78 .s78-close{min-width:44px}
+#snooker #cbSheet #preview79 article{margin:12px 0}
+#snooker #cbSheet #preview79 article label{scroll-margin:90px}
+#snooker #cbSheet #accept79{background:var(--primary)!important;color:white!important}

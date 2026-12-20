@@ -1,4 +1,4 @@
-import { board, canonical } from './table.js?v=7.7.0';
+import { board, canonical } from './table.js?v=8.2.0';
 
 export function openDesigner({ name, diagram, save }) {
   const copy = value => JSON.parse(JSON.stringify(value));

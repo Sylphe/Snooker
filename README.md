@@ -1,4 +1,30 @@
-# Snooker Practice Log v7.7.0
+# Snooker Practice Log v8.2.0
+
+## Scoring and session review
+
+Use the live counters on Pink clockwise and the two Blue cannon routines. Save the longest uninterrupted run. Switching sides ends a cannon run. For High black from cushion, start with 15 balls per side and work from yellow to black. A miss costs a ball and leaves you at the same marker. Sum the positions cleared out of 12. Compare spare balls only for sides that have been cleared. Standard entry remains available for manual logging. These scorers recognise the exercise names. Keep the names when editing the drills.
+
+Choose No score for an abandoned exercise, an untouched exercise or practice without scoring. Ending early records the state of unfinished drills. Sessions and History health allow review of old zeros. The saved zero stays in the record until you decide. Moving a result to unscored practice retains its original value. Undo the latest correction in History health.
+
+Keep an independent full backup before updating. Import replaces your current data. Use the same host and path. The earlier manifest URL remains intentional for existing Android installations. Allow the installed app to close after updating. Android manages launcher icon refresh.
+
+## 8.0 and 8.1 • Visual drill updates
+
+**Library → Exercises → Update existing drills** accepts a snooker-update/1 JSON file. Use Prepare for another source to download a matching list and an example for an external AI assistant. Share that list with the relevant video, image or document for analysis. The app itself does not scan or upload media. Review the proposed text and diagrams, uncheck anything you want to keep, then apply. Selecting Stages replaces the drill's existing diagrams. Missing matches are skipped. A name without an ID must match one active exercise. An archived record requires both its exact ID and matching name and stays archived.
+
+Open an illustrated drill to switch, edit or add stages. Stage settings controls the label and number of individual attempts before the next layout. The shot buttons advance automatically and undo recomputes the stage. For aggregate scores use the stage buttons. A white ball can represent an example start. Confirm uncertain positions against the original. Source opens a local video or image picker. Choose the referenced file once per browser session. Backups store positions, timestamps and references, never the media bytes.
+
+**Moving to Android later** — Before updating, finish any open session and download a fresh full backup from the phone. Keep a second copy off the phone. Update the app at its existing address, using the same browser profile. Open online once and verify the version and existing history. Use Update existing drills for the small update file, then export another full backup. Restoring a full backup replaces the database and can overwrite newer phone sessions. Preserve the latest phone history when applying future updates. No skill, rating, target or scoring changes are part of this import.
+
+## 7.8 and 7.9 • Adaptive practice and coaching
+
+Tap the drill title while scoring, then Adjust session & time. Enter minutes available after the current drill and choose Fit to time. Coaching drills get priority, with up to five minutes allocated per drill before longer blocks are restored. Review the proposal, then apply it or save a separate plan. Earlier results and the current drill stay locked.
+
+Practice → Quick practice records a short unplanned activity separately from scored logs. Create an exercise immediately or later. Notes become the Library description when converted and can appear in reports that include the Library.
+
+Coach → AI practice report lets you select the question, dates and optional context. For a combined reply, select Request a combined coaching response. Download the file and give it to your AI assistant with the included prompt. Inspect the file before sharing. All-date history options can include opponent names, notes, prior reviews and video references. Nothing is sent automatically.
+
+Coach → Import AI response previews snooker-coach/2 JSON. Check only the sections you want. Keeping the review stores assessment, priorities, match objectives and follow-up questions. Targets are individually selected, versioned and blocked during active practice. Programmes, experiments and target changes must reference existing active Library IDs. New exercises can be added in the same file and used in later plans. Older snooker-coach/1 files still import under Goals & programmes.
 
 ## 7.6 and 7.7 • Practice and scoring
 

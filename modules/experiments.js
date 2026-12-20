@@ -23,6 +23,7 @@ function sessions(logs, routineId) {
   }
   return [...groups.values()].sort((a,b)=>a.time-b.time);
 }
+export function baseline79(logs,id){return mean(sessions(logs,id).slice(-5).map(s=>mean(s.scores)))}
 export function experiments({root,state,save,routines,logs}) {
   const rows = state.experiments || [];
   const active = routines.filter(r=>!r.isDeleted);

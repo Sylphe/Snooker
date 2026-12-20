@@ -1,0 +1,36 @@
+#snooker :is(.media81,.review81){background:var(--bg);color:var(--text);width:min(94vw,760px);max-width:94vw;overflow-wrap:anywhere;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;max-height:92dvh}
+#snooker .media81{padding:18px}
+#snooker .media81::backdrop{background:#071510bb}
+#snooker .media81 :is(video,img){display:block;width:100%;max-height:50dvh;object-fit:contain;background:#061814;margin:12px auto}
+#snooker .media81 input{max-width:100%;width:100%;min-height:44px}
+#snooker :is(.review81,.media81,.book81) button{width:auto;margin:3px 0;min-height:44px;padding:8px 12px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+#snooker .review81 :is(header,nav,footer){background:var(--card);color:var(--text);position:static;display:flex;gap:6px;align-items:center;padding:8px 14px;flex-shrink:0;border-color:var(--line)}
+#snooker .review81 header{justify-content:space-between}
+#snooker .review81 header p{display:none}
+#snooker .review81 h2{font-size:18px;margin:0}
+#snooker .review81 header button{min-width:44px;font-size:20px}
+#snooker .review81 :is(h3,p){margin:5px 0}
+#snooker .review81 main{max-width:100%;width:100%;min-height:0;box-sizing:border-box;margin:0;padding:0 16px}
+#snooker .review81 .field label{display:flex;align-items:center;gap:10px;min-height:40px}
+#snooker .review81 input[type=checkbox]{width:21px;height:21px;min-height:0;accent-color:var(--accent)}
+#snooker .review81 .compare>div,#snooker .review81 article{background:var(--card);border:1px solid var(--line);padding:12px;font-size:14px}
+#snooker .review81 .meta,#snooker .book81 p,#snooker .book81 small{font-size:13px;color:var(--muted);line-height:1.45}
+#snooker .review81 .board{margin-inline:auto}
+#snooker .review81 footer{flex-wrap:wrap}
+#snooker [data-action=cb-update81]{width:100%;margin:12px 0 2px}
+#snooker :is(.live81,.prep81){background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left;overflow-wrap:anywhere}
+#snooker :is(.live81,.prep81) summary{cursor:pointer;padding:12px;min-height:44px;font-size:14px;font-weight:650}
+#snooker .book81{padding:10px;min-width:0}
+#snooker .bar81{display:flex;flex-wrap:wrap;gap:6px}
+#snooker .bar81 button{flex:1 1 98px;min-width:0;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line);border-radius:12px}
+#snooker .bar81 button[aria-pressed=true],#snooker .media81 button[aria-current=step]{background:#12694d!important;color:white!important}
+#snooker #list81{display:grid;gap:6px}
+#snooker .live81 .visual73 svg{max-height:19dvh;margin:4px auto}
+#snooker .live81 .book81{padding:0 6px 6px}
+#snooker .live81 .book81 :is(p,small){display:none}
+#snooker .live81 .book81 .bar81 button{margin:0;padding:5px;font-size:13px}
+#snooker #focusV2Modal #focusV2Body .table-view:has(.live81[open]) :is(.flow-strip,.xp-pot,.table-hint,.goal-track){display:none!important}
+#snooker #focusV2Modal #focusV2Body .table-view:has(.live81[open]) .readout strong{font-size:44px!important}
+#snooker .review81 .compare p,#snooker .review81 .field label{font-size:15px;line-height:1.45}
+#snooker .review81 section h3{font-size:18px}
+@media(max-height:500px){#snooker .review81 :is(header,nav,footer){padding-block:1px}#snooker .review81 form{max-height:90dvh}}

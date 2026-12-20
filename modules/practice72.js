@@ -21,7 +21,9 @@ export function itinerary(data,s){
  const logs=data.logs.filter(l=>l.sessionId===s.id);
  const plan=data.plans.find(p=>p.id===(s.planId||logs.find(l=>l.planId)?.planId));
  const stored=s.originalIds?.length?s.originalIds:s.plannedRoutineIds;
- const ids=stored?.length?stored:plan?.routineIds||s.routineIds||[];
+ const base=stored?.length?stored:plan?.routineIds?.length?plan.routineIds:s.routineIds||[];
+ const ids=[...base];
+ for(const l of [...logs,...(data.unscored||[]).filter(l=>l.sessionId===s.id)])if(l.routineId&&!ids.includes(l.routineId))ids.push(l.routineId);
  const done=new Set(),legacy=new Set();
  for(const l of [...logs,...(data.unscored||[]).filter(l=>l.sessionId===s.id&&l.resultStatus==="Practice only")]){
   if(l.exerciseOrder&&ids[l.exerciseOrder-1]===l.routineId)done.add(l.exerciseOrder-1);

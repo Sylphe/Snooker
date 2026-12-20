@@ -1,0 +1,22 @@
+#snooker dialog.session78 { border: 0; border-radius: 20px; padding: 22px; width: min(94vw, 560px); max-height: 90vh; color: #eaf5ee; background: #10251e; box-shadow: 0 24px 80px #0009; }
+#snooker dialog.session78::backdrop { background: #000a; }
+#snooker .session78 header, #snooker .session78 footer, #snooker .session78 .s78-budget, #snooker .session78 .s78-rowhead, #snooker .session78 .s78-controls, #snooker .session78 .s78-add { display: flex; align-items: center; gap: 10px; }
+#snooker .session78 header, #snooker .session78 .s78-budget { justify-content: space-between; }
+#snooker .session78 h2 { margin: 3px 0 16px; font-size: 1.5rem; }
+#snooker .session78 small { display: block; color: #a7ccb8; font-size: .68rem; letter-spacing: .1em; font-weight: 700; }
+#snooker .session78 button, #snooker .session78 select, #snooker .session78 input { font: inherit; color: inherit; background: #203c30; border: 1px solid #49675a; border-radius: 9px; padding: 9px; }
+#snooker .session78 button { cursor: pointer; }
+#snooker .session78 button:disabled { opacity: .4; cursor: default; }
+#snooker .session78 .s78-current, #snooker .session78 .s78-budget, #snooker .session78 article { padding: 15px; border-radius: 13px; background: #1b382b; margin-bottom: 10px; }
+#snooker .session78 .s78-current strong, #snooker .session78 .s78-current span { display: block; margin-top: 6px; }
+#snooker .session78 .s78-current span, #snooker .session78 .s78-hint, #snooker .session78 .s78-budget span { color: #bdd2c5; font-size: .85rem; }
+#snooker .session78 .s78-budget strong { display: block; font-size: 1.5rem; margin-top: 4px; }
+#snooker .session78 .s78-number { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #315645; }
+#snooker .session78 .s78-rowhead small { color: #f1cf82; margin-top: 4px; }
+#snooker .session78 .s78-controls { flex-wrap: wrap; margin-top: 12px; }
+#snooker .session78 input { width: 64px; }
+#snooker .session78 .s78-replace { display: block; margin-top: 10px; font-size: .8rem; }
+#snooker .session78 .s78-replace select { margin-left: 6px; max-width: 75%; }
+#snooker .session78 .s78-add select { flex: 1; min-width: 0; }
+#snooker .session78 footer { justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+#snooker .session78 .s78-apply { background: #b7e5a9; border-color: #b7e5a9; color: #10251e; font-weight: 700; }

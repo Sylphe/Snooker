@@ -1,0 +1,15 @@
+
+import {board} from './table.js?v=8.2.0';
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function openReview({rows,commit}) {
+ const d=document.createElement('dialog'); d.className='review81';
+ const fields=[['description','Description','oldDescription'],['setup','Setup','oldSetup'],['cue','Cue','oldCue']];
+ d.innerHTML='<form method="dialog"><header><div><h2>Review exercise updates</h2><p>Choose the changes to apply.</p></div><button value="cancel" aria-label="Close">×</button></header><nav><button type="button" class="all">Select all</button><button type="button" class="none">Select none</button></nav><main>'+rows.map((r,i)=>'<section><h3>'+esc(r.name)+(r.archived?' · Archived (stays archived)':'')+'</h3>'+(r.id==null?'<p>No match found · skipped</p>':'<p class="meta">Matched by '+esc(r.matchedBy||'unknown')+' · '+esc(r.oldCount??0)+' current stages</p><p class="meta">Source: '+([r.update?.source?.title,r.update?.source?.author,r.update?.source?.file,r.update?.source?.confidence].filter(Boolean).map(esc).join(' · ')||'Not specified')+'</p>'+fields.filter(([k])=>r.update[k]!=null).map(([key,label,old])=>'<div class="field"><label><input type="checkbox" data-row="'+i+'" data-field="'+key+'" '+(r.update?.[key]==null?'disabled':'checked')+'> '+label+'</label><div class="compare"><div><small>Current</small><p>'+esc(r[old]||'—')+'</p></div><div><small>New</small><p>'+esc(r.update?.[key]||'—')+'</p></div></div></div>').join('')+'<div class="field"><label><input type="checkbox" data-row="'+i+'" data-field="stages" '+(Array.isArray(r.update?.stages)?'checked':'disabled')+'> Stages</label>'+(r.update?.stages||[]).map(s=>'<article><strong>'+esc(s.label)+'</strong> '+esc(s.seconds!=null?s.seconds+'s':'')+' '+esc(s.end!=null?'– '+s.end+'s':'')+(s.diagram?'<div class="board">'+board(s.diagram,true)+'</div>':'')+'</article>').join('')+'</div>')+'</section>').join('')+'</main><footer><button value="cancel">Cancel</button><button type="button" class="apply">Apply selected changes</button></footer></form>';
+ document.body.append(d);
+ const checks=()=>[...d.querySelectorAll('input[type=checkbox]:not(:disabled)')];
+ d.querySelector('.all').onclick=()=>checks().forEach(x=>x.checked=true);
+ d.querySelector('.none').onclick=()=>checks().forEach(x=>x.checked=false);
+ d.querySelector('.apply').onclick=()=>{const choices=rows.map((r,i)=>({r,i})).filter(x=>x.r.id!=null).map(({r,i})=>{const c={id:r.id}; for(const key of ['description','setup','cue','stages']) c[key]=!!d.querySelector('input[data-row="'+i+'"][data-field="'+key+'"]')?.checked; return c;}); const count=choices.reduce((n,c)=>n+['description','setup','cue','stages'].filter(k=>c[k]).length,0); if(!count){alert('Select at least one change.');return;} if(confirm('Apply '+count+' selected field change'+(count===1?'':'s')+'?') && commit(choices)!==false)d.close();};
+ d.addEventListener('close',()=>d.remove(),{once:true}); d.showModal();
+}
+
