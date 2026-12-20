@@ -1,4 +1,4 @@
-import {cleanDiagram} from "./diagram-data.js?v=8.2.0";
+import {cleanDiagram} from "./diagram-data.js?v=8.4.0";
 
 function check(ok,message){if(!ok)throw Error(message)}
 function object(v,keys){

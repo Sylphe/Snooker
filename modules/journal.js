@@ -1,4 +1,4 @@
-import { uuid } from './utils.js?v=8.2.0';
+import { uuid } from './utils.js?v=8.4.0';
 
 const topics = ['Alignment','Stance','Bridge','Grip','Cue action','Timing','Concentration','Positional play','Other'];
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

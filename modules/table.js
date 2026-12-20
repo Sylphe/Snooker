@@ -1,4 +1,4 @@
-import {cleanDiagram} from "./diagram-data.js?v=8.2.0";
+import {cleanDiagram} from "./diagram-data.js?v=8.4.0";
 export function canonical(){
  const items=[["white",760,2980],["green",597,2832],["brown",889,2832],["yellow",1181,2832],["blue",889,1784.5],["pink",889,892.25],["black",889,324]].map(([color,x,y])=>({type:"ball",color,x,y}));
  for(let i=0;i<5;i++)for(let j=0;j<=i;j++)items.push({type:"ball",color:"red",x:889+(j-i/2)*53,y:946+i*46});

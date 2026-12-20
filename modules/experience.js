@@ -1,3 +1,4 @@
+import {challenge83} from "./challenge83.js?v=8.4.0";
 // Shared, offline catalogue and training analysis.
 export function experience(api){
 const {el,esc:e,attr:a,logs,routines,byId,skill,hit,day,group,read,write}=api;
@@ -28,7 +29,7 @@ function summary(r){
  const best=rows.length?Math.max(...rows.map(score)):null;
  const trend=rows.length>=20?now.avg-prev.avg:null;
  const last=rows[0]?day(rows[0].createdAt):"";
- const res={rows,now,prev,last,best,trend,goal:api.goal(r),skill:skill(r)};
+ const res={rows,now,prev,last,best,trend,goal:api.goal(r),skill:skill(r),personal:challenge83(r,rows)};
  cache.set(r.id,res);return res;
 }
 function comparison(rows){
@@ -47,13 +48,17 @@ function spark(values){
  const lo=Math.min(...values),hi=Math.max(...values);
  return `<svg class="xp-spark" viewBox="0 0 170 34" preserveAspectRatio="none" aria-hidden="true"><polyline points="${values.map((v,i)=>[i*170/(values.length-1),hi===lo?16:30-26*(v-lo)/(hi-lo)].join(",")).join(" ")}" fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
+function challengeCard(r){
+ const x=summary(r).personal;
+ return '<section class="challenge83"><small>YOUR CHALLENGE · '+e(x.confidence)+'</small><h3>'+ (x.level?x.level+'/5':'Learning')+' · '+e(r.difficultyLabel||"Unrated")+' setup</h3><p>'+e(x.suggestion)+'</p><details><summary>'+x.n+' comparable visits · '+(x.rate==null?'No hit rate yet':x.rate+'% average hit rate')+'</summary><p>Each of your last ten comparable visits counts equally. Higher hit rates mean a lower personal level. At least three visits at the current target are required. Unconfirmed zeros, incomplete results and changed targets are excluded. Your target stays unchanged.</p></details></section>';
+}
 function card(r){
  const {rows,now,last,best,trend,goal,skill:s}=summary(r),star=api.starred(r.id);
  return `<article class="xp-exercise"><div class="xp-row">
  ${editing?`<input type="checkbox" aria-label="Select ${a(r.name)}" data-pick="${a(r.id)}" ${selected.has(r.id)?"checked":""}>`:""}
  <button type="button" data-xp="detail" data-value="${a(r.id)}" class="xp-name"><small>${e(s)} · ${r.duration?fmt(r.duration)+" min":"Flexible"}</small><strong>${e(r.name)}</strong></button>
  <button class="xp-star" aria-label="Favourite ${a(r.name)}" aria-pressed="${star}" data-xp="star" data-value="${a(r.id)}">${star?"★":"☆"}</button></div>
- ${view==="List"?"":api.diagramBlock(r,"card")}
+ ${summary(r).personal.level?'<small class="badge83">Your challenge · '+summary(r).personal.level+'/5</small>':""}${view==="List"?"":api.diagramBlock(r,"card")}
  ${view==="List"?"":rows.length?trio([["Last "+Math.min(10,rows.length)+" avg",fmt(now.avg)],["Best",fmt(best)],["Target",api.target(r)]])+spark(rows.slice(0,14).reverse().map(score)):`<p class="xp-muted">${e(api.scoring(r.scoring))} · Target ${api.target(r)}</p>`}
  ${document.body.dataset.experience==="Detailed"?`<small>${e(api.scoring(r.scoring))} · ${rows.length} results · ${pct(now.rate)} hit</small>`:""}<div class="xp-row"><small>${last?txt(rows[0]):"Not practised"} ${trend==null?"":" · "+delta(now.avg,summary(r).prev.avg)}</small>${start(r)}</div></article>`;
 }
@@ -142,7 +147,7 @@ function detail(id){
  const m=metrics(rows),related=routines().filter(x=>!x.isDeleted&&x.id!==id&&skill(x)===skill(r));
  const historyRows=(r.targetHistory||[]).map(h=>`<p>${e(h.createdAt?txt(h):"Target")} · ${fmt(h.target)}</p>`).join("");
  sheet(`<div class="xp-row"><div><small>${e(s.skill)} · ${e(api.scoring(r.scoring))}</small><h2>${e(r.name)}</h2></div>${start(r)}</div>
- ${api.diagramBlock(r)}
+ ${challengeCard(r)}${api.diagramBlock(r)}
  ${chips("range",["7 days","30 days","90 days","All time"],range?range+" days":"All time")}
  ${trio([["Average",fmt(m.avg)],["Best",fmt(m.best)],["Target",api.target(r)]])}
  ${chart(rows.slice().reverse(),other.slice().reverse(),raw&&["success_rate","progressive_completion","score_per_minute"].includes(r.scoring)?null:s.goal)}
@@ -167,8 +172,12 @@ function calendar(){
  for(const l of logs()){const k=day(l.createdAt);if(!days.has(k))days.set(k,[]);days.get(k).push(l)}
  return `<h3>Last 12 weeks</h3><div class="xp-heat">${Array.from({length:84},(_,i)=>{
  const k=offset(83-i),xs=days.get(k)||[],n=minutes(xs);
- return `<button type="button" aria-label="${k} · ${fmt(n)} minutes" data-xp="day" data-value="${k}" style="--pct:${xs.length?Math.min(100,30+n*.7):0}%"></button>`;
- }).join("")}</div><small>${offset(83)} – ${offset(0)} · Tap a day to inspect training.</small>`;
+ return `<button type="button" data-band="${!xs.length?0:n<30?1:n<60?2:3}" aria-label="${k} · ${xs.length?fmt(n)+' minutes practised':'No practice'}" data-xp="day" data-value="${k}" style="--pct:${xs.length?Math.min(100,30+n*.7):0}%"></button>`;
+ }).join("")}</div><div class="legend84"><span data-band="0">Off</span><span data-band="1">Under 30m</span><span data-band="2">30–59m</span><span data-band="3">60m+</span></div><small>${offset(83)} – ${offset(0)} · Tap a day to inspect training.</small>`;
+}
+function challengeList83(){
+ const list=routines().filter(r=>!r.isDeleted).map(r=>[r,summary(r).personal]).sort((a,b)=>(b[1].level||0)-(a[1].level||0)||b[1].n-a[1].n);
+ return '<details class="challenge83"><summary>Personal difficulty · '+list.filter(x=>x[1].level).length+' of '+list.length+' rated</summary><p>Based on your latest visits at the same target, across all dates. Open a drill for details.</p>'+list.map(([r,x])=>button("detail",r.id,e(r.name)+' · '+(x.level?x.level+'/5':x.n+'/3 visits'))).join('')+'</details>';
 }
 function dashboard(){
  const host=el("xpStats");if(!host)return;
@@ -191,7 +200,7 @@ function dashboard(){
  html=`<div class="xp-hero"><small>TARGET HIT RATE</small><strong>${pct(rate)}</strong><span>${rate!=null&&hit(previous)!=null?delta(rate,hit(previous)," pp")+" vs prior "+period+" days":"No comparison yet"}</span>${spark(current.slice(0,60).reverse().filter(l=>l.performance&&l.performance!=="N/A").map((l,i,row)=>hit(row.slice(Math.max(0,i-4),i+1))))}${rate!=null?"<small>Rolling hit rate · up to 5 rated results</small>":""}</div>
  ${trio([["Minutes",fmt(minutes(current))],["Results",current.length],["Active days",new Set(current.map(l=>day(l.createdAt))).size]])}
  <p class="xp-muted">Previous ${period} days · ${fmt(minutes(previous))} min · ${previous.length} results · ${pct(hit(previous))} on target</p>
- ${!current.length?`<p>Log an exercise to start tracking progress.</p><button class="xp-start" data-action="switch-tab" data-tab="practice">Start practice</button>`:""}${calendar()}`;
+ ${!current.length?`<p>Log an exercise to start tracking progress.</p><button class="xp-start" data-action="switch-tab" data-tab="practice">Start practice</button>`:""}${calendar()}${challengeList83()}`;
  }else if(tab==="Skills"){
  const enough=skillRows.filter(x=>x.n>=3).slice(0,8);
  html=`<h3>Target hit rate by primary skill</h3>${radar(enough)}<small>Radar includes up to eight skills with at least three rated results. Uses current skill mappings.</small>${skillRows.map(x=>`<div class="xp-bar"><b>${enough.includes(x)?enough.indexOf(x)+1+". ":""}${e(x.name)}</b><span>${x.n>=3?pct(x.rate):"More data needed"} · ${x.n}</span><progress max="100" value="${x.rate||0}"></progress></div>`).join("")}`;

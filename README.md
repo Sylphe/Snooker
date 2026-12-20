@@ -1,4 +1,17 @@
-# Snooker Practice Log v8.2.0
+# Snooker Practice Log v8.4.0
+
+## 8.3 and 8.4
+
+Progress shows personal challenge separately from setup difficulty. The rate is the mean of within-visit hit rates over up to ten comparable visits. A neutral half-hit visit moderates small samples. Levels 1 to 5 use the adjusted cutoffs 85%, 65%, 40% and 20%. At least three visits at the current target are required. The estimate does not change any score or target.
+
+Live practice supports speech entry for numeric scores and breaks where the browser supports speech recognition. Check the transcribed number before applying it to the draft. The phone may use a network speech service. After ten minutes of inactivity the logger asks whether to exclude the gap. Blue cannon logs include each side's best run as well as the overall best.
+
+In Library → Tables choose Edit. Attach camera or gallery photos and record an audio note. The practice backup carries written details and geometry. Original attachments remain in local browser storage on that device. Use Export ZIP for each table to keep a separate copy. Review audio, photo metadata and notes before sharing. The AI notes field accepts a JSON object with brand and notes strings. Review the draft, then save. No AI service receives the files automatically.
+
+For a pocket estimate, take an overhead close-up with a ruler on the cloth, parallel to the mouth. Use Measure, enter the known distance between two ruler marks and tap them. Mark both opposing cushion noses, then optionally the inner edges at equal depth. The app records estimated widths and narrowing. Tilt, lens distortion and height differences affect results.
+
+Deploy all files at the current URL. Keep the existing installation, close all app windows and reopen online. The Android launcher controls icon refresh. The existing manifest URL and legacy image paths are retained for installed clients.
+
 
 ## Scoring and session review
 

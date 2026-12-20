@@ -1,3 +1,4 @@
+import "./upgrade84.mjs";
 import "./scoring82.mjs";
 import "./update81.mjs";
 import "./exchange79.mjs";

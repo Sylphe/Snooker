@@ -1,0 +1,34 @@
+#snooker #xpStats{--off84:#e0e6e5;--one84:#72c8a9;--two84:#148465;--three84:#054839;--dot84:#fff}
+[data-theme=dark] #snooker #xpStats,#snooker[data-theme=dark] #xpStats,[data-theme=contrast] #snooker #xpStats,#snooker[data-theme=contrast] #xpStats{--off84:#283839;--one84:#41b997;--two84:#79e5b3;--three84:#fff1a0;--dot84:#10352e}
+#snooker #xpStats [data-band="0"]{--heat84:var(--off84)}
+#snooker #xpStats [data-band="1"]{--heat84:var(--one84)}
+#snooker #xpStats [data-band="2"]{--heat84:var(--two84)}
+#snooker #xpStats [data-band="3"]{--heat84:var(--three84)}
+#snooker #xpStats .xp-heat button[data-band]{display:grid;place-items:center;background:var(--heat84)!important;box-shadow:none;border:0;opacity:1}
+#snooker #xpStats .xp-heat button[data-band]:not([data-band="0"])::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--dot84)}
+.legend84{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:.78rem;margin-bottom:8px}.legend84 span{display:inline-flex;align-items:center;gap:5px}.legend84 span::before{content:"";height:12px;width:12px;border-radius:3px;background:var(--heat84)}
+.challenge83{margin:14px 0;padding:14px;border:1px solid #87999060;border-radius:16px;background:var(--panel)}.challenge83 h3,.challenge83 p{margin:6px 0}.challenge83 button{width:100%;margin-bottom:5px;text-align:left}.challenge83 summary{cursor:pointer;font-weight:650}.badge83{font-weight:650}
+#snooker .measure84{margin:auto;padding:16px;border:0;width:min(94vw,640px);max-height:92dvh;border-radius:18px;background:#102e27;color:white;overflow:auto;box-sizing:border-box}
+.measure84::backdrop{background:#000b}.measure84 header,.measure84 footer{display:flex;justify-content:space-between;align-items:center;gap:6px}.measure84 canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation}.measure84 p{font-size:.92rem}.measure84 button{border:0;padding:10px 12px;min-height:44px;background:#c4f5dc;color:#10271e;border-radius:10px}.measure84 input{display:block;color:#10271e;background:white;padding:10px;width:100%;box-sizing:border-box}
+#snooker .table84{margin:auto;box-sizing:border-box;overflow:auto}#snooker .table84 .t84-card{margin:0;display:block;padding:0;background:#15231f;color:#f2f7f4}#snooker .table84 .t84-card :is(h2,h3,p,strong,summary,label){color:inherit}#snooker .table84 .t84-card input:not([type=file]),#snooker .table84 textarea{background:#0d1915;color:#f1fff8}
+.t84-card :is(.t84-photo,.t84-body,.t84-grid,.t84-actions,section){min-width:0}.t84-card img[hidden],.t84-card audio[hidden]{display:none!important}.t84-photo small{overflow-wrap:anywhere}.t84-card .t84-actions button{min-height:40px}.t84-card .t84-photos{grid-template-columns:repeat(2,minmax(0,1fr))}.t84-card .t84-body section{padding:0;background:transparent}.t84-card audio{max-width:100%}.t84-card footer{z-index:2}
+@media(max-width:385px){.t84-card .t84-photos{grid-template-columns:1fr}}
+
+
+#snooker .table84 .t84-card footer{margin:0;padding:12px 16px;box-shadow:0 -4px 20px #0001}
+#snooker .table84 .t84-card button:not(.t84-primary),#snooker .table84 .t84-upload{color:#f4fffb;background:#25453c;min-height:42px}
+#snooker .table84 .t84-card header{position:static;margin:0;padding:16px}
+#snooker .table84 .t84-card .t84-photo{min-width:0;overflow-wrap:anywhere}
+#snooker .table84 .t84-card .t84-preview img{max-height:100%}
+#snooker .table84 .t84-actions button,#snooker .table84 .t84-upload{display:grid;place-items:center;min-width:0;flex:1}
+#snooker .table84 .t84-body label{color:inherit}
+#snooker .table84 .t84-status{white-space:normal}
+#snooker .table84 .t84-body .t84-actions{gap:6px}
+#snooker .table84 .t84-card footer button{flex:1;min-width:0}
+#snooker .table84 .t84-photos{grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+#snooker .logging84-voice{min-height:40px;padding:8px 14px;border:1px solid currentColor;border-radius:12px;font-size:.88rem;color:inherit;background:transparent}
+#snooker #xpStats .xp-heat button[data-band]{transition:none!important}
+
+#snooker .measure84 [role=status]{min-height:3em}#snooker .measure84 [data-hint]{min-height:3em}#snooker .measure84{height:min(820px,92dvh)}#snooker .clock-row [data-logging84-voice]{display:grid;place-items:center;min-width:38px;min-height:40px;padding:4px}
+
+#snooker .quick84{display:flex;gap:8px;margin:6px auto 12px;flex-wrap:wrap;width:100%}#snooker .quick84 button{flex:1;min-height:44px;font-size:.88rem}#snooker .table84 .t84-preview img{object-fit:contain}
