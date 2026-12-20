@@ -1,36 +1,36 @@
-import {page88,setup88,review88,preferences88} from "./practice88.js?v=8.8.0";
-import {score88,bindScore88} from "./score88.js?v=8.8.0";
-import {installBrowse87,enhanceHome88} from "./browse87.js?v=8.8.0";
-import {openTable84} from "./tables84.js?v=8.8.0";
-import {load84,put84,measure84,export84} from "./pockets84.js?v=8.8.0";
-import {challenge83} from "./challenge83.js?v=8.8.0";
-import {kind82,init82,render82,action82,detail82} from "./scoring82.js?v=8.8.0";
-import {installVoiceScore84} from "./logging84.js?v=8.8.0";
-import {readUpdates} from "./update81.js?v=8.8.0";
-import {merge81,stageBook,step81} from "./library81.js?v=8.8.0";
-import {openReview} from "./review81.js?v=8.8.0";
-import {openMedia} from "./media81.js?v=8.8.0";
-import {openRoute} from "./session78.js?v=8.8.0";
-import {openScratch} from "./scratch78.js?v=8.8.0";
-import {readBundle,sampleBundle} from "./exchange79.js?v=8.8.0";
-import {baseline79} from "./experiments.js?v=8.8.0";
-import {prefs77,panel77,install77} from "./preferences77.js?v=8.8.0";
-import {development} from "./development.js?v=8.8.0";
-import {cleanDiagram,readExercise} from "./diagram-data.js?v=8.8.0";
-import {board,canonical} from "./table.js?v=8.8.0";
-import {openDesigner} from "./designer.js?v=8.8.0";
-import {measurements,rules,calculate,itinerary,proposal,compareHistory,snapshots} from "./practice72.js?v=8.8.0";
-import {FORMAT,readProgramme,frequency,coachingTemplate,recommendBenchmarks} from "./coach.js?v=8.8.0";
-import {health,recoverSession,trackerType,summarizeSet} from "./health.js?v=8.8.0";
-import {returnWindow,recovery,assessment} from "./comeback.js?v=8.8.0";
-import {experience} from "./experience.js?v=8.8.0";
-import {mountInterface, icon, todayHero, weekChart} from "./interface.js?v=8.8.0";
-import { cycleStep, chooseMode, evidenceFor, compose, alternatives, fits, totalMinutes, renderRoute, liveAdvice, outcomeText, modes as programmeNames } from "./smart-plan.js?v=8.8.0";
-import { renderDrillForecasts } from "./forecast.js?v=8.8.0";
-import { latestDecision, completeRecommendation } from "./recommendations.js?v=8.8.0";
-import { createAnalysisPass, createRenderQueue } from "./performance.js?v=8.8.0";
-import { createRoutineIndex, dailyLoad, localDateKey, mergeHistory, mergeById } from "./history.js?v=8.8.0";
-import { validateBackupShape } from "./backup.js?v=8.8.0";
+import {page88,setup88,review88,preferences88} from "./practice88.js?v=9.0.0";
+import {score88,bindScore88} from "./score88.js?v=9.0.0";
+import {installBrowse87,enhanceHome88} from "./browse87.js?v=9.0.0";
+import {openTable84} from "./tables84.js?v=9.0.0";
+import {load84,put84,measure84,export84} from "./pockets84.js?v=9.0.0";
+import {challenge83} from "./challenge83.js?v=9.0.0";
+import {kind82,init82,render82,action82,detail82} from "./scoring82.js?v=9.0.0";
+import {installVoiceScore84} from "./logging84.js?v=9.0.0";
+import {readUpdates} from "./update81.js?v=9.0.0";
+import {merge81,stageBook,step81} from "./library81.js?v=9.0.0";
+import {openReview} from "./review81.js?v=9.0.0";
+import {openMedia} from "./media81.js?v=9.0.0";
+import {openRoute} from "./session78.js?v=9.0.0";
+import {openScratch} from "./scratch78.js?v=9.0.0";
+import {readBundle,sampleBundle} from "./exchange79.js?v=9.0.0";
+import {baseline79} from "./experiments.js?v=9.0.0";
+import {prefs77,panel77,install77} from "./preferences77.js?v=9.0.0";
+import {development} from "./development.js?v=9.0.0";
+import {cleanDiagram,readExercise} from "./diagram-data.js?v=9.0.0";
+import {board,canonical} from "./table.js?v=9.0.0";
+import {openDesigner} from "./designer.js?v=9.0.0";
+import {measurements,rules,calculate,itinerary,proposal,compareHistory,snapshots} from "./practice72.js?v=9.0.0";
+import {FORMAT,readProgramme,frequency,coachingTemplate,recommendBenchmarks} from "./coach.js?v=9.0.0";
+import {health,recoverSession,trackerType,summarizeSet} from "./health.js?v=9.0.0";
+import {returnWindow,recovery,assessment} from "./comeback.js?v=9.0.0";
+import {experience} from "./experience.js?v=9.0.0";
+import {mountInterface, icon, todayHero, weekChart} from "./interface.js?v=9.0.0";
+import { cycleStep, chooseMode, evidenceFor, compose, alternatives, fits, totalMinutes, renderRoute, liveAdvice, outcomeText, modes as programmeNames } from "./smart-plan.js?v=9.0.0";
+import { renderDrillForecasts } from "./forecast.js?v=9.0.0";
+import { latestDecision, completeRecommendation } from "./recommendations.js?v=9.0.0";
+import { createAnalysisPass, createRenderQueue } from "./performance.js?v=9.0.0";
+import { createRoutineIndex, dailyLoad, localDateKey, mergeHistory, mergeById } from "./history.js?v=9.0.0";
+import { validateBackupShape } from "./backup.js?v=9.0.0";
 
 const analysisPass = createAnalysisPass();
 const routineIndex = createRoutineIndex();
@@ -41,8 +41,8 @@ const STORAGE_KEY = "snookerPracticePWA.v3";
 const OLD_KEYS = ["snookerPracticePWA.v1", "snookerPracticePWA.v2"];
 const QUICK_RESUME_COLLAPSED_KEY = "snookerQuickResumeCollapsed";
 const SMART_RECOMMENDATION_MODE_KEY = "snookerSmartRecommendationMode";
-import { APP_VERSION, APP_BUILD_TIMESTAMP } from "./version.js?v=8.8.0";
-import { smoothEvidence, shrinkageWeight, shrinkTowardPrior, thompsonRecommendationSample, kalmanCurrentFormEstimate, bayesianChangePointEstimate } from "./inference.js?v=8.8.0";
+import { APP_VERSION, APP_BUILD_TIMESTAMP } from "./version.js?v=9.0.0";
+import { smoothEvidence, shrinkageWeight, shrinkTowardPrior, thompsonRecommendationSample, kalmanCurrentFormEstimate, bayesianChangePointEstimate } from "./inference.js?v=9.0.0";
 import {
   uuid,
   structuredCloneSafe,
@@ -59,7 +59,7 @@ import {
   sortedBy,
   safeMax,
   safeMin
-} from "./utils.js?v=8.8.0";
+} from "./utils.js?v=9.0.0";
 import {
   THEME_MODE_KEY,
   SESSION_FOCUS_MODE_KEY,
@@ -78,7 +78,7 @@ import {
   getRawStoredThemeMode,
   resolveThemeMode,
   applyThemeToDocument
-} from "./settings.js?v=8.8.0";
+} from "./settings.js?v=9.0.0";
 import {
   avg,
   stdDev,
@@ -101,7 +101,7 @@ import {
   recommendedAllocationFocus,
   computePredictorContributions,
   predictorRecommendationLabel
-} from "./analytics.js?v=8.8.0";
+} from "./analytics.js?v=9.0.0";
 import {
   betaPosterior, supportsPrior, RETURN_GAP_DAYS,
   BAYESIAN_DECAY_HALF_LIFE_DAYS,
@@ -112,7 +112,7 @@ import {
   bayesianAdvice,
   bayesianRecommendationSignal,
   bayesianActionPolicy
-} from "./bayesian.js?v=8.8.0";
+} from "./bayesian.js?v=9.0.0";
 import {
   makeTimerState,
   elapsedMsFromState,
@@ -121,7 +121,7 @@ import {
   readActiveSessionDraft,
   writeActiveSessionDraft,
   clearActiveSessionDraft
-} from "./session.js?v=8.8.0";
+} from "./session.js?v=9.0.0";
 import {
   createPressureSession,
   recordPressureEvent,
@@ -129,7 +129,7 @@ import {
   calculatePressureScore,
   pressureSummary,
   pressureLevelLabel
-} from "./pressure.js?v=8.8.0";
+} from "./pressure.js?v=9.0.0";
 import {
   recommendationMode,
   isRecommendationEligible,
@@ -141,7 +141,7 @@ import {
   adaptiveActionForState,
   scoreAdaptivePriority,
   scoreMixedStrategyRoutine
-} from "./recommendations.js?v=8.8.0";
+} from "./recommendations.js?v=9.0.0";
 import {
   INDEXEDDB_LOG_STORE,
   INDEXEDDB_SESSION_STORE,
@@ -155,7 +155,7 @@ import {
   idbPut,
   idbPutBundle,
   idbDelete
-} from "./store.js?v=8.8.0";
+} from "./store.js?v=9.0.0";
 
 
 
@@ -5400,10 +5400,12 @@ safeOn("savePlanBtn", "click", () => {
 function renderPlanList() {
   $("planList").innerHTML = data.plans.map(p => {
     const names = p.routineIds.map(id => routineById(id)?.name || "Missing exercise");
+    const estimate=p.routineIds.reduce((sum,id,i)=>sum+(Number(p.guide?.drills?.[i]?.minutes||routineById(id)?.duration)||0),0);
     return `<div class="item">
       <div class="item-title"><strong>${escapeHtml(p.name)}</strong><span class="badge">${p.routineIds.length} exercises</span></div>
-      <p>${names.map(escapeHtml).join(" → ")}</p>
-      <div class="small-actions">
+      <p>${estimate?estimate+" min":"Flexible"} · ${htmlText(data.sessions.filter(x=>x.planId===p.id&&x.startedAt).map(x=>String(x.startedAt).slice(0,10)).sort().at(-1)||"Not practised")}</p>
+      <details><summary>Exercises</summary><ol>${names.map(n=>"<li>"+escapeHtml(n)+"</li>").join("")}</ol></details>
+      <div class="small-actions"><button type="button" class="primary" data-action="startPlan90" data-id="${attrText(p.id)}">Start</button>
         ${pbtn("pin",personal().pins.includes(p.id)?"★ Pinned":"☆ Pin",p.id)}${p.guide?pbtn("plan","Coaching plan",p.id):""}<button class="secondary" data-action="load-plan" data-id="${attrText(p.id)}">Load / duplicate</button>
         <button class="danger" data-action="delete-plan" data-id="${attrText(p.id)}">Delete</button>
       </div>
@@ -6482,20 +6484,20 @@ async function setAction(action,value){
  if(historyLocked||storageReadOnlyMode)return showTransientNotice("Storage is unavailable. Keep this score open.","warn");
  if(action==="unrated"){
   if(!value){
-    pSheet("Skip this drill",'<p>Unsaved input will be cleared. Earlier results stay in History.</p><label>Reason (optional)<input id="skipReason88" maxlength="160" placeholder="Why stop this drill?"></label>' +cbButton("unrated","Abandoned · started but stopped","secondary","Abandoned")+cbButton("unrated","Not started · skip","secondary","Not started")+cbButton("unrated","Practised without scoring","secondary","Practice only"));return;
+    pSheet("Skip this drill",'<p>Unsaved input will be cleared. Earlier results stay in History.</p><label>Reason (optional)<input id="skipReason88" maxlength="160" list="reasons90" placeholder="Why stop this drill?"><datalist id="reasons90"><option value="Equipment unavailable"><option value="Table unavailable"><option value="Out of time"><option value="Other"></datalist></label>' +cbButton("unrated","Abandoned · started but stopped","secondary","Abandoned")+cbButton("unrated","Not started · skip","secondary","Not started")+cbButton("unrated","Practised without scoring","secondary","Practice only"));return;
   }
   const status=["Abandoned","Not started","Practice only"].includes(value)?value:null;
   $("cbSheet")?.close();
   if(!status)return;
   if(s.pausedAt){s.pausedMs=(s.pausedMs||0)+Date.now()-s.pausedAt;s.pausedAt=0;s.resumeClock=false}
-  if(status==="Not started"&&s.index===s.routineIds.length-1&&!s.completedLogs.length&&!data.unscored?.some(x=>x.sessionId===s.id&&x.resultStatus!=="Not started")){
+  if(status==="Not started"&&!focusV2PlanPositionSafe().left&&!s.completedLogs.length&&!data.unscored?.some(x=>x.sessionId===s.id&&x.resultStatus!=="Not started")){
    await completeSession();closeFocusV2TestSafe();return;
   }
   const row={id:uuid(),createdAt:new Date().toISOString(),reason:$("skipReason88")?.value.trim()||"",sessionId:s.id,routineId:r.id,routineName:r.name,resultStatus:status,exerciseOrder:s.index+1};
   (data.unscored??=[]).push(row);
   if(!saveCoreData("unscored practice")){data.unscored.pop();return showTransientNotice("Could not save practice.","warn")}
   (s.unscoredIds??=[]).push(row.id);flowWrite("entry",null);persistActiveSession();
-  if(s.index<s.routineIds.length-1)return focusV2GoToNextExerciseSafe();
+  if(focusV2PlanPositionSafe().left)return focusV2GoToNextExerciseSafe();
   if(s.completedLogs.length)return finishNow87();
   await completeSession();closeFocusV2TestSafe();return showTransientNotice("Saved in History health · Unscored practice");
  }
@@ -7026,6 +7028,31 @@ function quick78(){
   const item=entries().find(e=>e.id===id);return !!item&&!item.routineId&&commit(item,true);
  }});
 }
+function slot90(s,i){
+ const match=l=>l.exerciseOrder===i+1&&l.routineId===s.routineIds[i];
+ return {log:s.completedLogs.findLast(match),skip:data.unscored?.find(l=>l.sessionId===s.id&&match(l))};
+}
+function pending90(s){
+ return s.routineIds.map((_,i)=>i).filter(i=>{
+  const {log,skip}=slot90(s,i);return i!==s.index&&!log&&!skip;
+ });
+}
+function jump90(i){
+ const s=activeSession;if(!s||flowBusy||!Number.isInteger(i)||!s.routineIds[i])return;
+ if(i===s.index)return $("cbSheet").close();
+ const {log,skip}=slot90(s,i);
+ if(log){$("cbSheet").close();return openLogEditModal(log.id)}
+ if(s.pausedAt||focusV2Draft.dirty88||focusV2Draft.tracker||focusV2Draft.measure)return alert("Resume, save or skip the current entry first. Your draft is still here.");
+ if(focusV2Draft.timerStartedAt&&!confirm("Switch exercises and reset this unsaved timer?"))return;
+ if(skip){
+  if(!confirm("Reopen this exercise and remove its skipped status?"))return;
+  const before=data.unscored;data.unscored=before.filter(l=>l!==skip);
+  if(!saveCoreData("reopen drill")){data.unscored=before;return}
+  s.unscoredIds=s.unscoredIds?.filter(id=>id!==skip.id);
+ }
+ $("cbSheet").close();flowWrite("entry",null);delete s.screen87;s.timeline90=true;s.index=i;
+ persistActiveSession();openFocusV2TestSafe();
+}
 function flowPlan(setup=false){
  const s=activeSession;
  if(!s)return "";
@@ -7033,12 +7060,14 @@ function flowPlan(setup=false){
  const rows=s.routineIds.map((id,i)=>{
   const r=routineById(id);
   const duration=s.minutes78?.[i]||s.guide?.drills?.[i]?.minutes||s.returnPlan?.steps[i]||r?.duration;
-  const status=i===index?"Now":i<index?((data.unscored||[]).find(l=>l.sessionId===s.id&&l.exerciseOrder===i+1)?.resultStatus||(s.skippedIndices?.includes(i)?"Not started":"Done")):duration?duration+" min":"";
-  return `<div class="${i===index?"current":""}"><b>${i+1}</b><span>${htmlText(r?.name||"Drill")}</span>${!setup&&i>index+1?cbButton("move","↑ Next","secondary",i):"<small>"+htmlText(status)+"</small>"}</div>`;
+  const {log,skip}=slot90(s,i);
+  const status=log?(log.scoring==="success_rate"?log.score+"/"+(log.effectiveAttempts||log.attempts):log.score):i===index?"Now":skip?.resultStatus||(duration?duration+" min":"Ready");
+  const name=htmlText(r?.name||"Drill");
+  return `<div class="${i===index?"current":""}"><b>${log?"✓":i+1}</b>${setup?name:`<button type="button" class="jump90" data-action="jump90" data-slot="${i}">${name}</button>`}<small>${htmlText(String(status))}</small>${!setup&&!s.timeline90&&i>index+1?cbButton("move","↑ Next","secondary",i):""}</div>`;
  }).join("");
  const tools=setup?"":`<section class="cb-tools"><label>Add an exercise<select id="cbAdd"><option value="">Choose from Library</option>${activeRoutines().map(r=>`<option value="${attrText(r.id)}">${htmlText(r.name)}</option>`).join("")}</select></label>${cbButton("add","Add")}</section>
  <button type="button" data-action="flow-plan">Back to scoring</button>`;
- return `<div class="flow-plan"><h2>${htmlText(s.planName||"Practice")}</h2>${pCue()}${cbButton("route78","Adjust session & time","primary")}${rows}${tools}</div>`;
+ return `<div class="flow-plan"><h2>${htmlText(s.planName||"Practice")}</h2><p>${Math.round(s.completedLogs.reduce((sum,l)=>sum+Number(l.timeMinutes||0),0)+focusV2TimerElapsedMsSafe()/60000)} min · Tap a drill to open or edit</p>${pCue()}${rows}${!setup&&!s.timeline90?cbButton("route78","Adjust session & time","secondary"):""}${tools}</div>`;
 }
 function cbPlanEdit(action,value){
  const s=activeSession;if(!s||flowBusy)return;
@@ -7737,6 +7766,7 @@ function openFocusV2TestSafe() {
   flowSync(routine);
   focusV2Draft.inputMode=liveMode88(routine);
   if(focusV2Draft.inputMode==="break-building")focusV2Draft.activeEntryField="break";
+  if(routine.scoring==="highest_break"&&focusV2Draft.inputMode==="numeric")focusV2Draft.attempt="";
   flowRestore();
   if(focusV2Draft.tracker||focusV2Draft.measure)focusV2Draft.state="logging";
   if(activeSession?.screen87&&["review","pre-shot"].includes(activeSession.screen87))focusV2Draft.state=activeSession.screen87;
@@ -7806,7 +7836,7 @@ function focusV2PlanPositionSafe() {
   const index = Number(activeSession?.index || 0);
   if (!total || activeSession?.type === "free") return { index: 1, total: 1, left: 0, label: "Free drill" };
   const current = Math.min(total, Math.max(1, index + 1));
-  return { index: current, total, left: Math.max(0, total - current), label: `${current}/${total}` };
+  return { index: current, total, left: activeSession.timeline90?pending90(activeSession).length:Math.max(0, total - current), label: `${current}/${total}` };
 }
 function focusV2ExercisePrefixSafe() {
   const pos = focusV2PlanPositionSafe();
@@ -8041,13 +8071,18 @@ function nav88(r,stats,host){
  const current=l=>l.routineId===r.id&&(!l.exerciseOrder||l.exerciseOrder===s.index+1);
  const logs=s.completedLogs.filter(current).reverse(),other=s.completedLogs.filter(l=>!current(l)).reverse();
  const prev=stats.logs.filter(l=>l.sessionId!==s.id);
- const density=d.intensityMode||"standard";
+ const density=d.intensityMode==="analytical"?"coaching":d.intensityMode||"standard";
  const special=kind82(r);
  let content="",action="",live=false;
  if(d.settingsOpen){
    const scroll=host.scrollTop,advanced=host.querySelector(".prefs88 details")?.open;
    const options=flowForm()+xpGestureSettings()+setLaunch(r);
    host.innerHTML=page88({title:"Practice preferences",subtitle:"At the table",settings:true,content:preferences88(d,flowPrefs,options)});
+   const appearance=document.createElement("label");
+   appearance.innerHTML='Appearance<select id="appearance90"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>';
+   host.querySelector(".prefs88 details").before(appearance);
+   const appearanceSelect=appearance.querySelector("select");appearanceSelect.value=getThemeModeSetting();
+   appearanceSelect.onchange=()=>{interfaceWriteSetting(THEME_MODE_KEY,"themeMode",appearanceSelect.value);renderInterfaceSettings()};
    if(advanced)host.querySelector(".prefs88 details").open=true;
    host.scrollTop=scroll;return;
  }
@@ -8056,7 +8091,7 @@ function nav88(r,stats,host){
  }
  if(state==="pre-shot"){
    const details=pCue()+practiceDetails();
-   content=setup88(r,d,minutes,preview,focusV2TableOptionsSafe(d.tableId),details);
+   content=setup88(r,d,minutes,diagram?preview.replace("mini88","mini88 large90"):preview,focusV2TableOptionsSafe(d.tableId),details);
    action=button("focus-v2-state",d.loggingStartedAt?"Return to log":flowPrefs.timer88==="manual"?"Open log":"Start exercise","primary",'data-state="logging"');
  }else if(state==="review"){
    content=review88({logs,other,routine:r,best:prev.length?Math.max(...prev.map(focusV2NumberFromLogSafe)):null,active:!logs.length||!!d.dirty88});
@@ -8093,8 +8128,21 @@ function showSetup88(){
  ${[["Setup",r.setupDescription],["Exercise",r.description],["Scoring",r.scoringRuleText]].filter(([,v])=>v).map(([k,v])=>'<h3>'+k+'</h3><p>'+htmlText(v)+'</p>').join("")}`;
  document.body.append(dlg);dlg.querySelector("header button").onclick=()=>dlg.close();
  dlg.onclose=()=>{dlg.remove();if(flowVisible())renderFocusV2ModalSafe()};
- let origin;dlg.ontouchstart=e=>origin=e.touches[0];dlg.ontouchend=e=>{
+ let origin,scale=1,start,base;
+ const distance=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+ dlg.ontouchstart=e=>{
+   origin=e.touches.length===1&&scale===1?e.touches[0]:null;
+   if(e.touches.length===2){start=distance(e);base=scale}
+ };
+ dlg.addEventListener("touchmove",e=>{
+   if(e.touches.length!==2||!start)return;
+   const svg=[...dlg.querySelectorAll("svg")].find(x=>x.clientWidth>150);
+   if(!svg)return;e.preventDefault();
+   scale=Math.min(3,Math.max(1,base*distance(e)/start));svg.parentElement.style.overflow="auto";
+   svg.style.cssText="width:"+scale*100+"%!important;max-width:none!important;height:auto!important";
+ },{passive:false});dlg.ontouchend=e=>{
   if(!origin)return;const dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY;
+  if(dy>110&&Math.abs(dx)<55&&dlg.scrollTop<3){dlg.close();return}
   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5&&book){
    const i=auto81(r,book)+(dx<0?1:-1);dlg.querySelectorAll('[data-stage81=pick]')[i]?.click();
   }
@@ -8320,6 +8368,7 @@ async function focusV2PersistRealLogSafe(entry, routine, numericScore) {
       createdAt: new Date().toISOString()
     };
     focusV2Draft.gap72=0;focusV2Draft.lastTouch72=Date.now();
+    if(entry.omitted90){log.attempts="";log.effectiveAttempts="";log.attemptsUnknown=true}
     log.definition72={scoring:routine.scoring,attempts:routine.attempts,units:routine.totalUnits,side:routine.sideMode,target:log.targetAtLog};
     if(entry.measurement){
       Object.assign(log,{measurement:entry.measurement,scoring:"measure72",sideMode:"none",sideSplitEnabled:false,sideScores:"",targetAtLog:"",stretchTargetAtLog:"",targetProfileId:"",highestBreak:""});
@@ -8391,7 +8440,8 @@ async function flowSave(options) {
   if(routine.scoring==="highest_break"&&!Number.isInteger(+score))return showTransientNotice("Enter a whole number for the highest break.","warn");
   const avgBreakValue = focusV2AverageBreakValueSafe();
   if(!Number.isFinite(Number(score))||Number(score)<0)return showTransientNotice("Enter a valid score.","warn");
-  const attempts = Number(focusV2Draft.attempt);
+  const omitted90=focusV2Draft.inputMode==="numeric"&&routine.scoring==="highest_break"&&focusV2Draft.attempt==="";
+  const attempts = omitted90?1:Number(focusV2Draft.attempt);
   if (!Number.isInteger(attempts) || attempts < 1) return showTransientNotice("Enter a whole number of attempts greater than zero.", "warn");
   for (const [field, label] of [["averageBreak", "average break"], ["lowestBreak", "lowest break"], ["timeMinutes", "time"]]) {
     const raw = focusV2Draft[field];
@@ -8402,12 +8452,12 @@ async function flowSave(options) {
   if(avgBreakValue!==""&&(avgBreakValue>Number(score)||avgBreakValue<Number(focusV2Draft.lowestBreak||0)))return showTransientNotice("Average must fall between lowest and highest.","warn");
   if(focusV2Draft.timeMinutes==="0")return showTransientNotice("Enter positive minutes or clear for the timer.","warn");
   if(Number(focusV2Draft.timeMinutes)>MAX_SINGLE_DRILL_MINUTES)return showTransientNotice("Check the entered duration.","warn");
-  const entry = { special82:options.special82, breakEnd:options.breakEnd||"",mode: focusV2Draft.inputMode, score, averageBreak: avgBreakValue, averageBreakPerAttempt: avgBreakValue, lowestBreak: focusV2Draft.lowestBreak ?? "", leftSideScore: focusV2Draft.leftScore || "", rightSideScore: focusV2Draft.rightScore || "", combinedScore: isSideSplit ? focusV2SideCombinedScoreSafe() : "", attempt: attempts, attemptsPlanned: attempts, manualTime: focusV2Draft.timeMinutes !== "" && focusV2Draft.timeMinutes != null, timeMinutes: focusV2Draft.timeMinutes !== "" && focusV2Draft.timeMinutes != null ? focusV2Draft.timeMinutes : focusV2ElapsedMinutesSafe(), successCount: Number(focusV2Draft.successCount || 0), missCount: Number(focusV2Draft.missCount || 0), currentBreak: Number(focusV2Draft.currentBreak || 0) };
+  const entry = { special82:options.special82, breakEnd:options.breakEnd||"",mode: focusV2Draft.inputMode, score, averageBreak: avgBreakValue, averageBreakPerAttempt: avgBreakValue, lowestBreak: focusV2Draft.lowestBreak ?? "", leftSideScore: focusV2Draft.leftScore || "", rightSideScore: focusV2Draft.rightScore || "", combinedScore: isSideSplit ? focusV2SideCombinedScoreSafe() : "", omitted90, attempt: omitted90?"":attempts, attemptsPlanned: omitted90?"":attempts, manualTime: focusV2Draft.timeMinutes !== "" && focusV2Draft.timeMinutes != null, timeMinutes: focusV2Draft.timeMinutes !== "" && focusV2Draft.timeMinutes != null ? focusV2Draft.timeMinutes : focusV2ElapsedMinutesSafe(), successCount: Number(focusV2Draft.successCount || 0), missCount: Number(focusV2Draft.missCount || 0), currentBreak: Number(focusV2Draft.currentBreak || 0) };
   const numericScore = Number(score || 0);
   const previousBest = Number(focusV2Draft.sessionBestScore || 0);
   const stats = focusV2StatsSafe(routine);
   if (entry.mode==="numeric" && routine.scoring==="success_rate" && (!Number.isInteger(numericScore) || numericScore<0 || numericScore>entry.attemptsPlanned*(isSideSplit&&getRoutineAttemptMode(routine)==="per_side"?2:1))) return showTransientNotice("Enter makes between zero and the attempt count.", "warn");
-  if(numericScore===0&&!["success-failure","time-attack"].includes(entry.mode)&&!await flowConfirm("Record a genuine zero?","Only save zero if you played and scored nothing. For an unfinished drill, cancel and choose No score or End / pause.","Save zero"))return;
+  if(numericScore===0&&!["success-failure","time-attack"].includes(entry.mode)&&!await flowConfirm("Record a genuine zero?","Only save zero if you played and scored nothing. For an unfinished drill, cancel and choose Session options → Skip.","Save zero"))return;
   const manual=!options.stayLogging && options.review!==false;
   const advance=manual && flowPrefs.behavior==="Session" && activeSession?.type==="plan" && focusV2PlanPositionSafe().left>0;
   if(manual && flowPrefs.behavior==="Continuous")options={...options,stayLogging:true,review:false};
@@ -8472,13 +8522,14 @@ function repeatFocusV2AttemptSafe(options = {}) {
   focusV2Draft.message = "Ready for the next attempt.";
   setFocusV2MicroFeedbackSafe("ready", "Next attempt ready");
   focusV2Draft.loggingStartedAt=0;
+  if(getFocusV2RoutineSafe()?.scoring==="highest_break"&&focusV2Draft.inputMode==="numeric")focusV2Draft.attempt="";
   setFocusV2StateSafe(FOCUS_V2_STATES.LOGGING);
 }
 function focusV2GoToNextExerciseSafe() {
   if (!activeSession) { repeatFocusV2AttemptSafe(); return; }
   if (activeSession.type === "free") { repeatFocusV2AttemptSafe(); return; }
   delete activeSession.screen87;
-  activeSession.index = Math.min(Number(activeSession.index || 0) + 1, Math.max(0, Number(activeSession.routineIds?.length || 1) - 1));
+  activeSession.index = activeSession.timeline90?(pending90(activeSession)[0]??activeSession.index):Math.min(Number(activeSession.index || 0) + 1, Math.max(0, Number(activeSession.routineIds?.length || 1) - 1));
   persistActiveSession();
   openFocusV2TestSafe();
   setFocusV2StateSafe(FOCUS_V2_STATES.PRE);
@@ -8672,9 +8723,41 @@ document.addEventListener("input", event => {
 });
 /* ===== end v5.7.77U.2 Focus Mode v2 logging layout correction ===== */
 
+function recap90(id){
+ const session=data.sessions.find(x=>x.id===id),box=$("practiceTodayCommand");
+ if(!session||!box||activeSession)return;
+ const logs=data.logs.filter(l=>l.sessionId===id);
+ if(!logs.length)return;
+ const root=document.createElement("section");root.className="recap90";
+ const count=session.completion82?.filter(x=>x==="Recorded").length??logs.length;
+ const minutes=Math.round(logs.reduce((sum,l)=>sum+Number(l.timeMinutes||0),0));
+ root.innerHTML=`<strong>Practice complete</strong><p>${minutes} min · ${count} of ${session.originalIds?.length||count} drills recorded</p>
+ <details><summary>Add a reflection</summary><p>How did practice feel?</p><div class="feel90">${["Poor","Okay","Good"].map((x,i)=>'<button type="button" aria-pressed="false" data-feel="'+(1+i*2)+'">'+x+'</button>').join("")}</div>
+ <textarea rows="2" placeholder="What should you remember next time?" aria-label="Practice note"></textarea>
+ <small>Use your keyboard microphone to dictate.</small></details>
+ <div class="finish90"><button type="button">View results</button><button type="button" class="primary">Done</button></div>`;
+ const note=root.querySelector("textarea");note.value=session.reflection?.note||"";
+ let rating=session.sessionRating||"";
+ root.querySelectorAll("[data-feel]").forEach(b=>b.onclick=()=>{
+   rating=Number(b.dataset.feel);root.querySelectorAll("[data-feel]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+ });
+ root.querySelectorAll(".finish90 button").forEach((b,index)=>b.onclick=async()=>{
+  if(data.sessions.find(x=>x.id===id)!==session)return root.remove();
+  if(rating||note.value.trim()){
+   const prev={...session};
+   session.reflection={...session.reflection,note:note.value.trim(),sessionFeelRating:rating,source:"quick90",createdAt:new Date().toISOString()};
+   session.sessionRating=rating;
+   try{if(!saveCoreData("session reflection")||await persistSessionDelta(session,"session note")===false)throw Error()}
+   catch{session.reflection=prev.reflection;session.sessionRating=prev.sessionRating;return showTransientNotice("Could not save your note. Try again.","warn")}
+  }
+  root.remove();if(!index)sessionPage(id);
+ });
+ box.prepend(root);
+}
 async function finishNow87(){
+  const completed90=activeSession?.id;
   flowBusy=true;
-  try{await completeSession({skipReflection:true});closeFocusV2TestSafe();autoCopy("Session finished");}finally{flowBusy=false;}
+  try{await completeSession({skipReflection:true});closeFocusV2TestSafe();recap90(completed90);autoCopy("Session finished");}finally{flowBusy=false;}
 }
 async function completeSession(options={}) {
   if (!activeSession) return;
@@ -11114,7 +11197,7 @@ function applySmartBuilderTemplateConstraintsSafe(ranked, template, etuContext, 
       if (benchmarkDiscount) constraintsApplied.push("Benchmark influence discounted outside benchmark-prep mode");
       const recommendationAudit = {
         ...currentAudit,
-        version:"8.8.0",
+        version:"9.0.0",
         templateModifier:roundSmartAuditNumber(c.modifier),
         benchmarkDiscountModifier:roundSmartAuditNumber(benchmarkDiscount),
         benchmarkModifier:roundSmartAuditNumber(Number(currentAudit.benchmarkModifier || 0) + benchmarkDiscount),
@@ -12168,8 +12251,8 @@ function smartBuilderRecommendationSanityLayerSafe(plan = {}) {
     const selectedKeys = rows.map(r => smartBuilderCanonicalStateKeySafe(r.state)).filter(Boolean);
     if (new Set(selectedKeys).size < selectedKeys.length) findings.push({severity:"risk", code:"duplicate_canonical_routine", label:"Duplicate routine lineage", detail:"The same canonical routine appears more than once."});
     const label = findings.some(f=>f.severity==="risk") ? "Risk flags" : findings.length ? "Watch flags" : "Passed";
-    return {version:"8.8.0", label, status:findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed", findings};
-  } catch (_) { return {version:"8.8.0", label:"Sanity unavailable", status:"watch", findings:[]}; }
+    return {version:"9.0.0", label, status:findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed", findings};
+  } catch (_) { return {version:"9.0.0", label:"Sanity unavailable", status:"watch", findings:[]}; }
 }
 function renderSmartBuilderRecommendationSanitySafe(plan) {
   try {
@@ -12197,8 +12280,8 @@ function smartBuilderContradictionEngineSafe(plan = {}) {
     }
     const status = findings.some(f=>f.severity==="critical") ? "critical" : findings.some(f=>f.severity==="risk") ? "risk" : findings.length ? "watch" : "passed";
     const label = status === "passed" ? "No contradictions" : status === "watch" ? "Watch contradictions" : status === "risk" ? "Risk contradictions" : "Critical contradiction";
-    return {version:"8.8.0", status, label, findings, metrics:{benchmarkDensity:benchmarkRows.length/Math.max(1, rows.length), pressureDensity:pressureRows.length/Math.max(1, rows.length), highRiskDensity:highRiskRows.length/Math.max(1, rows.length)}};
-  } catch (_) { return {version:"8.8.0", status:"watch", label:"Contradiction engine unavailable", findings:[], metrics:{}}; }
+    return {version:"9.0.0", status, label, findings, metrics:{benchmarkDensity:benchmarkRows.length/Math.max(1, rows.length), pressureDensity:pressureRows.length/Math.max(1, rows.length), highRiskDensity:highRiskRows.length/Math.max(1, rows.length)}};
+  } catch (_) { return {version:"9.0.0", status:"watch", label:"Contradiction engine unavailable", findings:[], metrics:{}}; }
 }
 function renderSmartBuilderContradictionEngineSafe(plan) {
   try {
@@ -13812,7 +13895,7 @@ function smartBuilderPlanCacheKeySafe(goal, duration, strictness, phaseInfo, ses
     const routines = activeRoutines?.() || [];
     const lastLog = logs.length ? logs[logs.length - 1] : null;
     return JSON.stringify({
-      v:"8.8.0",
+      v:"9.0.0",
       day:localDateKey(),
       revision:data.updatedAt || "",
       goal,
@@ -14195,7 +14278,7 @@ function saveSmartSessionPlanSafe({start=false} = {}) {
     source: "smart_session_builder",
     smartSessionMeta: {
       programme:smartRoute.mode, cycle:smartRoute.cycle, sequence:captureRoute(),
-      version: "8.8.0",
+      version: "9.0.0",
       generatedAt: now,
       effectiveGoal: plan?.effectiveGoal || $("adaptiveGoal")?.value || "auto",
       targetMinutes: Number(plan?.targetMinutes || $("adaptiveDuration")?.value || 0) || "",
@@ -18053,6 +18136,10 @@ function renderPracticeTodayCommandNow() {
     box.querySelector(".daily-hero")?.after(jumps);
   }
   enhanceHome88(box,resume);
+  if(!resume){
+    const latest=[...data.sessions].reverse().find(x=>x.id&&data.logs.some(l=>l.sessionId===x.id));
+    if(latest){const repeat=document.createElement("button");repeat.className="repeat90";repeat.type="button";repeat.textContent="Repeat last session";repeat.onclick=()=>launchRoute(latest.id,false);box.querySelector(".home88-recent")?.append(repeat)}
+  }
   if ($("resumePractice")) {
     $("resumeSessionCard")?.classList.add("hidden");
     $("resumePractice").onclick = resumePersistedSession;
@@ -20882,6 +20969,7 @@ safeOn("importJsonInput", "change", async (e) => {
     Object.keys(raw || {}).forEach(key => {
       if (allowedImportKeys.has(key)) baseImport[key] = raw[key];
     });
+    if(raw.systemMeta?.defaultTablesInitialized===true)baseImport.systemMeta={defaultTablesInitialized:true};
     const imported = migrateData(baseImport);
     const postcheck = validateBackupShape(imported);
     if (!postcheck.ok) return alert(`Invalid backup after migration. ${postcheck.message}`);
@@ -25410,6 +25498,8 @@ function handleDelegatedUIAction(event) {
     case "cb-close": return $("cbSheet").close();
     case "preview88":return showSetup88();
     case "edit88": return openLogEditModal(id);
+    case "startPlan90":return pStart(data.plans.find(p=>p.id===id));
+    case "jump90":return jump90(Number(actionEl.dataset.slot));
     case "plan88":case "flow-plan":
       if($("cbSheet")?.open)return $("cbSheet").close();
       return cbSheet("Session plan",flowPlan());
@@ -26494,7 +26584,7 @@ function ensureRoutinePickerButtons() {
   });
 }
 function bindMobilePracticeUX() {
-  installBrowse87({getData:()=>({...data,favoriteRoutineIds:data.routines.filter(r=>isFavoriteRoutine(r.id)).map(r=>r.id),pins:personal().pins})});
+  installBrowse87({getData:()=>({...data,refresh90:renderPracticeTodayCommand,setPins90:pins=>{if(savePersonal({pins})){renderPlanList();return true}return false},favoriteRoutineIds:data.routines.filter(r=>isFavoriteRoutine(r.id)).map(r=>r.id),pins:personal().pins})});
   ensureRoutinePickerSheet();
   ensureRoutinePickerButtons();
   document.addEventListener("keydown", e => {

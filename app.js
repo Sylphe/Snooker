@@ -1,2 +1,2 @@
-// Snooker Practice Log v8.8.0 module bootstrap
-import "./modules/app-core.js?v=8.8.0";
+// Snooker Practice Log v9.0.0 module bootstrap
+import "./modules/app-core.js?v=9.0.0";

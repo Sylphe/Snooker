@@ -1,4 +1,4 @@
-import {cleanDiagram} from "./diagram-data.js?v=8.8.0";
+import {cleanDiagram} from "./diagram-data.js?v=9.0.0";
 
 export function stageBook(settings,id){
  try{

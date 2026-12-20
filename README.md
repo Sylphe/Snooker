@@ -1,4 +1,15 @@
-# Snooker Practice Log v8.8.0
+# Snooker Practice Log v9.0.0
+
+This release combines the 8.9 logging changes and 9.0 interface refresh. Deploy the files at the current site URL, keeping existing browser storage. No backup restore is required.
+
+- Tap a session title to navigate the timeline. Save or skip a draft before switching drills.
+- For highest break, enter the best score and leave unknown attempts or secondary statistics empty. More details reveals average, lowest and corrected duration. Tap the clock to correct minutes.
+- For ten attempts, tap the number of makes. Enter a different denominator for other sets.
+- Choose Essential, Standard or Coaching, a theme and timer preferences. The optional keypad accepts decimals for minutes and averages.
+- Saved plans show exercise lists and estimated time. Pin frequently used plans and drills or repeat the last session.
+- After finishing, optionally enter a rating and note, then tap Done. Keyboard dictation depends on device settings.
+
+## Previous release v8.8.0
 
 Practice now uses Setup, Log and Review. Tap the clock to correct elapsed time. Use Session options to pause, skip or end practice. Open the settings icon to choose the display density and input method. Library supports multiple skill filters and recent items.
 

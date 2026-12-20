@@ -1,5 +1,5 @@
 
-import {board} from './table.js?v=8.8.0';
+import {board} from './table.js?v=9.0.0';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function openReview({rows,commit}) {
  const d=document.createElement('dialog'); d.className='review81';

@@ -1,4 +1,4 @@
-import {challenge83} from "./challenge83.js?v=8.8.0";
+import {challenge83} from "./challenge83.js?v=9.0.0";
 // Shared, offline catalogue and training analysis.
 export function experience(api){
 const {el,esc:e,attr:a,logs,routines,byId,skill,hit,day,group,read,write}=api;
@@ -14,7 +14,7 @@ const score=l=>Number(l.score??0);
 const norm=l=>Number(l.normalizedScore??l.score??0);
 const offset=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
 const selected=new Set();
-let tab="Overview",period=30,coll="All",order="Suggested",view=read("view","Cards"),limit=24,editing=false;
+let tab="Overview",period=30,coll=read("collection90","All"),order="Suggested",view=read("view","Cards"),limit=24,editing=false;
 let cache=new Map(),stamp="",detailId="",range=0,compare="",raw=false,lines=true;
 function metrics(rows){
  const values=rows.map(score),avg=mean(values);
@@ -63,7 +63,7 @@ function card(r){
  ${document.body.dataset.experience==="Detailed"?`<small>${e(api.scoring(r.scoring))} · ${rows.length} results · ${pct(now.rate)} hit</small>`:""}<div class="xp-row"><small>${last?txt(rows[0]):"Not practised"} ${trend==null?"":" · "+delta(now.avg,summary(r).prev.avg)}</small>${start(r)}</div></article>`;
 }
 const filters={};
-const skillFilters=new Set();
+const skillFilters=new Set(read('skills90',[]));
 let skillSheetOpen=false;
 const sets={
  All:()=>true,Favourites:r=>api.starred(r.id),Recent:(r,s)=>s.last>=offset(29),
@@ -98,12 +98,16 @@ function library(){
  });
  const ranks={"Suggested":r=>api.starred(r.id)?1:0,"Most practised":r=>summary(r).rows.length,"Hit rate":r=>summary(r).now.rate??-1,Improvement:r=>summary(r).trend??-Infinity,Priority:r=>summary(r).now.rate==null?-1:100-summary(r).now.rate};
  rows.sort((a,b)=>order==="Name"?a.name.localeCompare(b.name):order==="Latest"||coll==="Recent"?summary(b).last.localeCompare(summary(a).last):ranks[order](b)-ranks[order](a));
+ if(q){
+  const rank=r=>{const name=r.name.toLowerCase();return name===q?0:name.startsWith(q)?1:name.split(/[^a-z0-9]+/).includes(q)?2:name.includes(q)?3:4};
+  rows.sort((a,b)=>rank(a)-rank(b));
+ }
  const counts=new Map();
  for(const r of all)counts.set(skill(r),(counts.get(skill(r))||0)+1);
  const first=rows.reduce((best,r)=>summary(r).last&&(!best||recentFirst(summary(r).rows[0],summary(best).rows[0])<0)?r:best,null);
  target.innerHTML=`<div class="xp-library folder-group">
  ${chips("collection",["All","Favourites","Recent"],coll)}
- <details class="xp-more-collections"><summary>More collections</summary>${chips("collection",Object.keys(sets).slice(3),coll)}</details>
+ <details class="xp-more-collections"><summary>${["All","Favourites","Recent"].includes(coll)?"More collections":e(coll)}</summary>${chips("collection",Object.keys(sets).slice(3),coll)}</details>
  <details class="xp-skill-sheet" ${skillSheetOpen?"open":""}><summary>Skills ${skillFilters.size?"· "+skillFilters.size:""}</summary><div class="xp-chips">${[...counts].map(([k,n])=>button("skill",k,e(k)+" · "+n,"",skillFilters.has(String(k)))).join("")}</div><button type="button" class="skillDone88">Done</button></details>
  ${skillFilters.size?`<div class="xp-chips" aria-label="Active skill filters">${[...skillFilters].map(k=>button("skill",k,e(k)+" ×")).join("")}</div>`:""}
  
@@ -322,11 +326,12 @@ function mount(){
  if(await api.bulk(v,[...selected])){editing=false;selected.clear();cache.clear();el("xpFilters").innerHTML="";library()}return;
  }
  if(k==="star"){api.star(v);library();return}
- if(k==="collection"){coll=v;editing=false;selected.clear()}
+ if(k==="collection"){coll=v;write("collection90",coll==="Archived"?"All":coll);editing=false;selected.clear()}
  if(k==="select"){editing=!editing;selected.clear()}
  if(k==="skill"){skillSheetOpen=!!b.closest(".xp-skill-sheet");if(skillFilters.has(v))skillFilters.delete(v);else skillFilters.add(v)}
  if(k==="view"){view=view==="Cards"?"List":"Cards";write("view",view)}
- if(k==="reset"){skillFilters.clear();coll="All";el("exerciseSearch").value="";for(const f in filters)filters[f]="Any";el("xpFilters").innerHTML="";for(const id of ["exerciseFolderFilter","exerciseImportSourceFilter","exerciseTypeFilter"])el(id).selectedIndex=0}
+ if(k==="reset"){write("collection90","All");skillFilters.clear();coll="All";el("exerciseSearch").value="";for(const f in filters)filters[f]="Any";el("xpFilters").innerHTML="";for(const id of ["exerciseFolderFilter","exerciseImportSourceFilter","exerciseTypeFilter"])el(id).selectedIndex=0}
+ if(['skill','reset'].includes(k))write('skills90',[...skillFilters]);
  limit=k==="more"?limit+24:24;library();
  });
 }
